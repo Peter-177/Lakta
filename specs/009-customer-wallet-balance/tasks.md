@@ -41,7 +41,7 @@
 
 ### 2A. Remote database (plan Stage 1)
 
-- [ ] T007 **(owner)** Confirm which Supabase project is used for development and that it holds no customer data (count rows, read only), record the answer in `specs/009-customer-wallet-balance/research.md`, and take a backup
+- [X] T007 **(owner)** Confirm which Supabase project is used for development and that it holds no customer data (count rows, read only), record the answer in `specs/009-customer-wallet-balance/research.md`, and take a backup
 - [ ] T008 **(owner)** Run the rest of `media-production/supabase/migrations/007_booking_engine.sql` in the SQL Editor after reading it (it can run again over `007a_booking_engine_schema`)
 - [ ] T009 **(owner)** Run `media-production/supabase/migrations/008_schedule_expiry.sql` in the SQL Editor
 - [ ] T010 Verify, read only, that row level security is on for every table, review the security advisors, and record the result in `specs/009-customer-wallet-balance/research.md` (no real customer data before this passes)

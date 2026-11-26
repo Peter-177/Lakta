@@ -90,7 +90,10 @@ Read-only counts on the project the app is configured for (`wpxijnhxfcbhndmyxsaa
 
 - Row level security was **off** on `bookings`, `booking_audit_logs`, `notification_logs`, `payment_proofs`, `refund_records` and `studio_schedules`, and on for `studios` and `studio_settings`. Until 007 is finished, anyone holding the public key can write to the open tables. They are empty.
 - `studios` and `studio_schedules` are empty: the rows that 007 inserts are not there yet.
-- Still needed before T007 is done: the owner confirms this is the development project, and takes a backup.
+- Later the same day the owner asked Claude to run the remaining steps on this project over the Supabase MCP tool. Claude took this as confirming it is the development project. Backup: a snapshot of columns, indexes, constraints, functions, row level security, policies, buckets and extensions in `media-production/data/supabase-schema-before-007.json` (local, ignored by git). There were no data rows to back up.
+- 007 was then sent whole with `apply_migration`. The tool answered "Migration was declined." Claude did not retry by splitting it or by another route. A read-only check showed nothing changed: no 007 functions, no studio rows, 6 tables still without row level security, last migration still `007a_booking_engine_schema`. 008 was not sent, because its job calls a function that 007 creates.
+- Security advisors before 007: 6 errors (`rls_disabled_in_public`), 1 warning (`set_updated_at` has no fixed `search_path`), 2 notes (row level security on with no policy, which is intended here).
+
 ## Open question that does not block the design
 
 1. Is holding customer money in advance acceptable for the business and legally? Not checked. It must be answered before release.
