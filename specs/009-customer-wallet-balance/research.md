@@ -94,6 +94,19 @@ Read-only counts on the project the app is configured for (`wpxijnhxfcbhndmyxsaa
 - 007 was then sent whole with `apply_migration`. The tool answered "Migration was declined." Claude did not retry by splitting it or by another route. A read-only check showed nothing changed: no 007 functions, no studio rows, 6 tables still without row level security, last migration still `007a_booking_engine_schema`. 008 was not sent, because its job calls a function that 007 creates.
 - Security advisors before 007: 6 errors (`rls_disabled_in_public`), 1 warning (`set_updated_at` has no fixed `search_path`), 2 notes (row level security on with no policy, which is intended here).
 
+## 007 and 008 applied and verified (T008 to T010), 2026-11-26
+
+The owner ran 007 and then 008 in the SQL Editor. Claude then checked over the Supabase MCP tool.
+
+- Row level security is on for all 8 `public` tables. There are no storage policies. `payment-proofs` is private, limited to 10 MB and to JPEG, PNG and WebP.
+- The bodies of the 7 functions from 007 match the file (same hash). Each has `search_path=public`. `anon` and `authenticated` cannot execute them; `service_role` can. None of the three can update, delete or truncate `booking_audit_logs`.
+- Seed data: one studio, 7 schedule rows with Friday inactive, hold 720 minutes. The InstaPay destination is still the placeholder `@lakta.studio` (T029 sets the real one).
+- Job `expire-overdue-bookings` is active, every minute. 3 runs had succeeded and none had failed when checked.
+- Security advisors after: 0 errors. 8 notes `rls_enabled_no_policy` (intended: only the server reads and writes). 1 warning: `set_updated_at` has no fixed `search_path`. 007 does not change that function; it is left as is.
+- Behaviour test: one `DO` block that ends with a deliberate error, so every change was rolled back. 31 of 31 checks passed: reserve, slot conflict, one unpaid order, Friday, upload and its ownership check, reject, upload again, stale and repeated decisions, cancel with refund, record refund, slot released, expiry, audit trail, and refusal of reading, writing and function calls for `anon` and `authenticated`. Afterwards all booking tables still had 0 rows.
+- Not tested: the REST API with the real public key, file upload to storage, and the app itself (it still uses the JSON store). The 31 checks ran in one connection, so they say nothing about concurrency.
+- The migration history does not record 007 or 008, because they ran in the SQL Editor. T014 repairs it.
+
 ## Open question that does not block the design
 
 1. Is holding customer money in advance acceptable for the business and legally? Not checked. It must be answered before release.
