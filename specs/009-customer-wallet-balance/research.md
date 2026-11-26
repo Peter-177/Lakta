@@ -127,7 +127,16 @@ The owner ran 009 and then 010. Claude checked over the Supabase MCP tool.
 - With the public key, read only, Supabase now also accepts the embed of `booking_sessions`.
 - Security advisors: 0 errors, 9 intended `rls_enabled_no_policy` notes, and the same 1 warning for `set_updated_at`.
 - Claude set the studio's InstaPay details from the owner's message, replacing the placeholders. The owner asked to leave the InstaPay address (`name@instapay`) empty. The payment page shows only `instapay_destination` and refuses to show payment details when it is empty, so the owner's mobile number is in both `instapay_destination` and `instapay_mobile`. The owner should confirm that the number receives InstaPay transfers.
-- Still blocked: `SUPABASE_SERVICE_ROLE_KEY` in `.env.local` was still the placeholder text; the file had not been saved since before the request.
+- Still blocked at that point: `SUPABASE_SERVICE_ROLE_KEY` in `.env.local` was still the placeholder text; the file had not been saved since before the request.
+
+## Secret key set and checked, 2026-11-26
+
+The owner sent the secret key in the chat and Claude put it in `.env.local` (ignored by git). **Because it was sent in a chat, it should be replaced with a new key before real customer data or release.**
+
+- 24 of 24 checks passed through the real API: the secret key reads the studio, reserved sessions, bookings with sessions and due emails; the 7 booking functions accept the app's argument names (ids that do not exist, so no booking data was written), and the public key is refused on the 6 that take arguments; in `payment-proofs` a test PNG was uploaded, downloaded with the same bytes and removed, the public key could not download it, it had no public address, and a text file was refused. Nothing was left in storage.
+- `/en/book` and `/ar/book` answered 200 on the local server with no errors in its log.
+- The build passed again; no server secret was found in the 38 browser files.
+- Still not tested: the signed-in flows in a browser, in both languages (T030).
 
 ## Open question that does not block the design
 
