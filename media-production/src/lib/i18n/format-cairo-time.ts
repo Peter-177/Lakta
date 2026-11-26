@@ -9,7 +9,8 @@ export function formatCairoTime(utcIso: string, options: FormatCairoTimeOptions)
   switch (options.format) {
     case 'date-time':
       return (
-        dt.setLocale(intlLocale).toLocaleString(DateTime.DATETIME_HUGE) +
+        // No Intl zone name: it reads "Eastern European" and would repeat the Cairo label.
+        dt.setLocale(intlLocale).toLocaleString({ ...DateTime.DATETIME_HUGE, timeZoneName: undefined }) +
         ' (' + getCairoTimeLabel(options.locale) + ')'
       );
     case 'date-only':

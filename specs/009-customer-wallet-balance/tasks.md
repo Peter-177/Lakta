@@ -174,7 +174,7 @@ Rules: [data-model.md](./data-model.md) and [contracts/database-functions.md](./
 - [ ] T067 [P] [US4] Write failing tests in `media-production/tests/unit/booking/cancel-balance.test.ts` and `tests/unit/components/cancel-page.test.tsx`: both amounts, changed amounts need new acceptance, started session, another customer, no refund fields for balance bookings, receipt cancellation unchanged
 - [ ] T068 [US4] Extend `media-production/src/lib/booking/get-cancellation-preview.ts` and `cancel-booking.ts` to use `booking_cancel_balance` for balance bookings
 - [ ] T069 [US4] Review and update `media-production/src/app/[locale]/booking/[bookingId]/cancel/page.tsx` and `src/components/booking/cancel-booking-form.tsx` for both payment methods and multi-session orders, in both languages
-- [ ] T070 [US4] Add the cancel link for confirmed bookings that have not started in `media-production/src/app/[locale]/bookings/page.tsx`
+- [X] T070 [US4] Add the cancel link for confirmed bookings that have not started in `media-production/src/app/[locale]/bookings/page.tsx` (done 2026-11-26, before this phase, to fix a Stage 1 problem)
 - [ ] T071 [P] [US4] State the returned and kept amounts in the two cancellation emails in `media-production/src/lib/email/templates.ts`, with tests
 
 **Checkpoint**: Quickstart 7 and 8 pass.

@@ -6,7 +6,7 @@ import { getTranslations } from 'next-intl/server';
 import { DateTime } from 'luxon';
 import Link from 'next/link';
 import { getCustomerBookings, type CustomerBooking } from '@/lib/booking/get-customer-bookings';
-import { groupBookings } from '@/lib/booking/group-bookings';
+import { canCancel, groupBookings } from '@/lib/booking/group-bookings';
 import { totalHours } from '@/lib/booking/sessions';
 import { StatusBadge } from '@/components/ui/status-badge/StatusBadge';
 import { SessionList, formatEgp, formatHours } from '@/components/booking/session-list';
@@ -200,9 +200,19 @@ function BookingCard({
           )}
         </div>
         {link && (
-          <Link href={link.href} className={link.style}>
-            {link.label}
-          </Link>
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
+            {canCancel(booking) && (
+              <Link
+                href={`${base}/cancel`}
+                className="order-last px-3 py-2 text-center text-sm font-semibold text-text-muted transition-colors hover:text-error sm:order-first"
+              >
+                {isAr ? 'إلغاء الحجز' : 'Cancel booking'}
+              </Link>
+            )}
+            <Link href={link.href} className={link.style}>
+              {link.label}
+            </Link>
+          </div>
         )}
       </div>
     </li>

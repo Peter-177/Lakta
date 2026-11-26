@@ -52,8 +52,9 @@ export function CancelBookingForm({
         } else if (result.error === 'INSTAPAY_DESTINATION_REQUIRED' || result.error === 'INVALID_INSTAPAY_DESTINATION') {
           setError(
             isAr
-              ? 'يرجى إدخال عنوان إنستاباي صحيح (IPA مثل name@instapay أو رقم هاتف مصري).'
-              : 'Please enter a valid InstaPay IPA or Egyptian phone number.',
+              // ⁦ and ⁩ keep "@instapay" left to right inside Arabic text.
+              ? 'اكتب رقم موبايل مصري، أو اسم حساب إنستاباي من غير ⁦@instapay⁩ (من ٣ لـ ٢٠ حرف إنجليزي أو رقم أو _).'
+              : 'Enter an Egyptian mobile number, or your InstaPay username without @instapay (3 to 20 English letters, digits or _).',
           );
         } else {
           setError(
@@ -96,10 +97,14 @@ export function CancelBookingForm({
             required
             value={instapayDestination}
             onChange={(e) => setInstapayDestination(e.target.value)}
-            placeholder={isAr ? 'username@instapay أو 01xxxxxxxxx' : 'username@instapay or 01xxxxxxxxx'}
+            placeholder={isAr ? '01xxxxxxxxx أو username' : '01xxxxxxxxx or username'}
             className="w-full rounded-lg border border-border-default bg-bg-surface px-4 py-2.5 text-text-primary placeholder:text-text-muted focus:border-accent-violet focus:outline-none"
             dir="ltr"
           />
+          <p className="mt-1 text-xs text-text-muted">
+            {isAr ? 'رقم موبايل، أو اسم حساب إنستاباي من غير ' : 'A mobile number, or your InstaPay username without '}
+            <bdi dir="ltr">@instapay</bdi>.
+          </p>
         </div>
       )}
 

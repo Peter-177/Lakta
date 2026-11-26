@@ -27,6 +27,18 @@ describe('formatCairoTime', () => {
     expect(result).toContain('Cairo Time');
   });
 
+  // The time zone is named once, as Cairo. The long Intl name reads as another zone.
+  it.each([
+    ['en', 'Eastern European', 'Cairo Time'],
+    ['ar', 'أوروبا', 'توقيت القاهرة'],
+  ] as const)('date-time in %s names only the Cairo time zone', (locale, longName, label) => {
+    for (const instant of ['2026-12-05T12:00:00Z', '2026-07-05T12:00:00Z']) {
+      const result = formatCairoTime(instant, { locale, format: 'date-time' });
+      expect(result).not.toContain(longName);
+      expect(result.split(label)).toHaveLength(2);
+    }
+  });
+
   // Test 3: Overnight slot crosses Cairo midnight
   it('overnight slot: 2026-12-04T22:00:00Z is midnight Dec 5 in Cairo', () => {
     const result = formatCairoTime('2026-12-04T22:00:00Z', {

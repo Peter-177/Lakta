@@ -9,6 +9,11 @@ export interface GroupedBookings {
   history: CustomerBooking[];
 }
 
+/** Whether to offer cancellation. The database decides again when the customer confirms. */
+export function canCancel(booking: CustomerBooking, now: number = Date.now()): boolean {
+  return booking.status === 'confirmed' && Date.parse(booking.slotStartUtc) > now;
+}
+
 export function groupBookings(bookings: CustomerBooking[], now: number = Date.now()): GroupedBookings {
   const groups: GroupedBookings = { action: [], upcoming: [], history: [] };
   for (const booking of bookings) {

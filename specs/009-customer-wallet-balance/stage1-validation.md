@@ -50,9 +50,26 @@ No browser console errors, page errors or failed requests to the app were record
 2. The admin refunds page cannot record a completed refund.
 3. On the Arabic cancel page, the deadline names the time zone as Eastern European Standard Time followed by Cairo, which is confusing, and the deposit line uses Western digits while the rest of the page uses Arabic digits.
 
+## Fixes to these problems (2026-11-26)
+
+Code written by Claude Code at the owner's request. No database function, migration or server action changed.
+
+1. "My bookings" links to the cancel page for a confirmed booking whose first session has not started (T070).
+2. The refunds page has a "Record refund" form on each pending refund. It warns that it sends no money and cannot be undone, requires the transfer reference, and calls the existing `markRefundComplete` action.
+3. The deadline names only Cairo time, in the app and in the emails that use the same formatter. The Arabic deposit line uses Arabic digits.
+4. Found while reviewing the cancel form: its example and error message asked for `name@instapay`, which the rule in `005` FR-008 refuses. The wording now asks for a mobile number or the username without `@instapay`. The rule did not change.
+
+**Browser run** (booking `LK-DA0EDB`): book, upload, confirm; the cancel link appeared on "My bookings"; `someone@instapay` was refused; the cancellation with a mobile number succeeded; the admin recorded the refund from the page with the reference `TEST - NO MONEY SENT`. In the database the booking is `cancelled_refundable`, its session is released, the refund is `completed` and the 3 emails are `sent`. At 390 px wide, "My bookings" (Arabic) and the open refund form (English) had no horizontal scrolling.
+
+After that run, two details were corrected and checked by automated tests only: the "enter the reference" message now clears when the admin types and has no "Refresh" link, and `@instapay` is isolated to display left to right in Arabic.
+
+Automated checks: 347 of 347 tests, type check, lint of the changed files and production build passed.
+
+The cancel page was reviewed for receipt-paid orders only. T069 stays open until balance payment exists.
+
 ## Test data left in the development project
 
-3 bookings of the test customer (`LK-DD2C1B` cancelled and refund recorded, `LK-937AB2` cancelled and forfeited, `LK-A51454` expired), 3 receipt files, their audit and email records. No session is active, so no hours are blocked. Clear this data before real customers use the project.
+4 bookings of the test customer (`LK-DD2C1B` and `LK-DA0EDB` cancelled and refund recorded, `LK-937AB2` cancelled and forfeited, `LK-A51454` expired), 4 receipt files, their audit and email records. No session is active, so no hours are blocked, and no refund is pending. Clear this data before real customers use the project.
 
 ## Not covered
 

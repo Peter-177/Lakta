@@ -81,4 +81,24 @@ describe('My bookings page', () => {
     expect(page).toContain('href="/en/booking/c/checkout"');
     expect(page).not.toContain('/en/booking/d/');
   });
+
+  it('links to cancellation only for a confirmed booking that has not started', async () => {
+    const started = booking('old', 'confirmed', 1, {
+      slotStartUtc: '2020-12-01T06:00:00.000Z',
+      // A later session keeps the order in the upcoming list.
+      sessions: [
+        { startUtc: '2020-12-01T06:00:00.000Z', endUtc: '2020-12-01T08:00:00.000Z' },
+        { startUtc: '2030-12-15T06:00:00.000Z', endUtc: '2030-12-15T08:00:00.000Z' },
+      ],
+    });
+    const page = await html([
+      booking('a', 'awaiting_payment', 9),
+      booking('b', 'proof_uploaded', 10),
+      booking('c', 'confirmed', 11),
+      booking('d', 'cancelled_forfeited', 12),
+      started,
+    ]);
+    expect(page).toContain('href="/en/booking/c/cancel"');
+    expect(page.match(/\/cancel"/g)).toHaveLength(1);
+  });
 });

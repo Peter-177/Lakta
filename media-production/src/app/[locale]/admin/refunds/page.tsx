@@ -11,6 +11,7 @@ import {
   formatMoney,
   formatStamp,
 } from '@/components/admin/admin-ui';
+import { RecordRefundForm } from '@/components/admin/record-refund-form';
 import Link from 'next/link';
 
 export default async function AdminRefundsPage({
@@ -49,11 +50,6 @@ export default async function AdminRefundsPage({
         <EmptyState title={isAr ? 'لا توجد استردادات معلقة' : 'No pending refunds'} />
       ) : (
         <section className="flex flex-col gap-3">
-          <p className="rounded-xl border border-warning/40 bg-warning/10 px-4 py-3 text-sm text-warning">
-            {isAr
-              ? 'تسجيل إتمام الاسترداد غير متاح من هذه الصفحة حالياً.'
-              : 'Recording a completed refund is not available on this page yet.'}
-          </p>
           <ul className={bookingListClass}>
             {result.refunds.map((refund) => (
               <li key={refund.id} className="grid gap-3 px-4 py-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-center sm:px-5">
@@ -95,6 +91,14 @@ export default async function AdminRefundsPage({
                   <p className="text-xs text-text-muted">
                     {isAr ? 'آخر تحديث' : 'Last updated'} {formatStamp(refund.createdAt, safeLocale)}
                   </p>
+                </div>
+                <div className="sm:col-span-3 sm:flex sm:justify-end">
+                  <RecordRefundForm
+                    refundId={refund.id}
+                    bookingRef={refund.referenceCode ?? refund.bookingId.slice(0, 8)}
+                    amountLabel={formatMoney(refund.amountEgp, safeLocale)}
+                    locale={safeLocale}
+                  />
                 </div>
               </li>
             ))}

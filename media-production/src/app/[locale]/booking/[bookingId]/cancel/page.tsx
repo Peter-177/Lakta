@@ -61,7 +61,7 @@ export default async function CancelBookingPage({
         </p>
         <SessionList sessions={preview.sessions} locale={safeLocale} />
         <p className="mt-2 text-sm text-text-secondary">
-          {isAr ? `العربون: ${preview.depositEgp} ج.م` : `Deposit: ${preview.depositEgp} EGP`}
+          {isAr ? 'العربون' : 'Deposit'}: {formatEgp(preview.depositEgp, safeLocale)}
         </p>
       </div>
 
