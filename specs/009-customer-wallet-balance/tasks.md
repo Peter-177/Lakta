@@ -26,12 +26,12 @@
 
 **Purpose**: Make changes traceable and make database tests possible.
 
-- [ ] T001 **(owner)** Approve, then create a git repository at the repository root `.gitignore`: ignore `media-production/node_modules/`, `.next/`, `data/`, `.env*` (keep `.env.example`) and `graphify-out/`; check that no secret or customer file is staged; make the first commit
-- [ ] T002 [P] Exclude `tests/e2e/**` and `tests/concurrency/**` from the default run in `media-production/vitest.config.ts`, and check that `npx vitest run` passes
-- [ ] T003 Add the dev dependencies `pg` and `@types/pg` and a `test:db` script in `media-production/package.json`
-- [ ] T004 Create `media-production/tests/helpers/pg-server.ts`: start a temporary PostgreSQL from `PG_BIN` (research R9: own data folder in the system temp folder, `127.0.0.1` only, free port, random password), apply the stand-ins and migrations, give several connections, then stop and delete it; fail with a clear message when `PG_BIN` is not set
-- [ ] T005 Create `media-production/vitest.concurrency.config.ts` for `tests/concurrency/**` (node environment, one file at a time) and connect it to `test:db` in `media-production/package.json`
-- [ ] T006 [P] Document `PG_BIN` and check that the Supabase variable names in `media-production/.env.example` match the ones read by `media-production/src/lib/supabase/server.ts`
+- [X] T001 **(owner)** Approve, then create a git repository at the repository root `.gitignore`: ignore `media-production/node_modules/`, `.next/`, `data/`, `.env*` (keep `.env.example`) and `graphify-out/`; check that no secret or customer file is staged; make the first commit
+- [X] T002 [P] Exclude `tests/e2e/**` and `tests/concurrency/**` from the default run in `media-production/vitest.config.ts`, and check that `npx vitest run` passes
+- [X] T003 Add the dev dependencies `pg` and `@types/pg` and a `test:db` script in `media-production/package.json`
+- [X] T004 Create `media-production/tests/helpers/pg-server.ts`: start a temporary PostgreSQL from `PG_BIN` (research R9: own data folder in the system temp folder, `127.0.0.1` only, free port, random password), apply the stand-ins and migrations, give several connections, then stop and delete it; fail with a clear message when `PG_BIN` is not set
+- [X] T005 Create `media-production/vitest.concurrency.config.ts` for `tests/concurrency/**` (node environment, one file at a time) and connect it to `test:db` in `media-production/package.json`
+- [X] T006 [P] Document `PG_BIN` and check that the Supabase variable names in `media-production/.env.example` match the ones read by `media-production/src/lib/supabase/server.ts`
 
 **Checkpoint**: `npx vitest run` passes. `npm run test:db` starts and removes a temporary server.
 

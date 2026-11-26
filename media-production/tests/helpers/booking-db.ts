@@ -10,7 +10,7 @@ import { generateDaySlots } from '@/lib/slots/generate-day-slots';
 
 export const STUDIO_ID = '00000000-0000-0000-0000-000000000001';
 
-const SUPABASE_STUBS = `
+export const SUPABASE_STUBS = `
   CREATE ROLE anon NOLOGIN;
   CREATE ROLE authenticated NOLOGIN;
   CREATE ROLE service_role NOLOGIN BYPASSRLS;
@@ -32,15 +32,19 @@ const SUPABASE_STUBS = `
     LANGUAGE sql AS 'SELECT string_to_array(name, ''/'')';
 `;
 
+/** The SQL of every migration a local database can run, in order. 008 needs pg_cron. */
+export function migrationSql(): string[] {
+  const dir = join(process.cwd(), 'supabase', 'migrations');
+  return readdirSync(dir)
+    .sort()
+    .filter((file) => file.endsWith('.sql') && !file.startsWith('008'))
+    .map((file) => readFileSync(join(dir, file), 'utf-8'));
+}
+
 export async function createBookingDb() {
   const db = new PGlite();
   await db.exec(SUPABASE_STUBS);
-
-  const dir = join(process.cwd(), 'supabase', 'migrations');
-  for (const file of readdirSync(dir).sort()) {
-    if (!file.endsWith('.sql') || file.startsWith('008')) continue;
-    await db.exec(readFileSync(join(dir, file), 'utf-8'));
-  }
+  for (const sql of migrationSql()) await db.exec(sql);
 
   /** Same shape as supabase.rpc(): named arguments, jsonb or scalar result. */
   async function rpc(name: string, args: Record<string, unknown> = {}) {

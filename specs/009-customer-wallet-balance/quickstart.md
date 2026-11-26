@@ -19,7 +19,7 @@ npx tsc --noEmit
 npm run lint
 ```
 
-The Playwright file `tests/e2e/studio-booking.spec.ts` fails under Vitest today and runs separately. The concurrency tests start a temporary server from the local PostgreSQL (research R9; `PG_BIN` points to its `bin` folder); their command is added with them.
+The Playwright file `tests/e2e/studio-booking.spec.ts` fails under Vitest today and runs separately. The concurrency tests start a temporary server from the local PostgreSQL (research R9; `PG_BIN`, from the shell or `.env.local`, points to its `bin` folder): `npm run test:db`.
 
 ## Scenarios
 

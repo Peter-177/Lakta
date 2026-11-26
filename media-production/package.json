@@ -12,7 +12,8 @@
     "i18n:check": "tsx scripts/i18n-check.ts",
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
-    "test:e2e:headed": "playwright test --headed"
+    "test:e2e:headed": "playwright test --headed",
+    "test:db": "vitest run --config vitest.concurrency.config.ts"
   },
   "dependencies": {
     "@clerk/nextjs": "^7.10.9",
@@ -37,7 +38,8 @@
     "@testing-library/user-event": "^14.6.13",
     "@types/jest-axe": "^3.5.9",
     "@types/luxon": "^3.7.6",
-    "@types/node": "^20",
+    "@types/node": "^24.19.4",
+    "@types/pg": "^8.23.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@vitejs/plugin-react": "^6.3.0",
@@ -45,6 +47,7 @@
     "eslint-config-next": "16.4.6",
     "jest-axe": "^11.0.0",
     "jsdom": "^29.1.1",
+    "pg": "^8.23.1",
     "tailwindcss": "4.3.3",
     "tsx": "^4.23.15",
     "typescript": "^5",
