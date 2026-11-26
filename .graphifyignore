@@ -1,0 +1,36 @@
+# Customer data and secrets: never index.
+media-production/data/
+.env*
+
+# Dependencies and build output.
+node_modules/
+media-production/.next/
+graphify-out/
+
+# Agent skills, Spec Kit tooling and default Next.js icons: not part of this project.
+.agents/
+.claude/
+.specify/
+.cursor/
+.mcp.json
+media-production/public/*.jpg
+# Studio page texts: placeholders and outdated payment details (task T081).
+media-production/src/content/studio/
+media-production/.agents/
+media-production/.claude/
+media-production/public/*.svg
+skills-lock.json
+
+# Older documents are left out to keep the graph about the current work.
+# PROJECT_STATUS.md summarises them.
+doc/
+specs/001-slot-scheduling-availability/
+specs/002-booking-payment-lifecycle/
+specs/003-payment-proof-storage/
+specs/004-admin-dashboard-review/
+specs/005-cancellation-refund-policy/
+specs/006-email-notifications/
+specs/006-email-notifications-resend/
+specs/007-bilingual-i18n-rtl/
+specs/008-design-system-ui/
+specs/tasks-roadmap.md
