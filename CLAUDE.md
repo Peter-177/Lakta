@@ -12,4 +12,5 @@ The file below says what is done, where work stopped and what comes next. It is 
 `graphify-out/` (not committed) holds a graph of the app, the feature 009 documents and the status file. Older specs (001 to 008) are left out.
 
 - For questions about how code or documents connect, run `graphify query "<question>"` from this folder. Check what matters in the files themselves: the graph can be behind.
-- After changing code, run `graphify update .` (code only, no cost). After changing documents, run `/graphify . --update`.
+- Git hooks (`graphify hook install`) rebuild the code part in the background after a commit, checkout, merge or rebase. Their log is `~/.cache/graphify-rebuild.log`. For uncommitted changes, run `graphify update .` (code only, no cost).
+- The hooks do not read changed documents. After changing documents, run `/graphify . --update`.
