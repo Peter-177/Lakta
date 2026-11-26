@@ -84,6 +84,13 @@ References are compared after trimming spaces and ignoring letter case.
 
 - **Existing local records**: not imported. The database starts empty. This replaces the import step in R2; the JSON file is still kept as a backup.
 
+## Remote database check (T007), 2026-11-26
+
+Read-only counts on the project the app is configured for (`wpxijnhxfcbhndmyxsaa`): 0 rows in every `public` table, 0 users in `auth.users`, 0 stored files. One bucket, `payment-proofs`, private.
+
+- Row level security was **off** on `bookings`, `booking_audit_logs`, `notification_logs`, `payment_proofs`, `refund_records` and `studio_schedules`, and on for `studios` and `studio_settings`. Until 007 is finished, anyone holding the public key can write to the open tables. They are empty.
+- `studios` and `studio_schedules` are empty: the rows that 007 inserts are not there yet.
+- Still needed before T007 is done: the owner confirms this is the development project, and takes a backup.
 ## Open question that does not block the design
 
 1. Is holding customer money in advance acceptable for the business and legally? Not checked. It must be answered before release.

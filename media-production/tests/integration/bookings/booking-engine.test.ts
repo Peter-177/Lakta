@@ -1,14 +1,13 @@
 // @vitest-environment node
 /**
- * State-machine tests for the database functions in migration 007
- * (Constitution Principle V). Runs the real migrations on an in-process Postgres.
+ * State-machine tests for the database booking functions (007, and 009 for hourly,
+ * multi-session orders). Constitution Principle V. Runs the real migrations on PGlite.
  */
 import { describe, it, expect, beforeAll, beforeEach, afterAll } from 'vitest';
 import { DateTime } from 'luxon';
 import { computeFreeCancellationDeadline } from '@/lib/booking/cancellation-window';
-import { generateDaySlots } from '@/lib/slots/generate-day-slots';
 import {
-  createBookingDb, createArgs, futureSlot, reserve, submitProof, STUDIO_ID,
+  createBookingDb, createArgs, dayHours, futureDay, futureHours, reserve, submitProof, STUDIO_ID,
   type BookingDb, type RpcData,
 } from '../../helpers/booking-db';
 
@@ -41,7 +40,7 @@ const setDeadline = (id: string, secondsAgo: number) =>
   );
 
 async function confirmed(customerId = 'user_a', daysAhead = 5) {
-  const created = await reserve(bdb, customerId, futureSlot(daysAhead));
+  const created = await reserve(bdb, customerId, futureHours(daysAhead));
   const proof = await submitProof(bdb, created.booking_id, customerId);
   const result = await call('booking_confirm', {
     p_booking_id: created.booking_id, p_admin_id: 'admin_1', p_proof_id: proof.proof_id,
@@ -56,9 +55,19 @@ const cancel = (id: string, outcome: string, destination: string | null = '01012
     p_destination: destination, p_reason: null,
   });
 
+const sessionsOf = async (id: string) =>
+  (await bdb.db.query<{ start_utc: Date; end_utc: Date; is_active: boolean }>(
+    'SELECT start_utc, end_utc, is_active FROM booking_sessions WHERE booking_id = $1 ORDER BY start_utc',
+    [id],
+  )).rows.map((r) => ({ start: r.start_utc.toISOString(), end: r.end_utc.toISOString(), active: r.is_active }));
+
+const hourAfter = (utc: string) => new Date(Date.parse(utc) + 3_600_000).toISOString();
+const iso = (utc: string) => new Date(utc).toISOString();
+
 describe('booking_create', () => {
-  it('creates an unpaid hold of 12 hours with a 200 EGP deposit and an audit record', async () => {
-    const result = await reserve(bdb, 'user_a');
+  it('creates an unpaid hold of 12 hours with a deposit, one session and an audit record', async () => {
+    const hours = futureHours(5, 4, 2);
+    const result = await reserve(bdb, 'user_a', hours);
     expect(result.ok).toBe(true);
     expect(result.reference_code).toMatch(/^LK-[0-9A-F]{6}$/);
 
@@ -66,74 +75,191 @@ describe('booking_create', () => {
     expect(row.status).toBe('awaiting_payment');
     expect(Number(row.deposit_amount_egp)).toBe(200);
     expect(row.customer_locale).toBe('en');
-    const hours = (new Date(row.expires_at as string).getTime() -
+    const held = (new Date(row.expires_at as string).getTime() -
       new Date(row.created_at as string).getTime()) / 3_600_000;
-    expect(hours).toBe(12);
+    expect(held).toBe(12);
+    expect(await sessionsOf(result.booking_id)).toEqual([
+      { start: iso(hours[0]!), end: hourAfter(hours[1]!), active: true },
+    ]);
     expect(await auditActions(result.booking_id)).toEqual(['created']);
   });
 
-  it('gives a taken slot to nobody else', async () => {
-    const slot = futureSlot();
-    expect((await reserve(bdb, 'user_a', slot)).ok).toBe(true);
-    expect(await reserve(bdb, 'user_b', slot)).toMatchObject({ ok: false, error: 'SLOT_CONFLICT' });
+  it.each([[2, 200], [3, 300], [6, 600]])('charges %i hours a deposit of %i EGP', async (count, deposit) => {
+    const result = await reserve(bdb, 'user_a', futureHours(5, 1, count));
+    expect(Number((await booking(result.booking_id)).deposit_amount_egp)).toBe(deposit);
+  });
+
+  it('keeps separate sessions on different days in one order', async () => {
+    const early = futureHours(5, 1, 3);
+    const late = futureHours(9, 6, 2);
+    const result = await reserve(bdb, 'user_a', [...late, ...early]);
+    expect(result.ok).toBe(true);
+
+    expect(await sessionsOf(result.booking_id)).toEqual([
+      { start: iso(early[0]!), end: hourAfter(early[2]!), active: true },
+      { start: iso(late[0]!), end: hourAfter(late[1]!), active: true },
+    ]);
+    const row = await booking(result.booking_id);
+    expect(Number(row.deposit_amount_egp)).toBe(500);
+    expect(new Date(row.slot_start_utc as string).toISOString()).toBe(iso(early[0]!));
+    expect(new Date(row.slot_end_utc as string).toISOString()).toBe(hourAfter(late[1]!));
+    const day = await bdb.row<{ day: string }>(
+      'SELECT operating_day_date::text AS day FROM bookings WHERE id = $1', [result.booking_id]);
+    expect(day.day).toBe(futureDay(5));
+  });
+
+  it('requires every session to be at least two hours', async () => {
+    for (const hours of [futureHours(5, 2, 1), [...futureHours(5, 2, 2), ...futureHours(5, 6, 1)]]) {
+      expect(await reserve(bdb, 'user_a', hours)).toMatchObject({ error: 'SESSION_TOO_SHORT' });
+    }
+    expect((await bdb.db.query('SELECT 1 FROM bookings')).rows).toHaveLength(0);
+  });
+
+  it('accepts at most 20 hours, and counts a repeated hour once', async () => {
+    expect(await reserve(bdb, 'user_a', [...futureHours(5, 0, 20), ...futureHours(9, 0, 1)]))
+      .toMatchObject({ error: 'TOO_MANY_HOURS' });
+    expect(await reserve(bdb, 'user_a', [])).toMatchObject({ error: 'INVALID_SLOT_TIME' });
+    const result = await reserve(bdb, 'user_a', [...futureHours(5, 2, 2), ...futureHours(5, 2, 1)]);
+    expect(Number((await booking(result.booking_id)).deposit_amount_egp)).toBe(200);
+  });
+
+  it('accepts every hour the calendar generates, including the overnight ones', async () => {
+    const hours = dayHours(futureDay(5));
+    const result = await reserve(bdb, 'user_a', hours.slice(0, 20));
+    expect(result).toMatchObject({ ok: true });
+    expect(await sessionsOf(result.booking_id)).toHaveLength(1);
+  });
+
+  it('refuses any overlap with another order, but allows back-to-back sessions', async () => {
+    await reserve(bdb, 'user_a', [...futureHours(5, 2, 3), ...futureHours(9, 2, 2)]);
+    expect(await reserve(bdb, 'user_b', futureHours(5, 4, 2))).toMatchObject({ error: 'SLOT_CONFLICT' });
+    // One clashing session refuses the whole order and saves nothing.
+    expect(await reserve(bdb, 'user_b', [...futureHours(5, 8, 2), ...futureHours(9, 3, 2)]))
+      .toMatchObject({ error: 'SLOT_CONFLICT' });
+    expect((await bdb.db.query('SELECT 1 FROM bookings')).rows).toHaveLength(1);
+    expect((await reserve(bdb, 'user_b', futureHours(5, 5, 2))).ok).toBe(true);
   });
 
   it('allows only one unpaid hold per customer and points at the existing one', async () => {
-    const first = await reserve(bdb, 'user_a', futureSlot(5, 1));
-    expect(await reserve(bdb, 'user_a', futureSlot(5, 3))).toMatchObject({
+    const first = await reserve(bdb, 'user_a', futureHours(5, 1));
+    expect(await reserve(bdb, 'user_a', futureHours(5, 8))).toMatchObject({
       ok: false, error: 'EXISTING_PENDING_BOOKING', existing_booking_id: first.booking_id,
     });
   });
 
   it('lets a customer book again once their earlier booking is confirmed', async () => {
     await confirmed('user_a', 5);
-    expect((await reserve(bdb, 'user_a', futureSlot(9))).ok).toBe(true);
+    expect((await reserve(bdb, 'user_a', futureHours(9))).ok).toBe(true);
   });
 
-  it('frees the slot once a hold has expired', async () => {
-    const slot = futureSlot();
-    const first = await reserve(bdb, 'user_a', slot);
+  it('frees the hours once a hold has expired', async () => {
+    const hours = futureHours();
+    const first = await reserve(bdb, 'user_a', hours);
     await setDeadline(first.booking_id, 120);
-    expect((await reserve(bdb, 'user_b', slot)).ok).toBe(true);
+    expect((await reserve(bdb, 'user_b', hours)).ok).toBe(true);
     expect((await booking(first.booking_id)).status).toBe('expired');
+    expect((await sessionsOf(first.booking_id)).map((s) => s.active)).toEqual([false]);
   });
 
-  it('accepts every slot the calendar generates, including the overnight ones', async () => {
-    const { operatingDayDate } = futureSlot(5);
-    const slots = generateDaySlots({ operatingDayDate, studioTimezone: 'Africa/Cairo' });
-    for (const [index, slot] of slots.entries()) {
-      const result = await reserve(bdb, `user_${index}`, { operatingDayDate, slotStartUtc: slot.startUtc });
-      expect(result, slot.startCairoTime).toMatchObject({ ok: true });
-    }
-  });
-
-  it('rejects Fridays, off-grid times, past slots, far-future days and bad phones', async () => {
+  it('rejects Friday, off-grid, past and far-future hours, and bad phones', async () => {
     let friday = DateTime.now().setZone('Africa/Cairo').plus({ days: 1 });
     while (friday.weekday !== 5) friday = friday.plus({ days: 1 });
-    expect(await call('booking_create', {
-      ...createArgs('user_a'), p_operating_day: friday.toISODate(),
-    })).toMatchObject({ error: 'FRIDAY_CLOSED' });
+    expect(await reserve(bdb, 'user_a', dayHours(friday.toISODate()!).slice(2, 4)))
+      .toMatchObject({ error: 'FRIDAY_CLOSED' });
 
-    const slot = futureSlot();
-    const offGrid = new Date(Date.parse(slot.slotStartUtc) + 30 * 60_000).toISOString();
-    expect(await reserve(bdb, 'user_a', { ...slot, slotStartUtc: offGrid }))
+    const offGrid = futureHours().map((h) => new Date(Date.parse(h) + 30 * 60_000).toISOString());
+    expect(await reserve(bdb, 'user_a', offGrid)).toMatchObject({ error: 'INVALID_SLOT_TIME' });
+    // 05:00 Cairo is after closing.
+    const closed = DateTime.fromISO(`${futureDay(5)}T05:00`, { zone: 'Africa/Cairo' });
+    expect(await reserve(bdb, 'user_a', [closed.toUTC().toISO()!, closed.plus({ hours: 1 }).toUTC().toISO()!]))
       .toMatchObject({ error: 'INVALID_SLOT_TIME' });
 
     let past = DateTime.now().setZone('Africa/Cairo').minus({ days: 3 });
     if (past.weekday === 5) past = past.minus({ days: 1 });
-    const pastSlot = generateDaySlots({ operatingDayDate: past.toISODate()!, studioTimezone: 'Africa/Cairo' })[0]!;
-    expect(await reserve(bdb, 'user_a', { operatingDayDate: past.toISODate()!, slotStartUtc: pastSlot.startUtc }))
+    expect(await reserve(bdb, 'user_a', dayHours(past.toISODate()!).slice(0, 2)))
       .toMatchObject({ error: 'SLOT_IN_PAST' });
 
-    expect(await reserve(bdb, 'user_a', futureSlot(60))).toMatchObject({ error: 'INVALID_SLOT_TIME' });
+    expect(await reserve(bdb, 'user_a', futureHours(60))).toMatchObject({ error: 'INVALID_SLOT_TIME' });
     expect(await call('booking_create', { ...createArgs('user_a'), p_customer_phone: 'abc' }))
       .toMatchObject({ error: 'MISSING_PHONE' });
     expect(await call('booking_create', {
       ...createArgs('user_a'), p_studio_id: '00000000-0000-0000-0000-000000000009',
     })).toMatchObject({ error: 'STUDIO_NOT_FOUND' });
   });
+
+  it('agrees with the app about operating days and open hours, clock changes included', async () => {
+    // Every day of two years, so both Egyptian clock changes are covered twice.
+    let day = DateTime.fromISO('2026-01-01', { zone: 'utc' });
+    const expected: { start: string; day: string }[] = [];
+    while (day.year < 2028) {
+      const date = day.toISODate()!;
+      expected.push(...dayHours(date).map((start) => ({ start, day: date })));
+      day = day.plus({ days: 1 });
+    }
+    const wrong = await bdb.db.query(
+      `SELECT x.start FROM jsonb_to_recordset($1::jsonb) AS x(start timestamptz, day date)
+       WHERE booking_operating_day(x.start) <> x.day OR NOT booking_hour_is_open(x.start)`,
+      [JSON.stringify(expected)],
+    );
+    expect(wrong.rows).toEqual([]);
+    // And nothing more: the database finds the same number of open hours in the range.
+    const counted = await bdb.row<{ n: number }>(
+      `SELECT count(*)::int AS n FROM generate_series($1::timestamptz, $2::timestamptz, interval '1 hour') AS t
+       WHERE booking_hour_is_open(t)`,
+      [expected[0]!.start, expected.at(-1)!.start],
+    );
+    expect(counted.n).toBe(expected.length);
+  }, 60_000);
 });
 
+describe('booking_sessions', () => {
+  it('follows the booking status and cannot be switched off by hand', async () => {
+    const created = await reserve(bdb, 'user_a');
+    await bdb.db.query('UPDATE booking_sessions SET is_active = false WHERE booking_id = $1', [created.booking_id]);
+    expect((await sessionsOf(created.booking_id)).map((s) => s.active)).toEqual([true]);
+
+    await bdb.db.query("UPDATE bookings SET status = 'expired' WHERE id = $1", [created.booking_id]);
+    expect((await sessionsOf(created.booking_id)).map((s) => s.active)).toEqual([false]);
+  });
+
+  it('refuses an overlapping row even when no function is used (Principle II)', async () => {
+    const first = await reserve(bdb, 'user_a', futureHours(5, 2, 2));
+    const second = await reserve(bdb, 'user_b', futureHours(5, 8, 2));
+    const [from] = futureHours(5, 3, 1);
+    await expect(bdb.db.query(
+      `INSERT INTO booking_sessions (booking_id, studio_id, start_utc, end_utc)
+       VALUES ($1, $2, $3, $3::timestamptz + interval '2 hours')`,
+      [second.booking_id, STUDIO_ID, from],
+    )).rejects.toThrow(/exclusion constraint/);
+    expect(first.ok).toBe(true);
+  });
+
+  it('refuses to bring back an expired booking whose hours were taken', async () => {
+    const hours = futureHours();
+    const first = await reserve(bdb, 'user_a', hours);
+    await setDeadline(first.booking_id, 120);
+    await reserve(bdb, 'user_b', hours);
+    await expect(bdb.db.query(
+      "UPDATE bookings SET status = 'confirmed' WHERE id = $1", [first.booking_id],
+    )).rejects.toThrow(/exclusion constraint/);
+  });
+
+  it('accepts only whole hours, at least two, for the booking\'s own studio', async () => {
+    const created = await reserve(bdb, 'user_a');
+    const [from] = futureHours(9, 2, 1);
+    const insert = (studio: string, length: string) => bdb.db.query(
+      `INSERT INTO booking_sessions (booking_id, studio_id, start_utc, end_utc)
+       VALUES ($1, $2, $3, $3::timestamptz + $4::interval)`,
+      [created.booking_id, studio, from, length],
+    );
+    await expect(insert(STUDIO_ID, '1 hour')).rejects.toThrow(/check constraint/);
+    await expect(insert(STUDIO_ID, '150 minutes')).rejects.toThrow(/check constraint/);
+    await expect(insert(STUDIO_ID, '-2 hours')).rejects.toThrow();
+    await bdb.db.query(
+      "INSERT INTO studios (id, name) VALUES ('00000000-0000-0000-0000-000000000002', 'Other') ON CONFLICT DO NOTHING");
+    await expect(insert('00000000-0000-0000-0000-000000000002', '2 hours')).rejects.toThrow(/foreign key/);
+  });
+});
 describe('booking_submit_proof', () => {
   it('moves the booking to proof_uploaded with one current proof', async () => {
     const created = await reserve(bdb, 'user_a');
@@ -154,11 +280,11 @@ describe('booking_submit_proof', () => {
   });
 
   it('accepts inside the 60-second grace period and refuses after it', async () => {
-    const inside = await reserve(bdb, 'user_a', futureSlot(5, 1));
+    const inside = await reserve(bdb, 'user_a', futureHours(5, 1));
     await setDeadline(inside.booking_id, 30);
     expect((await submitProof(bdb, inside.booking_id, 'user_a')).ok).toBe(true);
 
-    const outside = await reserve(bdb, 'user_b', futureSlot(5, 3));
+    const outside = await reserve(bdb, 'user_b', futureHours(5, 6));
     await setDeadline(outside.booking_id, 90);
     expect(await submitProof(bdb, outside.booking_id, 'user_b')).toMatchObject({ error: 'HOLD_EXPIRED' });
   });
@@ -166,9 +292,9 @@ describe('booking_submit_proof', () => {
 
 describe('booking_expire_overdue', () => {
   it('expires only unpaid holds past deadline + grace, once, with a system audit record', async () => {
-    const overdue = await reserve(bdb, 'user_a', futureSlot(5, 1));
-    const inGrace = await reserve(bdb, 'user_b', futureSlot(5, 3));
-    const uploaded = await reserve(bdb, 'user_c', futureSlot(5, 5));
+    const overdue = await reserve(bdb, 'user_a', futureHours(5, 1));
+    const inGrace = await reserve(bdb, 'user_b', futureHours(5, 6));
+    const uploaded = await reserve(bdb, 'user_c', futureHours(5, 11));
     await submitProof(bdb, uploaded.booking_id, 'user_c');
     await setDeadline(overdue.booking_id, 61);
     await setDeadline(inGrace.booking_id, 30);
@@ -231,7 +357,7 @@ describe('booking_confirm and booking_reject', () => {
 
   it('can reject even when the customer has since reserved another slot', async () => {
     const { id, proofId } = await awaitingReview();
-    expect((await reserve(bdb, 'user_a', futureSlot(9))).ok).toBe(true);
+    expect((await reserve(bdb, 'user_a', futureHours(9))).ok).toBe(true);
     expect((await call('booking_reject', {
       p_booking_id: id, p_admin_id: 'admin_1', p_proof_id: proofId, p_reason: 'Unreadable',
     })).ok).toBe(true);
@@ -275,7 +401,7 @@ describe('booking_cancel and refund_complete', () => {
     const refunds = await bdb.db.query('SELECT * FROM refund_records WHERE booking_id = $1', [id]);
     expect(refunds.rows).toHaveLength(1);
     expect(refunds.rows[0]).toMatchObject({ status: 'pending', amount_egp: 200, instapay_destination: '01012345678' });
-    expect((await reserve(bdb, 'user_b', futureSlot(10))).ok).toBe(true);
+    expect((await reserve(bdb, 'user_b', futureHours(10))).ok).toBe(true);
   });
 
   it('forfeited: cancels with no refund record and ignores any destination', async () => {
@@ -332,7 +458,7 @@ describe('database access control', () => {
       await bdb.db.exec(`SET ROLE ${role}`);
       try {
         expect((await bdb.db.query('SELECT * FROM bookings')).rows).toEqual([]);
-        const result = await bdb.rpc('booking_create', createArgs('intruder', futureSlot(8)));
+        const result = await bdb.rpc('booking_create', createArgs('intruder', futureHours(8)));
         expect(result.error?.message).toMatch(/permission denied/);
       } finally {
         await bdb.db.exec('RESET ROLE');

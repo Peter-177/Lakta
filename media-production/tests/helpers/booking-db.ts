@@ -5,8 +5,9 @@
 import { readFileSync, readdirSync } from 'fs';
 import { join } from 'path';
 import { PGlite } from '@electric-sql/pglite';
+import { btree_gist } from '@electric-sql/pglite/contrib/btree_gist';
 import { DateTime } from 'luxon';
-import { generateDaySlots } from '@/lib/slots/generate-day-slots';
+import { generateHourSlots } from '@/lib/slots/generate-day-slots';
 
 export const STUDIO_ID = '00000000-0000-0000-0000-000000000001';
 
@@ -42,7 +43,7 @@ export function migrationSql(): string[] {
 }
 
 export async function createBookingDb() {
-  const db = new PGlite();
+  const db = new PGlite({ extensions: { btree_gist } });
   await db.exec(SUPABASE_STUBS);
   for (const sql of migrationSql()) await db.exec(sql);
 
@@ -76,21 +77,30 @@ export async function createBookingDb() {
 
 export type BookingDb = Awaited<ReturnType<typeof createBookingDb>>;
 
-/** A bookable slot `daysAhead` Cairo days from now (Fridays are skipped). */
-export function futureSlot(daysAhead = 5, slotIndex = 2) {
+/** A bookable operating day `daysAhead` Cairo days from now (Fridays are skipped). */
+export function futureDay(daysAhead = 5): string {
   let day = DateTime.now().setZone('Africa/Cairo').plus({ days: daysAhead });
   if (day.weekday === 5) day = day.plus({ days: 1 });
-  const operatingDayDate = day.toISODate()!;
-  const slot = generateDaySlots({ operatingDayDate, studioTimezone: 'Africa/Cairo' })[slotIndex]!;
-  return { operatingDayDate, slotStartUtc: slot.startUtc };
+  return day.toISODate()!;
 }
 
-export function createArgs(customerId: string, slot = futureSlot()) {
+/** Every bookable one-hour start of an operating day, 08:00 Cairo onwards. */
+export function dayHours(operatingDayDate: string): string[] {
+  return generateHourSlots({ operatingDayDate, studioTimezone: 'Africa/Cairo' }).map(
+    (slot) => slot.startUtc,
+  );
+}
+
+/** `count` one-hour starts, beginning `from` hours after the day opens. */
+export function futureHours(daysAhead = 5, from = 4, count = 2): string[] {
+  return dayHours(futureDay(daysAhead)).slice(from, from + count);
+}
+
+export function createArgs(customerId: string, hourStarts: string[] = futureHours()) {
   return {
     p_studio_id: STUDIO_ID,
     p_customer_id: customerId,
-    p_operating_day: slot.operatingDayDate,
-    p_slot_start: slot.slotStartUtc,
+    p_hour_starts: hourStarts,
     p_customer_name: 'Test Customer',
     p_customer_email: 'customer@example.com',
     p_customer_phone: '01012345678',
@@ -100,12 +110,11 @@ export function createArgs(customerId: string, slot = futureSlot()) {
 
 export type RpcData = Record<string, unknown> & { ok: boolean; error?: string };
 
-export async function reserve(bdb: BookingDb, customerId: string, slot = futureSlot()) {
-  const { data, error } = await bdb.rpc('booking_create', createArgs(customerId, slot));
+export async function reserve(bdb: BookingDb, customerId: string, hourStarts?: string[]) {
+  const { data, error } = await bdb.rpc('booking_create', createArgs(customerId, hourStarts));
   if (error) throw new Error(error.message);
   return data as RpcData & { booking_id: string };
 }
-
 export async function submitProof(bdb: BookingDb, bookingId: string, customerId: string) {
   const { data, error } = await bdb.rpc('booking_submit_proof', {
     p_booking_id: bookingId,
