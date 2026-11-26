@@ -10,7 +10,7 @@ import { groupBookings } from '@/lib/booking/group-bookings';
 import { totalHours } from '@/lib/booking/sessions';
 import { StatusBadge } from '@/components/ui/status-badge/StatusBadge';
 import { SessionList, formatEgp, formatHours } from '@/components/booking/session-list';
-import type { BookingStatus } from '@/lib/db/json-store';
+import type { BookingStatus } from '@/lib/db/types';
 import type { Locale } from '@/types/i18n';
 
 const primaryButton =

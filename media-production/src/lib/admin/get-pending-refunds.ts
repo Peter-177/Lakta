@@ -1,7 +1,7 @@
 'use server';
 
 import { requireAdmin } from '@/lib/auth/require-admin';
-import { readDb } from '@/lib/db/json-store';
+import { listPendingRefunds } from '@/lib/db/queries';
 
 export interface PendingRefund {
   id: string;
@@ -23,21 +23,20 @@ export async function getPendingRefunds(): Promise<GetPendingRefundsResult> {
     return { ok: false, error: 'NOT_AUTHORIZED' };
   }
 
-  const db = readDb();
-  const refundable = db.bookings
-    .filter((b) => b.status === 'cancelled_refundable' && b.refund_status !== 'completed')
-    .sort((a, b) => a.updated_at.localeCompare(b.updated_at));
-
-  const refunds: PendingRefund[] = refundable.map((b) => ({
-    id: b.id,
-    bookingId: b.id,
-    referenceCode: b.reference_code,
-    customerName: b.customer_name,
-    customerPhone: b.customer_phone,
-    amountEgp: b.deposit_amount_egp,
-    instapayDestination: null,
-    createdAt: b.updated_at,
-  }));
-
-  return { ok: true, refunds };
+  try {
+    const refunds: PendingRefund[] = (await listPendingRefunds()).map((r) => ({
+      id: r.id,
+      bookingId: r.booking_id,
+      referenceCode: r.reference_code,
+      customerName: r.customer_name,
+      customerPhone: r.customer_phone,
+      amountEgp: r.amount_egp,
+      instapayDestination: r.instapay_destination,
+      createdAt: r.created_at,
+    }));
+    return { ok: true, refunds };
+  } catch (err) {
+    console.error('[getPendingRefunds] failed:', err);
+    return { ok: false, error: 'INTERNAL' };
+  }
 }

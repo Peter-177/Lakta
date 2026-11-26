@@ -1,5 +1,7 @@
 import type { NotificationPayload, NotificationType } from '@/types/notifications';
-import { readDb, writeDb, type NotificationLog } from '@/lib/db/json-store';
+import { listDueNotifications } from '@/lib/db/queries';
+import type { NotificationLog } from '@/lib/db/types';
+import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { buildPayload, loadNotifiableBooking, type NotifiableBooking } from './notify-booking';
 import { MAX_ATTEMPTS, RETRY_WINDOW_MS, sendNotification } from './send-notification';
 
@@ -35,63 +37,57 @@ export interface RetrySummary {
 }
 
 /**
- * Takes a waiting row so no other run can send it again (006 FR-014). It works
- * inside one Node process only: there is no await between the read and the write.
+ * Takes a waiting row so no other run can send it again (006 FR-014). One update
+ * with the condition in it: of any number of runs, the database lets one succeed.
  */
-function claim(id: string): boolean {
-  const db = readDb();
-  const row = db.notification_logs.find((item) => item.id === id);
-  if (!row?.is_retry_eligible) return false;
-  row.is_retry_eligible = false;
-  row.next_retry_at = null;
-  row.updated_at = new Date().toISOString();
-  writeDb(db);
-  return true;
+async function claim(id: string): Promise<boolean> {
+  const { data, error } = await createSupabaseServerClient()
+    .from('notification_logs')
+    .update({ is_retry_eligible: false, next_retry_at: null, updated_at: new Date().toISOString() })
+    .eq('id', id)
+    .eq('is_retry_eligible', true)
+    .select('id');
+  if (error) throw new Error(`[db] claiming a retry failed: ${error.message}`);
+  return (data ?? []).length === 1;
 }
 
 /** The email to resend, or null when it must not be sent any more. */
 async function payloadForRetry(row: NotificationLog): Promise<NotificationPayload | null> {
-  const firstAttemptAt = row.first_attempt_at ?? row.created_at;
   const now = Date.now();
-  if (row.attempts >= MAX_ATTEMPTS || now > Date.parse(firstAttemptAt) + RETRY_WINDOW_MS) {
+  if (
+    row.attempt_number >= MAX_ATTEMPTS ||
+    now > Date.parse(row.first_attempt_at) + RETRY_WINDOW_MS
+  ) {
     return null;
   }
-  const type = row.event as NotificationType;
+  const type = row.notification_type;
   const booking = await loadNotifiableBooking(row.booking_id);
-  if (!booking || !isStillRelevant(type, booking, firstAttemptAt, now)) return null;
+  if (!booking || !isStillRelevant(type, booking, row.first_attempt_at, now)) return null;
 
   const payload = await buildPayload(booking, type);
-  return { ...payload, customerLocale: row.customer_locale ?? payload.customerLocale };
+  return { ...payload, customerLocale: row.customer_locale };
 }
 
 export async function retryDueNotifications(): Promise<
   { ok: true; summary: RetrySummary } | { ok: false }
 > {
   try {
-    const now = Date.now();
-    const due = readDb().notification_logs.filter(
-      (row) =>
-        row.status === 'failed' &&
-        row.is_retry_eligible === true &&
-        typeof row.next_retry_at === 'string' &&
-        Date.parse(row.next_retry_at) <= now,
-    );
+    const due = await listDueNotifications(new Date().toISOString());
     const summary: RetrySummary = { attempted: 0, skipped: 0 };
 
     for (const row of due) {
       // Built before the claim, so a read error leaves the row waiting for the next run.
       const payload = await payloadForRetry(row);
-      if (!claim(row.id)) continue;
+      if (!(await claim(row.id))) continue;
       if (!payload) {
         summary.skipped++;
         continue;
       }
       summary.attempted++;
-      // Saves the new pending row before its first await.
       await sendNotification(payload, {
-        attemptNumber: row.attempts + 1,
+        attemptNumber: row.attempt_number + 1,
         parentId: row.parent_id ?? row.id,
-        firstAttemptAt: row.first_attempt_at ?? row.created_at,
+        firstAttemptAt: row.first_attempt_at,
       });
     }
     return { ok: true, summary };

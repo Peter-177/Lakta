@@ -1,21 +1,10 @@
 'use server';
 
-import { statSync } from 'fs';
-import path from 'path';
 import { requireAdmin } from '@/lib/auth/require-admin';
-import { readDb, UPLOADS_DIR } from '@/lib/db/json-store';
-import { bookingSessions, type TimeRange } from '@/lib/booking/sessions';
-import { getProofId, proofFileName, proofMimeType } from '@/lib/booking/proof-id';
+import { findBooking, listAuditLog, listProofs } from '@/lib/db/queries';
+import type { TimeRange } from '@/lib/booking/sessions';
 import { releaseExpiredHolds } from '@/lib/booking/hold-expiry';
 import { createProofLink } from './proof-link';
-
-function fileSize(storedPath: string): number {
-  try {
-    return statSync(path.join(UPLOADS_DIR, proofFileName(storedPath))).size;
-  } catch {
-    return 0;
-  }
-}
 
 export interface ProofRecord {
   id: string;
@@ -69,60 +58,56 @@ export async function getAdminBookingDetail(input: {
     return { ok: false, error: 'NOT_AUTHORIZED' };
   }
 
-  releaseExpiredHolds();
-  const db = readDb();
-  const b = db.bookings.find((item) => item.id === input.bookingId);
-  if (!b) return { ok: false, error: 'NOT_FOUND' };
+  try {
+    await releaseExpiredHolds();
+    const b = await findBooking(input.bookingId);
+    if (!b) return { ok: false, error: 'NOT_FOUND' };
 
-  const toRecord = (url: string, uploadedAt: string, isCurrent: boolean): ProofRecord => ({
-    id: getProofId(url) ?? url,
-    storagePath: url,
-    fileName: proofFileName(url),
-    mimeType: proofMimeType(url),
-    fileSizeBytes: fileSize(url),
-    uploadedAt,
-    isCurrent,
-    viewUrl: createProofLink(url),
-  });
+    const proofHistory: ProofRecord[] = (await listProofs(b.id)).map((proof) => ({
+      id: proof.id,
+      storagePath: proof.storage_path,
+      fileName: proof.file_name,
+      mimeType: proof.mime_type,
+      fileSizeBytes: proof.file_size_bytes,
+      uploadedAt: proof.uploaded_at,
+      isCurrent: proof.id === b.current_proof_id,
+      viewUrl: createProofLink(proof.storage_path),
+    }));
+    const current = proofHistory.find((p) => p.isCurrent);
+    const auditLog = await listAuditLog(b.id);
 
-  const proofHistory: ProofRecord[] = [
-    ...(b.payment_proof_url
-      ? [toRecord(b.payment_proof_url, b.payment_proof_uploaded_at || b.updated_at, true)]
-      : []),
-    ...[...(b.proof_history ?? [])]
-      .reverse()
-      .map((p) => toRecord(p.url, p.uploaded_at || p.rejected_at, false)),
-  ];
-  const current = proofHistory.find((p) => p.isCurrent);
-
-  return {
-    ok: true,
-    booking: {
-      id: b.id,
-      referenceCode: b.reference_code,
-      status: b.status,
-      customerName: b.customer_name,
-      customerEmail: b.customer_email ?? null,
-      customerPhone: b.customer_phone,
-      slotStartUtc: b.slot_start_utc,
-      sessions: bookingSessions(b),
-      slotEndUtc: b.slot_end_utc,
-      depositAmountEgp: b.deposit_amount_egp,
-      rejectionCount: b.rejection_count,
-      lastRejectionReason: b.last_rejection_reason,
-      confirmedAt: b.confirmed_at,
-      confirmedBy: b.confirmed_by ?? null,
-      currentProofId: getProofId(b.payment_proof_url),
-      currentProofSignedUrl: current?.viewUrl ?? null,
-      proofHistory,
-      auditLog: (b.audit_log ?? []).map((entry) => ({
-        id: entry.id,
-        actorType: entry.actor_type,
-        actorId: entry.actor_id,
-        action: entry.action,
-        metadata: entry.reason ? { reason: entry.reason } : null,
-        createdAt: entry.created_at,
-      })),
-    },
-  };
+    return {
+      ok: true,
+      booking: {
+        id: b.id,
+        referenceCode: b.reference_code,
+        status: b.status,
+        customerName: b.customer_name,
+        customerEmail: b.customer_email,
+        customerPhone: b.customer_phone,
+        slotStartUtc: b.slot_start_utc,
+        sessions: b.sessions,
+        slotEndUtc: b.slot_end_utc,
+        depositAmountEgp: b.deposit_amount_egp,
+        rejectionCount: b.rejection_count,
+        lastRejectionReason: b.last_rejection_reason,
+        confirmedAt: b.confirmed_at,
+        confirmedBy: b.confirmed_by,
+        currentProofId: b.current_proof_id,
+        currentProofSignedUrl: current?.viewUrl ?? null,
+        proofHistory,
+        auditLog: auditLog.map((entry) => ({
+          id: entry.id,
+          actorType: entry.actor_type,
+          actorId: entry.actor_id,
+          action: entry.action,
+          metadata: entry.metadata,
+          createdAt: entry.created_at,
+        })),
+      },
+    };
+  } catch (err) {
+    console.error('[getAdminBookingDetail] failed:', err);
+    return { ok: false, error: 'INTERNAL' };
+  }
 }

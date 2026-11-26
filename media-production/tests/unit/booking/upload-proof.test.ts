@@ -1,32 +1,16 @@
 // @vitest-environment node
-import { describe, it, expect, vi, beforeAll, beforeEach, afterAll, afterEach } from 'vitest';
-import fs from 'fs';
-import path from 'path';
+// AI-authored (Claude Code), feature 009.
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { uploadPaymentProof } from '@/lib/booking/upload-proof';
 import { queueBookingNotification } from '@/lib/email/notify-booking';
-import type { Booking, JsonDatabase } from '@/lib/db/json-store';
+import { PROOF_FILE_PATTERN } from '@/lib/booking/proof-id';
+import { ageHold, createAppDb, reserve, type AppDb } from '../../helpers/app-db';
 
-const BOOKING_ID = '00000000-0000-0000-0000-00000000000a';
 const CUSTOMER = 'user_clerk_customer';
+const clerk = vi.hoisted(() => ({ userId: null as string | null }));
 
-const store = vi.hoisted(() => {
-  const os = process.getBuiltinModule('os');
-  const fsModule = process.getBuiltinModule('fs');
-  return {
-    db: null as unknown as JsonDatabase,
-    userId: null as string | null,
-    dir: fsModule.mkdtempSync(`${os.tmpdir()}/proof-test-`),
-  };
-});
-
-vi.mock('@/lib/db/json-store', () => ({
-  readDb: () => structuredClone(store.db),
-  writeDb: (db: JsonDatabase) => {
-    store.db = db;
-  },
-  UPLOADS_DIR: store.dir,
-}));
-vi.mock('@clerk/nextjs/server', () => ({ auth: async () => ({ userId: store.userId }) }));
+vi.mock('@/lib/supabase/server', async () => (await import('../../helpers/app-db')).supabaseServerMock);
+vi.mock('@clerk/nextjs/server', () => ({ auth: async () => ({ userId: clerk.userId }) }));
 vi.mock('@/lib/email/notify-booking', () => ({ queueBookingNotification: vi.fn() }));
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
 
@@ -36,58 +20,60 @@ const PNG = Buffer.from(
   'base64',
 );
 
-function form(file: File | null = new File([PNG], 'receipt.png', { type: 'image/png' }), id = BOOKING_ID) {
+let app: AppDb;
+let bookingId: string;
+
+function form(file: File | null = new File([PNG], 'receipt.png', { type: 'image/png' }), id = bookingId) {
   const data = new FormData();
   data.append('bookingId', id);
   if (file) data.append('file', file);
   return data;
 }
 
-const booking = () => store.db.bookings[0]!;
-const storedFiles = () => fs.readdirSync(store.dir);
-const expiredBy = (ms: number) => new Date(Date.now() - ms).toISOString();
+const booking = () =>
+  app.row<{ status: string; expires_at: string | null; current_proof_id: string | null }>(
+    'SELECT status, expires_at, current_proof_id FROM bookings WHERE id = $1',
+    [bookingId],
+  );
+const storedPaths = () => [...app.fake.files.keys()];
+const proofRows = async () =>
+  (await app.db.query<Record<string, unknown>>('SELECT * FROM payment_proofs')).rows;
+
+beforeAll(async () => {
+  app = await createAppDb();
+}, 60_000);
+
+beforeEach(async () => {
+  vi.clearAllMocks();
+  vi.spyOn(console, 'error').mockImplementation(() => {});
+  await app.fake.reset();
+  clerk.userId = CUSTOMER;
+  bookingId = (await reserve(app, CUSTOMER)).booking_id;
+});
 
 describe('uploadPaymentProof Server Action', () => {
-  beforeAll(() => fs.mkdirSync(store.dir, { recursive: true }));
-  afterAll(() => fs.rmSync(store.dir, { recursive: true, force: true }));
-
-  beforeEach(() => {
-    vi.clearAllMocks();
-    store.userId = CUSTOMER;
-    store.db = {
-      studios: [],
-      studio_schedules: [],
-      notification_logs: [],
-      bookings: [
-        {
-          id: BOOKING_ID,
-          customer_id: CUSTOMER,
-          status: 'awaiting_payment',
-          expires_at: new Date(Date.now() + 30 * 60 * 1000).toISOString(),
-          payment_proof_url: null,
-        } as Booking,
-      ],
-    };
-  });
-  afterEach(() => {
-    for (const file of storedFiles()) fs.rmSync(path.join(store.dir, file));
-  });
-
-  it('stores a valid receipt, moves the booking to proof_uploaded and notifies the admin', async () => {
+  it('stores a valid receipt privately, moves the booking to proof_uploaded and notifies the admin', async () => {
     expect(await uploadPaymentProof(form())).toEqual({ ok: true });
-    expect(storedFiles()).toHaveLength(1);
-    expect(fs.readFileSync(path.join(store.dir, storedFiles()[0]!))).toEqual(PNG);
-    expect(booking()).toMatchObject({
-      status: 'proof_uploaded',
-      expires_at: null,
-      payment_proof_url: `/uploads/${storedFiles()[0]}`,
+
+    const [proof] = await proofRows();
+    expect(storedPaths()).toEqual([`payment-proofs/${proof!.storage_path}`]);
+    const [folder, fileName] = String(proof!.storage_path).split('/');
+    expect(folder).toBe(bookingId);
+    expect(fileName).toMatch(PROOF_FILE_PATTERN);
+    expect(proof).toMatchObject({
+      file_name: fileName,
+      mime_type: 'image/png',
+      file_size_bytes: PNG.byteLength,
+      uploaded_by: CUSTOMER,
     });
-    expect(queueBookingNotification).toHaveBeenCalledWith(BOOKING_ID, 'admin_proof_uploaded');
+    expect(app.fake.files.get(storedPaths()[0]!)).toEqual({ bytes: PNG, contentType: 'image/png' });
+    expect(await booking()).toMatchObject({ status: 'proof_uploaded', current_proof_id: proof!.id });
+    expect(queueBookingNotification).toHaveBeenCalledWith(bookingId, 'admin_proof_uploaded');
   });
 
   it('takes the file type from the content, not the name', async () => {
     await uploadPaymentProof(form(new File([PNG], 'receipt.jpg', { type: 'image/jpeg' })));
-    expect(storedFiles()[0]).toMatch(/\.png$/);
+    expect(storedPaths()[0]).toMatch(/\.png$/);
   });
 
   it.each([
@@ -96,13 +82,13 @@ describe('uploadPaymentProof Server Action', () => {
   ])('rejects %s and leaves the booking unchanged', async (_label, content) => {
     const result = await uploadPaymentProof(form(new File([content], 'receipt.png', { type: 'image/png' })));
     expect(result).toEqual({ ok: false, error: 'INVALID_FILE_TYPE' });
-    expect(booking().status).toBe('awaiting_payment');
-    expect(storedFiles()).toHaveLength(0);
+    expect((await booking()).status).toBe('awaiting_payment');
+    expect(storedPaths()).toHaveLength(0);
   });
 
   it('rejects a signed-out caller and a malformed booking id', async () => {
     expect(await uploadPaymentProof(form(undefined, 'bad-id'))).toEqual({ ok: false, error: 'BOOKING_NOT_FOUND' });
-    store.userId = null;
+    clerk.userId = null;
     expect(await uploadPaymentProof(form())).toEqual({ ok: false, error: 'NOT_AUTHENTICATED' });
   });
 
@@ -111,32 +97,33 @@ describe('uploadPaymentProof Server Action', () => {
     expect(await uploadPaymentProof(form(new File([], 'e.png')))).toEqual({ ok: false, error: 'FILE_EMPTY' });
     const huge = new File([new Uint8Array(10 * 1024 * 1024 + 1)], 'huge.png');
     expect(await uploadPaymentProof(form(huge))).toEqual({ ok: false, error: 'FILE_TOO_LARGE' });
-    expect(storedFiles()).toHaveLength(0);
+    expect(storedPaths()).toHaveLength(0);
   });
 
   it("rejects another customer's booking", async () => {
-    store.userId = 'someone_else';
+    clerk.userId = 'someone_else';
     expect(await uploadPaymentProof(form())).toEqual({ ok: false, error: 'NOT_AUTHORIZED' });
-    expect(storedFiles()).toHaveLength(0);
+    expect(storedPaths()).toHaveLength(0);
   });
 
   it.each([
     ['confirmed', 'BOOKING_NOT_AWAITING_PAYMENT'],
     ['proof_uploaded', 'BOOKING_NOT_AWAITING_PAYMENT'],
     ['expired', 'HOLD_EXPIRED'],
-  ] as const)('rejects a %s booking', async (status, error) => {
-    booking().status = status;
+  ])('rejects a %s booking', async (status, error) => {
+    await app.db.query('UPDATE bookings SET status = $2 WHERE id = $1', [bookingId, status]);
     expect(await uploadPaymentProof(form())).toEqual({ ok: false, error });
-    expect(storedFiles()).toHaveLength(0);
+    expect(storedPaths()).toHaveLength(0);
   });
 
   it('rejects an upload after the 60-second grace period', async () => {
-    booking().expires_at = expiredBy(70_000);
+    await ageHold(app, bookingId, 70);
     expect(await uploadPaymentProof(form())).toEqual({ ok: false, error: 'HOLD_EXPIRED' });
+    expect(storedPaths()).toHaveLength(0);
   });
 
   it('accepts an upload within the 60-second grace period', async () => {
-    booking().expires_at = expiredBy(20_000);
+    await ageHold(app, bookingId, 20);
     expect(await uploadPaymentProof(form())).toEqual({ ok: true });
   });
 
@@ -144,6 +131,48 @@ describe('uploadPaymentProof Server Action', () => {
     const results = await Promise.all([uploadPaymentProof(form()), uploadPaymentProof(form())]);
     expect(results.filter((r) => r.ok)).toHaveLength(1);
     expect(results.find((r) => !r.ok)).toEqual({ ok: false, error: 'BOOKING_NOT_AWAITING_PAYMENT' });
-    expect(storedFiles()).toHaveLength(1);
+    expect(storedPaths()).toHaveLength(1);
+    expect(await proofRows()).toHaveLength(1);
+  });
+
+  it('stays uploaded when the email fails', async () => {
+    vi.mocked(queueBookingNotification).mockRejectedValueOnce(new Error('mail down'));
+    expect(await uploadPaymentProof(form())).toEqual({ ok: true });
+  });
+});
+
+describe('uploadPaymentProof when storage or the database fails', () => {
+  it('reports a storage error and changes nothing', async () => {
+    app.fake.failNext('storage:upload');
+    expect(await uploadPaymentProof(form())).toEqual({ ok: false, error: 'STORAGE_ERROR' });
+    expect((await booking()).status).toBe('awaiting_payment');
+    expect(await proofRows()).toHaveLength(0);
+  });
+
+  it('removes the file when the database never got the request', async () => {
+    app.fake.failNext('rpc:booking_submit_proof');
+    expect(await uploadPaymentProof(form())).toEqual({ ok: false, error: 'INTERNAL' });
+    expect(storedPaths()).toHaveLength(0);
+    expect((await booking()).status).toBe('awaiting_payment');
+  });
+
+  it('keeps the file and succeeds when only the answer was lost', async () => {
+    app.fake.failNext('rpc:booking_submit_proof', { after: true });
+    expect(await uploadPaymentProof(form())).toEqual({ ok: true });
+    expect(storedPaths()).toHaveLength(1);
+    expect((await booking()).status).toBe('proof_uploaded');
+  });
+
+  it('keeps the file when it cannot check whether the receipt was saved', async () => {
+    app.fake.failNext('rpc:booking_submit_proof', { after: true });
+    app.fake.failNext('select:payment_proofs');
+    expect(await uploadPaymentProof(form())).toEqual({ ok: false, error: 'INTERNAL' });
+    expect(storedPaths()).toHaveLength(1);
+  });
+
+  it('stores nothing when the booking cannot be read', async () => {
+    app.fake.settings.down = true;
+    expect(await uploadPaymentProof(form())).toEqual({ ok: false, error: 'INTERNAL' });
+    expect(storedPaths()).toHaveLength(0);
   });
 });

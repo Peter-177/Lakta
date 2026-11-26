@@ -1,11 +1,14 @@
-import { readFile } from 'fs/promises';
-import path from 'path';
 import { requireAdmin } from '@/lib/auth/require-admin';
 import { isValidProofLink } from '@/lib/admin/proof-link';
-import { PROOF_FILE_PATTERN, proofFileName, proofMimeType } from '@/lib/booking/proof-id';
-import { readDb, UPLOADS_DIR } from '@/lib/db/json-store';
+import { PROOF_BUCKET, PROOF_FILE_PATTERN, proofMimeType, proofStoragePath } from '@/lib/booking/proof-id';
+import { findProofByStoragePath } from '@/lib/db/queries';
+import { createSupabaseServerClient } from '@/lib/supabase/server';
 
-/** Serves one receipt to a signed-in admin holding an unexpired signed link. */
+/**
+ * Serves one receipt to a signed-in admin holding an unexpired signed link. The file
+ * is passed through the server, so no storage address ever reaches the browser and
+ * every request is checked.
+ */
 export async function GET(request: Request, context: { params: Promise<{ fileName: string }> }) {
   const admin = await requireAdmin();
   if (!admin.ok) {
@@ -21,21 +24,23 @@ export async function GET(request: Request, context: { params: Promise<{ fileNam
     return new Response(null, { status: 403 });
   }
 
-  const known = readDb().bookings.some((b) =>
-    [b.payment_proof_url, ...(b.proof_history ?? []).map((p) => p.url)].some(
-      (url) => url && proofFileName(url) === fileName,
-    ),
-  );
-  if (!known) return new Response(null, { status: 404 });
-
-  let bytes: Buffer;
+  const storagePath = proofStoragePath(fileName);
+  let bytes: ArrayBuffer;
   try {
-    bytes = await readFile(path.join(UPLOADS_DIR, fileName));
-  } catch {
-    return new Response(null, { status: 404 });
+    if (!(await findProofByStoragePath(storagePath))) return new Response(null, { status: 404 });
+
+    const file = await createSupabaseServerClient().storage.from(PROOF_BUCKET).download(storagePath);
+    if (!file.data) {
+      console.error('[receipt] could not read the file:', file.error?.message);
+      return new Response(null, { status: 404 });
+    }
+    bytes = await file.data.arrayBuffer();
+  } catch (err) {
+    console.error('[receipt] failed:', err);
+    return new Response(null, { status: 500 });
   }
 
-  return new Response(new Uint8Array(bytes), {
+  return new Response(bytes, {
     headers: {
       'Content-Type': proofMimeType(fileName),
       'Content-Disposition': 'inline',

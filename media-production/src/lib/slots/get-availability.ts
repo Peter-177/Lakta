@@ -1,15 +1,15 @@
 import { DateTime } from 'luxon';
-import { readDb } from '@/lib/db/json-store';
+import { findStudio, listClosedWeekdays, listReservedSessions } from '@/lib/db/queries';
 import { releaseExpiredHolds } from '@/lib/booking/hold-expiry';
 import { generateHourSlots } from './generate-day-slots';
-import { bookingSessions, rangesOverlap } from '@/lib/booking/sessions';
+import { rangesOverlap } from '@/lib/booking/sessions';
 import type { GetAvailabilityInput, GetAvailabilityResult, SlotWindow } from './types';
 
 const STUDIO_TIMEZONE = 'Africa/Cairo';
 const MAX_RANGE_DAYS = 30;
 
 /**
- * Returns the slot grid for a range of Cairo operating days using the local JSON DB.
+ * Returns the slot grid for a range of Cairo operating days.
  */
 export async function getAvailability(
   input: GetAvailabilityInput
@@ -30,18 +30,13 @@ export async function getAvailability(
   }
 
   try {
-    releaseExpiredHolds();
-    const db = readDb();
-    const studio = db.studios.find((s) => s.id === studioId);
-    if (!studio && studioId !== '00000000-0000-0000-0000-000000000001') {
+    await releaseExpiredHolds();
+    if (!(await findStudio(studioId))) {
       return { ok: false, error: 'STUDIO_NOT_FOUND' };
     }
 
-    const closedDays = new Set<number>([5]); // Friday (day 5) is closed
-    const schedules = db.studio_schedules.filter((s) => s.studio_id === studioId);
-    for (const s of schedules) {
-      if (!s.is_active) closedDays.add(s.day_of_week);
-    }
+    // Friday is always closed; the studio's schedule can close more days.
+    const closedDays = new Set<number>([5, ...(await listClosedWeekdays(studioId))]);
 
     // ── Build list of operating days in range ────────────────────────────
     const operatingDates: string[] = [];
@@ -63,13 +58,11 @@ export async function getAvailability(
       generateHourSlots({ operatingDayDate: date, studioTimezone: STUDIO_TIMEZONE })
     );
 
-    // Active bookings in DB
-    const activeBookings = db.bookings.filter(
-      (b) =>
-        b.studio_id === studioId &&
-        ['awaiting_payment', 'proof_uploaded', 'confirmed'].includes(b.status)
+    const reserved = await listReservedSessions(
+      studioId,
+      allSlots[0]!.startUtc,
+      allSlots[allSlots.length - 1]!.endUtc,
     );
-    const reserved = activeBookings.flatMap(bookingSessions);
 
     const nowMs = Date.now();
 

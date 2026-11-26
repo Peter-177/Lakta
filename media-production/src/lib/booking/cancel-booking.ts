@@ -66,12 +66,17 @@ export async function cancelBooking(input: CancelBookingInput): Promise<CancelBo
     };
   }
 
-  queueBookingNotification(
-    input.bookingId,
-    result.outcome === 'refundable'
-      ? 'customer_cancelled_refundable'
-      : 'customer_cancelled_forfeited',
-  );
+  try {
+    await queueBookingNotification(
+      input.bookingId,
+      result.outcome === 'refundable'
+        ? 'customer_cancelled_refundable'
+        : 'customer_cancelled_forfeited',
+    );
+  } catch (err) {
+    // An email problem never undoes or fails the cancellation (006 FR-010).
+    console.error('[cancelBooking] notification failed:', err);
+  }
   revalidatePath('/[locale]/bookings', 'page');
 
   return { ok: true, outcome: result.outcome };

@@ -11,9 +11,11 @@ npm run dev       # Start Turbopack dev server at http://localhost:3000 (hot rel
 npm run build     # Create production build to .next/
 npm start         # Run production server (requires build first)
 npm run lint      # Run ESLint — reports violations but does not fix
+npx vitest run    # Unit and integration tests (in-process Postgres; no network, no real data)
+npm run test:db   # Concurrency tests on a temporary local PostgreSQL (needs PG_BIN in .env.local)
 ```
 
-No test infrastructure is currently configured. If adding tests, choose a framework (vitest or jest for unit tests, playwright or cypress for e2e) and update this section.
+On Windows, run `vitest` from PowerShell. From Git Bash it can fail with "failed to find the current suite".
 
 ## Project Structure
 
@@ -56,10 +58,19 @@ Routing, layouts, and server components all use App Router (`src/app/`). There i
 ### TypeScript
 `tsconfig.json` has strict mode enabled. All code must be fully typed — no `any` or implicit `unknown` without justification.
 
-### No External Infrastructure Yet
-- No database, ORM, or backend integration
-- No environment variables configured
-- No API routes or server actions yet
+### Data (Supabase)
+- All booking data is in Supabase Postgres; receipts are in the private `payment-proofs` bucket. There is no ORM. `data/` holds the old JSON store as a backup and no code reads it.
+- Reads go through `src/lib/db/queries.ts`. A failed read throws; never replace it with empty data.
+- Every booking status change is one database function (`supabase/migrations/`), called through `src/lib/booking/rpc.ts`. Check the Clerk identity or admin role first.
+- `SUPABASE_SERVICE_ROLE_KEY` is the project's secret key. Server only; it bypasses row level security. Row level security has no policies, so the public key reads nothing.
+- Migrations on the remote database are applied by the project owner or with their approval. Read `specs/009-customer-wallet-balance/research.md` first: the remote migration history does not match the files yet, so do not run `supabase db push`.
+
+### Tests
+- Tests never touch the remote database or `data/`. App tests mock `@/lib/supabase/server` with `tests/helpers/app-db.ts`, which runs the real migrations on PGlite.
+- `tests/helpers/fake-supabase.ts` implements only the part of supabase-js the app uses. A new query method or table relationship must be added there. It is not PostgREST, so try new query syntax against a Supabase project too.
+
+### Other
+- Authentication is Clerk; emails go through Resend; environment variables are listed in `.env.example`.
 - ESLint v9 flat config (not legacy `.eslintrc.*`) — do not convert it
 
 ## Common Pitfalls
@@ -71,6 +82,6 @@ Routing, layouts, and server components all use App Router (`src/app/`). There i
 
 ## When to Revisit This File
 
-- When adding testing (choose a framework and document its commands)
+- When changing how tests run or how the app reaches the database
 - When adding a new major dependency or build tool
 - When establishing conventions for a new feature area (e.g., API routes, database models, authentication)

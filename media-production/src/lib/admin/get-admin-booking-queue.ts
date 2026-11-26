@@ -1,9 +1,8 @@
 'use server';
 
 import { requireAdmin } from '@/lib/auth/require-admin';
-import { readDb } from '@/lib/db/json-store';
-import { bookingSessions, type TimeRange } from '@/lib/booking/sessions';
-import { getProofId, proofFileName, proofMimeType } from '@/lib/booking/proof-id';
+import { listReviewQueue, type QueuedBooking } from '@/lib/db/queries';
+import type { TimeRange } from '@/lib/booking/sessions';
 
 export interface AdminQueueBooking {
   id: string;
@@ -30,25 +29,31 @@ export async function getAdminBookingQueue(): Promise<GetAdminBookingQueueResult
     return { ok: false, error: 'NOT_AUTHORIZED' };
   }
 
-  const db = readDb();
-  const queue = db.bookings
-    .filter((b) => b.status === 'proof_uploaded')
-    .sort((a, b) => (a.payment_proof_uploaded_at || a.created_at).localeCompare(b.payment_proof_uploaded_at || b.created_at));
+  let queue: QueuedBooking[];
+  try {
+    queue = await listReviewQueue();
+  } catch (err) {
+    console.error('[getAdminBookingQueue] failed:', err);
+    return { ok: false, error: 'INTERNAL' };
+  }
+
+  // The receipt that has waited longest comes first.
+  queue.sort((a, b) => a.proof.uploaded_at.localeCompare(b.proof.uploaded_at));
 
   const bookings: AdminQueueBooking[] = queue.map((b) => ({
     id: b.id,
     referenceCode: b.reference_code,
     customerName: b.customer_name,
-    customerEmail: b.customer_email ?? null,
+    customerEmail: b.customer_email,
     slotStartUtc: b.slot_start_utc,
-    sessions: bookingSessions(b),
+    sessions: b.sessions,
     slotEndUtc: b.slot_end_utc,
     depositAmountEgp: b.deposit_amount_egp,
     rejectionCount: b.rejection_count,
-    proofId: getProofId(b.payment_proof_url) ?? '',
-    proofUploadedAt: b.payment_proof_uploaded_at || b.updated_at,
-    proofFileName: proofFileName(b.payment_proof_url ?? ''),
-    proofMimeType: proofMimeType(b.payment_proof_url ?? ''),
+    proofId: b.proof.id,
+    proofUploadedAt: b.proof.uploaded_at,
+    proofFileName: b.proof.file_name,
+    proofMimeType: b.proof.mime_type,
   }));
 
   return { ok: true, bookings };

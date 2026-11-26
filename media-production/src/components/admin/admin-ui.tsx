@@ -3,7 +3,7 @@ import { DateTime } from 'luxon';
 import { StatusBadge } from '@/components/ui/status-badge/StatusBadge';
 import { describeSession, formatHours } from '@/components/booking/session-list';
 import { totalHours, type TimeRange } from '@/lib/booking/sessions';
-import type { BookingStatus } from '@/lib/db/json-store';
+import type { BookingStatus } from '@/lib/db/types';
 
 type Locale = 'ar' | 'en';
 

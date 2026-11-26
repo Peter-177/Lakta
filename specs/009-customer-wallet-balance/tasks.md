@@ -60,17 +60,17 @@
 
 Keep the exported function names and result shapes so that screens do not change. T018 to T028 are one switch: none is released alone.
 
-- [ ] T018 Create `media-production/src/lib/db/types.ts` (move the shared booking types out of `json-store.ts`) and `media-production/src/lib/db/queries.ts` (all server-side reads; errors are thrown, never replaced by empty data), with tests in `media-production/tests/unit/db/queries.test.ts`
-- [ ] T019 Make `media-production/src/lib/booking/rpc.ts` call the database functions, and update `create-booking.ts`, `cancel-booking.ts`, `src/lib/admin/confirm-booking.ts`, `reject-booking.ts` and `mark-refund-complete.ts` to the 009 and 007 inputs and results; update their tests in `media-production/tests/unit/`
-- [ ] T020 Store booking receipts in the private bucket in `media-production/src/lib/booking/upload-proof.ts` (same file checks; remove the file if the database refuses); update `media-production/tests/unit/booking/upload-proof.test.ts`
-- [ ] T021 Serve receipts with short-lived signed links after the admin check in `media-production/src/lib/admin/get-proof-signed-url.ts`, `proof-link.ts` and `src/app/api/admin/proofs/[fileName]/route.ts`, with refusal tests
-- [ ] T022 [P] Move availability to the database in `media-production/src/lib/slots/get-availability.ts` and update `tests/unit/slots/get-availability.test.ts`
-- [ ] T023 [P] Move the customer readers `get-booking.ts`, `get-customer-bookings.ts` and `get-cancellation-preview.ts` in `media-production/src/lib/booking/` and update their tests
-- [ ] T024 [P] Move the admin readers `get-admin-booking-queue.ts`, `get-admin-booking-detail.ts`, `get-admin-bookings.ts`, `get-dashboard-stats.ts` and `get-pending-refunds.ts` in `media-production/src/lib/admin/` and update their tests
-- [ ] T025 Use the database expiry in `media-production/src/lib/booking/hold-expiry.ts` and `src/app/api/cron/expire-bookings/route.ts`; update the expiry tests
-- [ ] T026 Move email records to the database in `media-production/src/lib/email/send-notification.ts`, `retry-notifications.ts` (claim a retry with one conditional update) and `notify-booking.ts`; update `tests/unit/email/`
-- [ ] T027 Remove `media-production/src/lib/db/json-store.ts` and its tests, point remaining type imports to `types.ts`, keep `data/` on disk as a backup, and check that nothing imports the old file
-- [ ] T028 Run tests, type check, lint and build for `media-production/`; update `media-production/CLAUDE.md` where it says there is no database or tests
+- [X] T018 Create `media-production/src/lib/db/types.ts` (move the shared booking types out of `json-store.ts`) and `media-production/src/lib/db/queries.ts` (all server-side reads; errors are thrown, never replaced by empty data), with tests in `media-production/tests/unit/db/queries.test.ts`
+- [X] T019 Make `media-production/src/lib/booking/rpc.ts` call the database functions, and update `create-booking.ts`, `cancel-booking.ts`, `src/lib/admin/confirm-booking.ts`, `reject-booking.ts` and `mark-refund-complete.ts` to the 009 and 007 inputs and results; update their tests in `media-production/tests/unit/`
+- [X] T020 Store booking receipts in the private bucket in `media-production/src/lib/booking/upload-proof.ts` (same file checks; remove the file if the database refuses); update `media-production/tests/unit/booking/upload-proof.test.ts`
+- [X] T021 Serve receipts with short-lived signed links after the admin check in `media-production/src/lib/admin/get-proof-signed-url.ts`, `proof-link.ts` and `src/app/api/admin/proofs/[fileName]/route.ts`, with refusal tests
+- [X] T022 [P] Move availability to the database in `media-production/src/lib/slots/get-availability.ts` and update `tests/unit/slots/get-availability.test.ts`
+- [X] T023 [P] Move the customer readers `get-booking.ts`, `get-customer-bookings.ts` and `get-cancellation-preview.ts` in `media-production/src/lib/booking/` and update their tests
+- [X] T024 [P] Move the admin readers `get-admin-booking-queue.ts`, `get-admin-booking-detail.ts`, `get-admin-bookings.ts`, `get-dashboard-stats.ts` and `get-pending-refunds.ts` in `media-production/src/lib/admin/` and update their tests
+- [X] T025 Use the database expiry in `media-production/src/lib/booking/hold-expiry.ts` and `src/app/api/cron/expire-bookings/route.ts`; update the expiry tests
+- [X] T026 Move email records to the database in `media-production/src/lib/email/send-notification.ts`, `retry-notifications.ts` (claim a retry with one conditional update) and `notify-booking.ts`; update `tests/unit/email/`
+- [X] T027 Remove `media-production/src/lib/db/json-store.ts` and its tests, point remaining type imports to `types.ts`, keep `data/` on disk as a backup, and check that nothing imports the old file
+- [X] T028 Run tests, type check, lint and build for `media-production/`; update `media-production/CLAUDE.md` where it says there is no database or tests
 - [ ] T029 **(owner)** Run `009_hourly_multi_session.sql` and then `010_email_log_alignment.sql` in the SQL Editor, and set the studio's real InstaPay details in the database
 - [ ] T030 Try end to end on the Supabase project in both languages and record results in `specs/009-customer-wallet-balance/stage1-validation.md`: book, upload, reject, upload again, confirm, expire, cancel both ways, record a refund, emails to `EMAIL_OVERRIDE_RECIPIENT`
 

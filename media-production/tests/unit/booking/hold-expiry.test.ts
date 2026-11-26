@@ -1,109 +1,90 @@
 // @vitest-environment node
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+// AI-authored (Claude Code), feature 009.
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { releaseExpiredHolds } from '@/lib/booking/hold-expiry';
-import { callBookingFunction } from '@/lib/booking/rpc';
 import { getBooking } from '@/lib/booking/get-booking';
 import { getCustomerBookings } from '@/lib/booking/get-customer-bookings';
 import { getAvailability } from '@/lib/slots/get-availability';
-import type { Booking, BookingStatus, JsonDatabase } from '@/lib/db/json-store';
+import { STUDIO_ID, dayHours, futureDay } from '../../helpers/booking-db';
+import { ageHold, createAppDb, reserve, type AppDb } from '../../helpers/app-db';
 
-const STUDIO_ID = '00000000-0000-0000-0000-000000000001';
-const BOOKING_ID = '00000000-0000-0000-0000-00000000000a';
-const DEADLINE = Date.parse('2026-12-01T22:00:00.000Z');
+vi.mock('@/lib/supabase/server', async () => (await import('../../helpers/app-db')).supabaseServerMock);
 
-const store = vi.hoisted(() => ({ db: null as unknown as JsonDatabase, writes: 0 }));
-vi.mock('@/lib/db/json-store', () => ({
-  readDb: () => structuredClone(store.db),
-  writeDb: (db: JsonDatabase) => {
-    store.db = db;
-    store.writes++;
-  },
-}));
-
-const booking = () => store.db.bookings[0]!;
-const seed = (status: BookingStatus = 'awaiting_payment') => {
-  store.writes = 0;
-  store.db = {
-    studios: [],
-    studio_schedules: [],
-    notification_logs: [],
-    bookings: [
-      {
-        id: BOOKING_ID,
-        studio_id: STUDIO_ID,
-        customer_id: 'customer_1',
-        status,
-        expires_at: new Date(DEADLINE).toISOString(),
-        sessions: [{ start_utc: '2026-12-05T06:00:00.000Z', end_utc: '2026-12-05T09:00:00.000Z' }],
-        slot_start_utc: '2026-12-05T06:00:00.000Z',
-        slot_end_utc: '2026-12-05T09:00:00.000Z',
-        created_at: '2026-12-01T10:00:00.000Z',
-      } as Booking,
-    ],
-  };
-};
+const DAY = futureDay(5);
+let app: AppDb;
+let bookingId: string;
 
 async function reservedHours() {
-  const result = await getAvailability({ studioId: STUDIO_ID, fromDate: '2026-12-05', toDate: '2026-12-05' });
+  const result = await getAvailability({ studioId: STUDIO_ID, fromDate: DAY, toDate: DAY });
   if (!result.ok) throw new Error(result.error);
   return result.slots.filter((s) => s.status === 'reserved').length;
 }
 
-describe('unpaid hold expiry', () => {
-  beforeEach(() => {
-    vi.useFakeTimers();
-    seed();
-  });
-  afterEach(() => vi.useRealTimers());
+const status = async () =>
+  (await app.row<{ status: string }>('SELECT status FROM bookings WHERE id = $1', [bookingId])).status;
 
-  it('keeps the hold through the 60-second grace', async () => {
-    vi.setSystemTime(DEADLINE + 60_000);
-    expect(releaseExpiredHolds()).toBe(0);
+beforeAll(async () => {
+  app = await createAppDb();
+}, 60_000);
+
+beforeEach(async () => {
+  await app.fake.reset();
+  bookingId = (await reserve(app, 'customer_1', dayHours(DAY).slice(2, 5))).booking_id;
+});
+
+describe('unpaid hold expiry', () => {
+  // The exact edge of the 60-second grace is tested on the SQL in booking-engine.test.ts.
+  it('keeps the hold during the grace period', async () => {
+    await ageHold(app, bookingId, 30);
+
+    expect(await releaseExpiredHolds()).toBe(0);
     expect(await reservedHours()).toBe(3);
-    expect(booking().status).toBe('awaiting_payment');
-    expect(store.writes).toBe(0);
+    expect(await status()).toBe('awaiting_payment');
   });
 
   it('frees every hour as soon as the calendar is read after the grace', async () => {
-    vi.setSystemTime(DEADLINE + 60_001);
+    await ageHold(app, bookingId, 70);
+
     expect(await reservedHours()).toBe(0);
-    expect(booking().status).toBe('expired');
-    expect(booking().audit_log).toMatchObject([
-      { actor_type: 'system', actor_id: null, action: 'expired', previous_status: 'awaiting_payment' },
-    ]);
+    expect(await status()).toBe('expired');
   });
 
   it('records the expiry once, however often it runs', async () => {
-    vi.setSystemTime(DEADLINE + 60_001);
-    expect(releaseExpiredHolds()).toBe(1);
-    expect(releaseExpiredHolds()).toBe(0);
+    await ageHold(app, bookingId, 70);
+
+    expect(await releaseExpiredHolds()).toBe(1);
+    expect(await releaseExpiredHolds()).toBe(0);
     await reservedHours();
-    expect(booking().audit_log).toHaveLength(1);
-    expect(store.writes).toBe(1);
+
+    const { n } = await app.row<{ n: number }>(
+      `SELECT count(*)::integer AS n FROM booking_audit_logs WHERE action = 'expired'`,
+    );
+    expect(n).toBe(1);
   });
 
-  it.each(['proof_uploaded', 'confirmed'] as const)('never expires a %s booking', async (status) => {
-    seed(status);
-    vi.setSystemTime(DEADLINE + 24 * 60 * 60 * 1000);
-    expect(releaseExpiredHolds()).toBe(0);
+  it.each(['proof_uploaded', 'confirmed'])('never expires a %s booking', async (kept) => {
+    await ageHold(app, bookingId, 24 * 60 * 60);
+    await app.db.query('UPDATE bookings SET status = $2 WHERE id = $1', [bookingId, kept]);
+
+    expect(await releaseExpiredHolds()).toBe(0);
     expect(await reservedHours()).toBe(3);
   });
 
-  it('shows the expired status on the customer pages', async () => {
-    vi.setSystemTime(DEADLINE + 60_001);
-    expect(await getBooking(BOOKING_ID)).toMatchObject({ ok: true, booking: { status: 'expired' } });
-    seed();
+  it('shows the expired status on the booking page', async () => {
+    await ageHold(app, bookingId, 70);
+
+    expect(await getBooking(bookingId)).toMatchObject({ ok: true, booking: { status: 'expired' } });
+  });
+
+  it('shows the expired status in the customer list', async () => {
+    await ageHold(app, bookingId, 70);
+
     expect((await getCustomerBookings('customer_1'))[0]!.status).toBe('expired');
   });
 
-  it('refuses a receipt for an overdue hold and saves the expiry', async () => {
-    vi.setSystemTime(DEADLINE + 60_001);
-    const result = await callBookingFunction('booking_submit_proof', {
-      p_booking_id: BOOKING_ID,
-      p_customer_id: 'customer_1',
-      p_payment_proof_url: '/uploads/x.png',
-    });
-    expect(result).toEqual({ ok: false, error: 'HOLD_EXPIRED' });
-    expect(booking().status).toBe('expired');
+  it('throws instead of showing stale hours when expiry cannot run', async () => {
+    app.fake.failNext('rpc:booking_expire_overdue');
+
+    await expect(releaseExpiredHolds()).rejects.toThrow(/\[db\]/);
   });
 });

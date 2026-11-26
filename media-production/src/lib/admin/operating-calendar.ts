@@ -16,6 +16,12 @@ export function operatingDayOf(slotStartUtc: string): string {
   return currentOperatingDay(DateTime.fromISO(slotStartUtc, { zone: 'utc' }));
 }
 
+/** When an operating day's sessions can start: 04:00 Cairo until 04:00 the next day. */
+export function operatingDayBoundsUtc(day: string): { from: string; to: string } {
+  const start = DateTime.fromISO(day, { zone: CAIRO_TZ }).set({ hour: 4 });
+  return { from: start.toUTC().toISO()!, to: start.plus({ days: 1 }).toUTC().toISO()! };
+}
+
 /** The Saturday-to-Friday week containing the current operating day (004 FR-022). */
 export function currentOperatingWeek(now: DateTime = DateTime.now()): {
   from: string;

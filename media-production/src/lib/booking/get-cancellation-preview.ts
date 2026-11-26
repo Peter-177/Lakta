@@ -1,8 +1,8 @@
 'use server';
 
 import { auth } from '@clerk/nextjs/server';
-import { readDb } from '@/lib/db/json-store';
-import { bookingSessions, type TimeRange } from '@/lib/booking/sessions';
+import { findBooking } from '@/lib/db/queries';
+import type { TimeRange } from '@/lib/booking/sessions';
 
 export type CancellationOutcome = 'refundable' | 'forfeited';
 
@@ -26,8 +26,13 @@ export async function getCancellationPreview(input: {
     return { ok: false, error: 'NOT_AUTHORIZED' };
   }
 
-  const db = readDb();
-  const booking = db.bookings.find((b) => b.id === input.bookingId);
+  let booking;
+  try {
+    booking = await findBooking(input.bookingId);
+  } catch (err) {
+    console.error('[getCancellationPreview] failed:', err);
+    return { ok: false, error: 'INTERNAL' };
+  }
 
   if (!booking) {
     return { ok: false, error: 'NOT_FOUND' };
@@ -57,7 +62,7 @@ export async function getCancellationPreview(input: {
       freeCancellationDeadlineUtc: booking.free_cancellation_deadline_utc,
       depositEgp: booking.deposit_amount_egp,
       slotStartUtc: booking.slot_start_utc,
-      sessions: bookingSessions(booking),
+      sessions: booking.sessions,
     },
   };
 }

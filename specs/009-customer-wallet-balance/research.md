@@ -107,6 +107,16 @@ The owner ran 007 and then 008 in the SQL Editor. Claude then checked over the S
 - Not tested: the REST API with the real public key, file upload to storage, and the app itself (it still uses the JSON store). The 31 checks ran in one connection, so they say nothing about concurrency.
 - The migration history does not record 007 or 008, because they ran in the SQL Editor. T014 repairs it.
 
+## The app now reads and writes the database (T018 to T028), 2026-11-26
+
+- All reads go through `src/lib/db/queries.ts`; booking changes call the database functions; booking receipts go to the private bucket and are served through the app after the admin check; email records are in `notification_logs`. `json-store.ts` and its tests are removed. `data/` is untouched and unused.
+- The app tests run the real migrations on PGlite behind `tests/helpers/fake-supabase.ts`, a stand-in for the parts of supabase-js the app uses. Results: 332 of 332 in the default run, 14 of 14 in `npm run test:db`, type check clean, build passed, `data/db.json` unchanged. ESLint reports nothing in the changed files; the 12 errors left in the project are in files this work did not change.
+- Checked on Supabase with the public key, read only, with the tables of 007: the select syntax of the studio, schedule, review queue, receipt, audit, refund and count reads is accepted. The embed of `booking_sessions` is refused, as expected before 009. The studio table holds one row and the public key got none, so row level security also holds through the REST API. The other reads (sessions, notification logs) are not checked there.
+- **Blocker for running the app:** `SUPABASE_SERVICE_ROLE_KEY` in `.env.local` is placeholder text, not a key. Supabase answers "Invalid API key". The owner must put the project's secret key there.
+- No server secret that has a real value (Clerk, Resend) is in the browser files of the build. The same check for the Supabase secret key has to be repeated once it is set.
+- Not tested: anything with the Supabase secret key, file upload and download on Supabase storage, and the screens in a signed-in browser. T030 covers them.
+- Behaviour that changed with the move: the refunds page now shows the InstaPay account the customer entered; the admin decision history also lists creation, upload, cancellation and refund events; cancelling is refused for unpaid orders and started sessions, and sends the email that matches the outcome.
+
 ## Open question that does not block the design
 
 1. Is holding customer money in advance acceptable for the business and legally? Not checked. It must be answered before release.

@@ -12,7 +12,7 @@ export async function GET(request: Request) {
   }
 
   try {
-    return Response.json({ expired: releaseExpiredHolds() });
+    return Response.json({ expired: await releaseExpiredHolds() });
   } catch (err) {
     console.error('[cron] expire-bookings failed:', err);
     return Response.json({ error: 'INTERNAL' }, { status: 500 });

@@ -1,18 +1,12 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { JsonDatabase, NotificationLog } from '@/lib/db/json-store';
+// @vitest-environment node
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { NotificationLog } from '@/lib/db/types';
 import type { NotificationPayload, NotificationType } from '@/types/notifications';
+import { dayHours, futureDay } from '../../helpers/booking-db';
+import { createAppDb, reserve, type AppDb } from '../../helpers/app-db';
 
-// sendNotification logs to the local JSON store. This in-memory copy keeps test
-// runs away from the real data/db.json.
-const store = vi.hoisted(() => ({ db: null as unknown as JsonDatabase, writes: 0 }));
-
-vi.mock('@/lib/db/json-store', () => ({
-  readDb: () => structuredClone(store.db),
-  writeDb: (db: JsonDatabase) => {
-    store.db = structuredClone(db);
-    store.writes++;
-  },
-}));
+// Emails are logged to an in-process database; Resend is replaced by a stub.
+vi.mock('@/lib/supabase/server', async () => (await import('../../helpers/app-db')).supabaseServerMock);
 
 import {
   MAX_ATTEMPTS,
@@ -26,9 +20,10 @@ const API_KEY = 'test-secret-key';
 const mockFetch = vi.fn<typeof fetch>();
 let consoleError: ReturnType<typeof vi.spyOn>;
 
-const payload: NotificationPayload = {
+let app: AppDb;
+let payload: NotificationPayload;
+const basePayload: Omit<NotificationPayload, 'bookingId'> = {
   type: 'admin_proof_uploaded',
-  bookingId: 'booking-123',
   customerEmail: 'customer@test.com',
   customerName: 'Test Customer',
   customerLocale: 'en',
@@ -39,7 +34,24 @@ const payload: NotificationPayload = {
 const reply = (status: number, body: unknown = {}, headers?: HeadersInit) =>
   new Response(JSON.stringify(body), { status, headers });
 
-const logs = () => store.db.notification_logs;
+/** The saved rows, oldest first, with times as ISO strings. */
+async function logs(): Promise<NotificationLog[]> {
+  const { rows } = await app.db.query<Record<string, unknown>>(
+    'SELECT * FROM notification_logs ORDER BY created_at, attempt_number',
+  );
+  return rows.map(
+    (row) =>
+      Object.fromEntries(
+        Object.entries(row).map(([key, value]) => [
+          key,
+          value instanceof Date ? value.toISOString() : value,
+        ]),
+      ) as unknown as NotificationLog,
+  );
+}
+
+const newBooking = async (customer: string, from: number) =>
+  (await reserve(app, customer, dayHours(futureDay(5)).slice(from, from + 2))).booking_id;
 
 function sentRequest() {
   const [url, init] = mockFetch.mock.calls[0]!;
@@ -51,9 +63,13 @@ function sentRequest() {
   };
 }
 
-beforeEach(() => {
-  store.db = { studios: [], studio_schedules: [], bookings: [], notification_logs: [] };
-  store.writes = 0;
+beforeAll(async () => {
+  app = await createAppDb();
+}, 60_000);
+
+beforeEach(async () => {
+  await app.fake.reset();
+  payload = { ...basePayload, bookingId: await newBooking('customer_1', 2) };
   mockFetch.mockReset();
   mockFetch.mockResolvedValue(reply(200, { id: 'resend-id-123' }));
   vi.stubGlobal('fetch', mockFetch);
@@ -107,7 +123,7 @@ describe('sendNotification: sending', () => {
     await sendNotification({ ...payload, type });
 
     expect(sentRequest().body.to).toBe('customer@test.com');
-    expect(logs()[0]).toMatchObject({ event: type, recipient_email: 'customer@test.com' });
+    expect((await logs())[0]).toMatchObject({ notification_type: type, recipient_email: 'customer@test.com' });
   });
 
   it('sends everything to EMAIL_OVERRIDE_RECIPIENT when it is set', async () => {
@@ -116,7 +132,7 @@ describe('sendNotification: sending', () => {
     await sendNotification({ ...payload, type: 'customer_confirmed' });
 
     expect(sentRequest().body.to).toBe('inbox@test.com');
-    expect(logs()[0]!.recipient_email).toBe('inbox@test.com');
+    expect((await logs())[0]!.recipient_email).toBe('inbox@test.com');
   });
 
   it.each([
@@ -128,8 +144,8 @@ describe('sendNotification: sending', () => {
     await sendNotification({ ...payload, type, customerEmail: '' });
 
     expect(mockFetch).not.toHaveBeenCalled();
-    expect(logs()).toHaveLength(1);
-    expect(logs()[0]).toMatchObject({
+    expect(await logs()).toHaveLength(1);
+    expect((await logs())[0]).toMatchObject({
       status: 'failed',
       recipient_email: '',
       error_message: 'No recipient address',
@@ -142,16 +158,17 @@ describe('sendNotification: the log', () => {
   it('records one row for an accepted email', async () => {
     await sendNotification(payload);
 
-    expect(logs()).toEqual<NotificationLog[]>([
+    expect(await logs()).toEqual([
       {
         id: expect.any(String),
-        booking_id: 'booking-123',
-        event: 'admin_proof_uploaded',
+        booking_id: payload.bookingId,
+        notification_type: 'admin_proof_uploaded',
         recipient_email: 'admin@test.com',
         status: 'sent',
-        attempts: 1,
+        attempt_number: 1,
         created_at: expect.any(String),
         updated_at: expect.any(String),
+        sent_at: expect.any(String),
         subject: renderEmail(payload).subject,
         customer_locale: 'en',
         parent_id: null,
@@ -167,14 +184,14 @@ describe('sendNotification: the log', () => {
   it('is saved as pending before the email is sent (006 FR-011)', async () => {
     let statusDuringSend: string | undefined;
     mockFetch.mockImplementation(async () => {
-      statusDuringSend = logs()[0]?.status;
+      statusDuringSend = (await logs())[0]?.status;
       return reply(200, { id: 'resend-id-123' });
     });
 
     await sendNotification(payload);
 
     expect(statusDuringSend).toBe('pending');
-    expect(logs()).toHaveLength(1);
+    expect(await logs()).toHaveLength(1);
   });
 
   it('records an accepted email even when the reply has no readable body', async () => {
@@ -182,7 +199,7 @@ describe('sendNotification: the log', () => {
 
     await sendNotification(payload);
 
-    expect(logs()[0]).toMatchObject({ status: 'sent', resend_email_id: null });
+    expect((await logs())[0]).toMatchObject({ status: 'sent', resend_email_id: null });
   });
 
   it('records a rejected email as failed, with no retry', async () => {
@@ -190,7 +207,7 @@ describe('sendNotification: the log', () => {
 
     await sendNotification(payload);
 
-    expect(logs()[0]).toMatchObject({
+    expect((await logs())[0]).toMatchObject({
       status: 'failed',
       error_message: 'Resend replied 500: Server exploded',
       is_retry_eligible: false,
@@ -203,7 +220,7 @@ describe('sendNotification: the log', () => {
 
     await sendNotification(payload);
 
-    expect(logs()[0]).toMatchObject({
+    expect((await logs())[0]).toMatchObject({
       status: 'failed',
       error_message: 'Network error: Network error',
       is_retry_eligible: false,
@@ -215,8 +232,8 @@ describe('sendNotification: the log', () => {
 
     await sendNotification(payload);
 
-    expect(logs()[0]).toMatchObject({ status: 'failed', is_retry_eligible: false });
-    expect(logs()[0]!.error_message).toMatch(/may have accepted/);
+    expect((await logs())[0]).toMatchObject({ status: 'failed', is_retry_eligible: false });
+    expect((await logs())[0]!.error_message).toMatch(/may have accepted/);
   });
 
   it('removes the API key from a stored error', async () => {
@@ -224,21 +241,23 @@ describe('sendNotification: the log', () => {
 
     await sendNotification(payload);
 
-    expect(logs()[0]!.error_message).toBe('Resend replied 401: Bad key [hidden]');
+    expect((await logs())[0]!.error_message).toBe('Resend replied 401: Bad key [hidden]');
   });
 
   it('records the attempt number of a retry', async () => {
     await sendNotification(payload, { attemptNumber: 3 });
 
-    expect(logs()[0]!.attempts).toBe(3);
+    expect((await logs())[0]!.attempt_number).toBe(3);
   });
 
   it('keeps the earlier rows', async () => {
+    const second = await newBooking('customer_2', 8);
     await sendNotification(payload);
-    await sendNotification({ ...payload, bookingId: 'booking-456' });
+    await sendNotification({ ...payload, bookingId: second });
 
-    expect(logs().map((row) => row.booking_id)).toEqual(['booking-123', 'booking-456']);
-    expect(logs()[0]!.id).not.toBe(logs()[1]!.id);
+    const rows = await logs();
+    expect(rows.map((row) => row.booking_id)).toEqual([payload.bookingId, second]);
+    expect(rows[0]!.id).not.toBe(rows[1]!.id);
   });
 
   it('without an API key, sends nothing and records a failure', async () => {
@@ -247,7 +266,7 @@ describe('sendNotification: the log', () => {
     await sendNotification(payload);
 
     expect(mockFetch).not.toHaveBeenCalled();
-    expect(logs()[0]).toMatchObject({ status: 'failed', error_message: 'RESEND_API_KEY is not set' });
+    expect((await logs())[0]).toMatchObject({ status: 'failed', error_message: 'RESEND_API_KEY is not set' });
   });
 });
 
@@ -273,7 +292,7 @@ describe('sendNotification: rate limits (006 FR-013)', () => {
 
     await sendNotification(payload);
 
-    expect(logs()[0]).toMatchObject({
+    expect((await logs())[0]).toMatchObject({
       status: 'failed',
       is_retry_eligible: true,
       next_retry_at: inMinutes(wait),
@@ -285,7 +304,7 @@ describe('sendNotification: rate limits (006 FR-013)', () => {
 
     await sendNotification(payload);
 
-    expect(logs()[0]).toMatchObject({ is_retry_eligible: false, next_retry_at: null });
+    expect((await logs())[0]).toMatchObject({ is_retry_eligible: false, next_retry_at: null });
   });
 
   it('does not flag the last allowed attempt', async () => {
@@ -293,7 +312,7 @@ describe('sendNotification: rate limits (006 FR-013)', () => {
 
     await sendNotification(payload, { attemptNumber: MAX_ATTEMPTS });
 
-    expect(logs()[0]).toMatchObject({ is_retry_eligible: false, next_retry_at: null });
+    expect((await logs())[0]).toMatchObject({ is_retry_eligible: false, next_retry_at: null });
   });
 });
 
@@ -305,10 +324,11 @@ describe('sendNotification: failures never reach the booking action (002 FR-039)
     expect(consoleError).toHaveBeenCalled();
   });
 
-  it('resolves when the log cannot be saved', async () => {
-    store.db = null as unknown as JsonDatabase;
+  it('still sends and resolves when the log cannot be saved', async () => {
+    app.fake.settings.down = true;
 
     await expect(sendNotification(payload)).resolves.toBeUndefined();
+    expect(mockFetch).toHaveBeenCalledTimes(1);
     expect(consoleError).toHaveBeenCalled();
   });
 
@@ -318,7 +338,7 @@ describe('sendNotification: failures never reach the booking action (002 FR-039)
     await sendNotification(payload);
 
     expect(sentRequest().init.body).not.toContain(API_KEY);
-    expect(JSON.stringify(logs())).not.toContain(API_KEY);
+    expect(JSON.stringify(await logs())).not.toContain(API_KEY);
     expect(consoleError.mock.calls.flat().map(String).join(' ')).not.toContain(API_KEY);
   });
 });

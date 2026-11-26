@@ -1,6 +1,7 @@
 import type { NotificationPayload } from '@/types/notifications';
 import { renderEmail, type RenderedEmail } from './templates';
-import { readDb, writeDb, type NotificationLog } from '@/lib/db/json-store';
+import { createSupabaseServerClient } from '@/lib/supabase/server';
+import type { NotificationLog } from '@/lib/db/types';
 import { randomUUID } from 'crypto';
 
 export const MAX_ATTEMPTS = 4;
@@ -98,16 +99,16 @@ async function deliver(recipient: string, email: RenderedEmail): Promise<Deliver
   }
 }
 
-/** Adds or replaces one log row. No await between the read and the write. */
-function saveRow(row: NotificationLog): void {
+const LOG_TABLE = 'notification_logs';
+
+/** A record problem must never reach the booking action (006 FR-010). */
+async function record(
+  write: () => PromiseLike<{ error: { message: string } | null }>,
+): Promise<void> {
   try {
-    const db = readDb();
-    const index = db.notification_logs.findIndex((item) => item.id === row.id);
-    if (index === -1) db.notification_logs.push(row);
-    else db.notification_logs[index] = row;
-    writeDb(db);
+    const { error } = await write();
+    if (error) console.error('[sendNotification] could not save the log:', error.message);
   } catch (err) {
-    // A record problem must never reach the booking action (006 FR-010).
     console.error('[sendNotification] could not save the log:', err);
   }
 }
@@ -124,13 +125,14 @@ export async function sendNotification(
     const firstAttemptAt = attempt.firstAttemptAt ?? createdAt;
 
     // Saved before sending: an interrupted send stays visibly pending (006 FR-011).
+    const id = randomUUID();
     const row: NotificationLog = {
-      id: randomUUID(),
+      id,
       booking_id: payload.bookingId,
-      event: payload.type,
+      notification_type: payload.type,
       recipient_email: recipient,
       status: 'pending',
-      attempts: attemptNumber,
+      attempt_number: attemptNumber,
       created_at: createdAt,
       updated_at: createdAt,
       subject: email.subject,
@@ -141,8 +143,9 @@ export async function sendNotification(
       next_retry_at: null,
       resend_email_id: null,
       error_message: null,
+      sent_at: null,
     };
-    saveRow(row);
+    await record(() => createSupabaseServerClient().from(LOG_TABLE).insert({ ...row }));
 
     const delivery = await deliver(recipient, email);
     if (delivery.outcome !== 'sent') {
@@ -161,15 +164,21 @@ export async function sendNotification(
           )
         : null;
 
-    saveRow({
-      ...row,
-      status: delivery.outcome === 'sent' ? 'sent' : 'failed',
-      updated_at: new Date().toISOString(),
-      is_retry_eligible: retryAt !== null,
-      next_retry_at: retryAt,
-      resend_email_id: delivery.outcome === 'sent' ? delivery.emailId : null,
-      error_message: delivery.outcome === 'sent' ? null : delivery.error,
-    });
+    const finishedAt = new Date().toISOString();
+    await record(() =>
+      createSupabaseServerClient()
+        .from(LOG_TABLE)
+        .update({
+          status: delivery.outcome === 'sent' ? 'sent' : 'failed',
+          updated_at: finishedAt,
+          sent_at: delivery.outcome === 'sent' ? finishedAt : null,
+          is_retry_eligible: retryAt !== null,
+          next_retry_at: retryAt,
+          resend_email_id: delivery.outcome === 'sent' ? delivery.emailId : null,
+          error_message: delivery.outcome === 'sent' ? null : delivery.error,
+        })
+        .eq('id', id),
+    );
   } catch (err) {
     console.error('[sendNotification] failed:', err);
   }

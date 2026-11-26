@@ -2,13 +2,13 @@
 
 import { auth } from '@clerk/nextjs/server';
 import { revalidatePath } from 'next/cache';
-import fs from 'fs';
-import path from 'path';
 import { randomUUID } from 'crypto';
-import { readDb, UPLOADS_DIR } from '@/lib/db/json-store';
+import { findBooking, findProofByStoragePath } from '@/lib/db/queries';
+import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { queueBookingNotification } from '@/lib/email/notify-booking';
 import { callBookingFunction } from './rpc';
 import { inspectProofFile, MAX_PROOF_BYTES } from './proof-file';
+import { PROOF_BUCKET, proofStoragePath } from './proof-id';
 import { isUuid } from './validation';
 import { HOLD_GRACE_MS } from './hold-expiry';
 
@@ -28,8 +28,29 @@ export type UploadPaymentProofResult =
   | { ok: true }
   | { ok: false; error: UploadPaymentProofError };
 
+/** The database refusals the customer can be told about. */
+const REFUSALS: UploadPaymentProofError[] = [
+  'NOT_AUTHORIZED',
+  'BOOKING_NOT_FOUND',
+  'BOOKING_NOT_AWAITING_PAYMENT',
+  'HOLD_EXPIRED',
+];
+
 /**
- * Validates a receipt, stores it in the local filesystem and moves the booking to
+ * Whether the receipt is saved on a booking. Null when that cannot be read, so the
+ * file must be kept.
+ */
+async function isRecorded(storagePath: string): Promise<boolean | null> {
+  try {
+    return (await findProofByStoragePath(storagePath)) !== null;
+  } catch (err) {
+    console.error('[uploadPaymentProof] could not check the receipt:', err);
+    return null;
+  }
+}
+
+/**
+ * Validates a receipt, stores it in the private bucket and moves the booking to
  * "proof_uploaded". FormData fields: bookingId, file.
  */
 export async function uploadPaymentProof(formData: FormData): Promise<UploadPaymentProofResult> {
@@ -43,8 +64,8 @@ export async function uploadPaymentProof(formData: FormData): Promise<UploadPaym
   if (file.size > MAX_PROOF_BYTES) return { ok: false, error: 'FILE_TOO_LARGE' };
 
   try {
-    const db = readDb();
-    const booking = db.bookings.find((b) => b.id === bookingId);
+    // Checked here to avoid storing a file for nothing; the database checks again.
+    const booking = await findBooking(bookingId);
 
     if (!booking) return { ok: false, error: 'BOOKING_NOT_FOUND' };
     if (booking.customer_id !== userId) return { ok: false, error: 'NOT_AUTHORIZED' };
@@ -61,46 +82,49 @@ export async function uploadPaymentProof(formData: FormData): Promise<UploadPaym
     const inspection = await inspectProofFile(buffer);
     if (!inspection.ok) return { ok: false, error: inspection.error };
 
-    // Receipts are private: they are stored outside public/ and never served by URL.
-    const filename = `${bookingId}-${randomUUID()}.${inspection.extension}`;
-    const destinationPath = path.join(UPLOADS_DIR, filename);
-    try {
-      fs.writeFileSync(destinationPath, buffer, { flag: 'wx' });
-    } catch (err) {
-      console.error('[uploadPaymentProof] could not store the file:', err);
+    // Receipts are private: only the server reads or writes the bucket.
+    const fileName = `${bookingId}-${randomUUID()}.${inspection.extension}`;
+    const storagePath = proofStoragePath(fileName);
+    const bucket = createSupabaseServerClient().storage.from(PROOF_BUCKET);
+
+    const stored = await bucket.upload(storagePath, buffer, {
+      contentType: inspection.mimeType,
+      upsert: false,
+    });
+    if (stored.error) {
+      console.error('[uploadPaymentProof] could not store the file:', stored.error.message);
       return { ok: false, error: 'STORAGE_ERROR' };
     }
 
-    const proofUrl = `/uploads/${filename}`;
+    const result = await callBookingFunction('booking_submit_proof', {
+      p_booking_id: bookingId,
+      p_customer_id: userId,
+      p_storage_path: storagePath,
+      p_file_name: fileName,
+      p_mime_type: inspection.mimeType,
+      p_file_size: buffer.byteLength,
+    });
 
-    let submitted = false;
-    try {
-      const rpcResult = await callBookingFunction('booking_submit_proof', {
-        p_booking_id: bookingId,
-        p_customer_id: userId,
-        p_payment_proof_url: proofUrl,
-      });
-
-      if (!rpcResult.ok) {
-        if (rpcResult.error === 'NOT_AUTHORIZED') return { ok: false, error: 'NOT_AUTHORIZED' };
-        if (rpcResult.error === 'HOLD_EXPIRED') return { ok: false, error: 'HOLD_EXPIRED' };
-        if (rpcResult.error === 'BOOKING_NOT_FOUND') return { ok: false, error: 'BOOKING_NOT_FOUND' };
-        // Another upload for this booking got there first.
-        if (rpcResult.error === 'INVALID_STATUS') {
-          return { ok: false, error: 'BOOKING_NOT_AWAITING_PAYMENT' };
+    if (!result.ok) {
+      // INTERNAL means the answer was lost: the receipt may have been saved.
+      const recorded = result.error === 'INTERNAL' ? await isRecorded(storagePath) : false;
+      if (recorded !== true) {
+        // Remove it only when it is certain that no booking points to it.
+        if (recorded === false) {
+          const removed = await bucket.remove([storagePath]);
+          if (removed.error) {
+            console.error('[uploadPaymentProof] could not remove an unused file:', removed.error.message);
+          }
         }
-        return { ok: false, error: 'INTERNAL' };
+        return { ok: false, error: REFUSALS.find((error) => error === result.error) ?? 'INTERNAL' };
       }
-      submitted = true;
-    } finally {
-      // Do not keep a receipt that no booking points to.
-      if (!submitted) fs.rmSync(destinationPath, { force: true });
     }
 
     try {
       await queueBookingNotification(bookingId, 'admin_proof_uploaded');
-    } catch {
-      // Best-effort
+    } catch (err) {
+      // An email problem never undoes or fails the upload (006 FR-010).
+      console.error('[uploadPaymentProof] notification failed:', err);
     }
 
     revalidatePath('/ar/booking/[bookingId]', 'layout');

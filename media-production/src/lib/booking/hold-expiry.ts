@@ -1,46 +1,19 @@
-import { randomUUID } from 'crypto';
-import { readDb, writeDb, type JsonDatabase } from '@/lib/db/json-store';
-
-/** An upload that arrives just after the deadline is still accepted (003 FR-003). */
-export const HOLD_GRACE_MS = 60_000;
-
-/** Marks every overdue unpaid booking in `db` as expired. Returns how many changed. */
-export function expireOverdueHolds(db: JsonDatabase, now: Date = new Date()): number {
-  const nowIso = now.toISOString();
-  let expired = 0;
-  for (const booking of db.bookings) {
-    if (
-      booking.status !== 'awaiting_payment' ||
-      !booking.expires_at ||
-      now.getTime() <= Date.parse(booking.expires_at) + HOLD_GRACE_MS
-    ) {
-      continue;
-    }
-    booking.status = 'expired';
-    booking.updated_at = nowIso;
-    (booking.audit_log ??= []).push({
-      id: randomUUID(),
-      actor_type: 'system',
-      actor_id: null,
-      action: 'expired',
-      previous_status: 'awaiting_payment',
-      new_status: 'expired',
-      reason: null,
-      created_at: nowIso,
-    });
-    expired++;
-  }
-  return expired;
-}
+// AI-authored (Claude Code), feature 009.
+import { createSupabaseServerClient } from '@/lib/supabase/server';
 
 /**
- * Applies expiry to the stored data. Call it before reading booking state, so freed
- * hours show as available without waiting for a scheduled job.
+ * An upload that arrives just after the deadline is still accepted (003 FR-003).
+ * The database applies the same grace.
  */
-export function releaseExpiredHolds(): number {
-  const db = readDb();
-  const expired = expireOverdueHolds(db);
-  // No await between the read and the write, so one Node process cannot lose an update.
-  if (expired > 0) writeDb(db);
-  return expired;
+export const HOLD_GRACE_MS = 60_000;
+
+/**
+ * Expires overdue unpaid holds in the database and returns how many changed. Call it
+ * before reading booking state, so freed hours show as available without waiting for
+ * the scheduled job (migration 008).
+ */
+export async function releaseExpiredHolds(): Promise<number> {
+  const { data, error } = await createSupabaseServerClient().rpc('booking_expire_overdue');
+  if (error) throw new Error(`[db] expiring holds failed: ${error.code ?? ''} ${error.message}`);
+  return Number(data ?? 0);
 }

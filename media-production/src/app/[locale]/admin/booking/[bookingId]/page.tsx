@@ -66,6 +66,10 @@ export default async function AdminBookingDetailPage({
     confirmed: isAr ? 'تأكيد الحجز' : 'Booking confirmed',
     rejected: isAr ? 'رفض الإيصال' : 'Receipt rejected',
     expired: isAr ? 'انتهت مهلة الدفع' : 'Payment hold expired',
+    created: isAr ? 'إنشاء الحجز' : 'Booking created',
+    proof_uploaded: isAr ? 'رفع إيصال' : 'Receipt uploaded',
+    cancelled: isAr ? 'إلغاء العميل للحجز' : 'Cancelled by the customer',
+    refund_completed: isAr ? 'تسجيل الاسترداد' : 'Refund recorded',
   };
   const emptyProofMessage =
     booking.status === 'awaiting_payment'
@@ -217,7 +221,7 @@ export default async function AdminBookingDetailPage({
                   <li key={entry.id} className="relative">
                     <span
                       aria-hidden="true"
-                      className={`absolute -start-[1.3rem] top-1.5 h-2 w-2 rounded-full ${entry.action === 'confirmed' ? 'bg-success' : entry.action === 'expired' ? 'bg-neutral-500' : 'bg-error'}`}
+                      className={`absolute -start-[1.3rem] top-1.5 h-2 w-2 rounded-full ${entry.action === 'confirmed' ? 'bg-success' : entry.action === 'rejected' || entry.action === 'cancelled' ? 'bg-error' : 'bg-neutral-500'}`}
                     />
                     <p className="text-sm font-semibold text-text-primary">{actionLabels[entry.action] ?? entry.action}</p>
                     <p className="text-xs text-text-muted">{formatStamp(entry.createdAt, safeLocale)}</p>

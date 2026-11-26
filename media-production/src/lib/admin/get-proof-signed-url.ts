@@ -1,8 +1,7 @@
 'use server';
 
 import { requireAdmin } from '@/lib/auth/require-admin';
-import { readDb } from '@/lib/db/json-store';
-import { getProofId } from '@/lib/booking/proof-id';
+import { findProofById } from '@/lib/db/queries';
 import { createProofLink, PROOF_LINK_TTL_SECONDS } from './proof-link';
 
 export type GetProofSignedUrlResult =
@@ -16,11 +15,17 @@ export async function getProofSignedUrl(input: {
     return { ok: false, error: 'NOT_AUTHORIZED' };
   }
 
-  const storedPath = readDb()
-    .bookings.flatMap((b) => [b.payment_proof_url, ...(b.proof_history ?? []).map((p) => p.url)])
-    .find((url) => url && getProofId(url) === input.proofId);
+  try {
+    const proof = await findProofById(input.proofId);
+    if (!proof) return { ok: false, error: 'NOT_FOUND' };
 
-  if (!storedPath) return { ok: false, error: 'NOT_FOUND' };
-
-  return { ok: true, signedUrl: createProofLink(storedPath), expiresInSeconds: PROOF_LINK_TTL_SECONDS };
+    return {
+      ok: true,
+      signedUrl: createProofLink(proof.storage_path),
+      expiresInSeconds: PROOF_LINK_TTL_SECONDS,
+    };
+  } catch (err) {
+    console.error('[getProofSignedUrl] failed:', err);
+    return { ok: false, error: 'STORAGE_ERROR' };
+  }
 }

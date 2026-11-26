@@ -1,6 +1,6 @@
-import { readDb } from '@/lib/db/json-store';
+import { listBookings } from '@/lib/db/queries';
 import { releaseExpiredHolds } from '@/lib/booking/hold-expiry';
-import { bookingSessions, type TimeRange } from '@/lib/booking/sessions';
+import type { TimeRange } from '@/lib/booking/sessions';
 
 export interface CustomerBooking {
   id: string;
@@ -14,22 +14,20 @@ export interface CustomerBooking {
   createdAt: string;
 }
 
+/** Server only. Pass the signed-in user's own id. Throws when the data cannot be read. */
 export async function getCustomerBookings(customerId: string): Promise<CustomerBooking[]> {
-  releaseExpiredHolds();
-  const db = readDb();
-  const userBookings = db.bookings
-    .filter((b) => b.customer_id === customerId)
-    .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+  await releaseExpiredHolds();
+  const bookings = await listBookings({ customerId });
 
-  return userBookings.map((b) => ({
+  return bookings.map((b) => ({
     id: b.id,
     referenceCode: b.reference_code,
     status: b.status,
     slotStartUtc: b.slot_start_utc,
-    sessions: bookingSessions(b),
+    sessions: b.sessions,
     depositAmountEgp: b.deposit_amount_egp,
-    expiresAtUtc: b.expires_at ?? null,
-    lastRejectionReason: b.last_rejection_reason ?? null,
+    expiresAtUtc: b.expires_at,
+    lastRejectionReason: b.last_rejection_reason,
     createdAt: b.created_at,
   }));
 }

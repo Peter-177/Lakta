@@ -1,6 +1,6 @@
-import { readDb } from '@/lib/db/json-store';
+import { findBooking } from '@/lib/db/queries';
 import { readStudioContent } from '@/lib/content/studio-content';
-import { bookingSessions, type TimeRange } from '@/lib/booking/sessions';
+import type { TimeRange } from '@/lib/booking/sessions';
 import type { NotificationPayload, NotificationType } from '@/types/notifications';
 import { sendNotification, type SendAttempt } from './send-notification';
 
@@ -22,30 +22,23 @@ export interface NotifiableBooking {
 }
 
 export async function loadNotifiableBooking(bookingId: string): Promise<NotifiableBooking | null> {
-  const db = readDb();
-  const b = db.bookings.find((item) => item.id === bookingId);
+  const b = await findBooking(bookingId);
   if (!b) return null;
   return {
     id: b.id,
     status: b.status,
     customer_name: b.customer_name,
-    customer_email: b.customer_email ?? null,
+    customer_email: b.customer_email,
     customer_phone: b.customer_phone,
-    customer_locale: b.customer_locale ?? 'ar',
+    customer_locale: b.customer_locale,
     slot_start_utc: b.slot_start_utc,
-    sessions: bookingSessions(b),
+    sessions: b.sessions,
     reference_code: b.reference_code,
     deposit_amount_egp: b.deposit_amount_egp,
     free_cancellation_deadline_utc: b.free_cancellation_deadline_utc,
     last_rejection_reason: b.last_rejection_reason,
-    // ISO strings sort by time. Tells a retry whether a newer rejection replaced it.
-    last_rejection_at:
-      [
-        ...(b.audit_log ?? []).filter((e) => e.action === 'rejected').map((e) => e.created_at),
-        ...(b.proof_history ?? []).map((p) => p.rejected_at),
-      ]
-        .sort()
-        .at(-1) ?? null,
+    // Tells a retry whether a newer rejection replaced the one it reports.
+    last_rejection_at: b.last_rejection_at,
     expires_at: b.expires_at,
   };
 }
