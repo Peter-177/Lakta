@@ -1,0 +1,7 @@
+# Local booking database and uploaded payment receipts: customer data, never index.
+data/
+
+# Vendored agent skills and default Next.js icons: not part of this project.
+.agents/
+.claude/
+public/*.svg

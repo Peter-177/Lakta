@@ -1,0 +1,176 @@
+import type { NotificationPayload } from '@/types/notifications';
+import { renderEmail, type RenderedEmail } from './templates';
+import { readDb, writeDb, type NotificationLog } from '@/lib/db/json-store';
+import { randomUUID } from 'crypto';
+
+export const MAX_ATTEMPTS = 4;
+export const RETRY_WINDOW_MS = 60 * 60 * 1000;
+/** A request with no answer by then is recorded as uncertain and is not resent. */
+const SEND_TIMEOUT_MS = 10_000;
+const MAX_ERROR_LENGTH = 300;
+
+export interface SendAttempt {
+  attemptNumber?: number;
+  parentId?: string;
+  firstAttemptAt?: string;
+}
+
+type Delivery =
+  | { outcome: 'sent'; emailId: string | null }
+  | { outcome: 'rate_limited'; retryAfterSeconds: number; error: string }
+  | { outcome: 'failed'; error: string };
+
+function getRecipientEmail(payload: NotificationPayload): string | undefined {
+  const override = process.env.EMAIL_OVERRIDE_RECIPIENT;
+  if (override) return override;
+  if (payload.type === 'admin_proof_uploaded') return process.env.STUDIO_ADMIN_EMAIL;
+  return payload.customerEmail;
+}
+
+export function nextRetryAt(
+  attemptNumber: number,
+  firstAttemptAtMs: number,
+  retryAfterSeconds: number,
+  nowMs: number,
+): string | null {
+  if (attemptNumber >= MAX_ATTEMPTS) return null;
+  const backoffMs = 5 * 60 * 1000 * 2 ** (attemptNumber - 1);
+  const at = nowMs + Math.max(backoffMs, retryAfterSeconds * 1000);
+  return at <= firstAttemptAtMs + RETRY_WINDOW_MS ? new Date(at).toISOString() : null;
+}
+
+/** Retry-After is either a number of seconds or an HTTP date. */
+function retryAfterSeconds(header: string | null): number {
+  if (!header) return 0;
+  const seconds = Number(header);
+  if (Number.isFinite(seconds)) return Math.max(0, seconds);
+  const date = Date.parse(header);
+  return Number.isNaN(date) ? 0 : Math.max(0, Math.ceil((date - Date.now()) / 1000));
+}
+
+/** Errors are stored, so they must never carry the API key (006 FR-015). */
+function safeError(text: string): string {
+  const apiKey = process.env.RESEND_API_KEY;
+  return (apiKey ? text.replaceAll(apiKey, '[hidden]') : text).slice(0, MAX_ERROR_LENGTH);
+}
+
+async function deliver(recipient: string, email: RenderedEmail): Promise<Delivery> {
+  const apiKey = process.env.RESEND_API_KEY;
+  if (!recipient) return { outcome: 'failed', error: 'No recipient address' };
+  if (!apiKey) return { outcome: 'failed', error: 'RESEND_API_KEY is not set' };
+
+  try {
+    const response = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        from: process.env.RESEND_FROM_EMAIL || process.env.EMAIL_FROM || 'onboarding@resend.dev',
+        to: recipient,
+        subject: email.subject,
+        html: email.html,
+      }),
+      signal: AbortSignal.timeout(SEND_TIMEOUT_MS),
+    });
+    const body = (await response.json().catch(() => null)) as {
+      id?: unknown;
+      message?: unknown;
+    } | null;
+
+    if (response.ok) {
+      return { outcome: 'sent', emailId: typeof body?.id === 'string' ? body.id : null };
+    }
+    const detail = typeof body?.message === 'string' ? `: ${body.message}` : '';
+    const error = safeError(`Resend replied ${response.status}${detail}`);
+    if (response.status === 429) {
+      const wait = retryAfterSeconds(response.headers.get('retry-after'));
+      return { outcome: 'rate_limited', retryAfterSeconds: wait, error };
+    }
+    return { outcome: 'failed', error };
+  } catch (err) {
+    const name = (err as Error | null)?.name;
+    if (name === 'TimeoutError' || name === 'AbortError') {
+      return { outcome: 'failed', error: 'No answer in time. Resend may have accepted the message.' };
+    }
+    return { outcome: 'failed', error: safeError(`Network error: ${(err as Error).message}`) };
+  }
+}
+
+/** Adds or replaces one log row. No await between the read and the write. */
+function saveRow(row: NotificationLog): void {
+  try {
+    const db = readDb();
+    const index = db.notification_logs.findIndex((item) => item.id === row.id);
+    if (index === -1) db.notification_logs.push(row);
+    else db.notification_logs[index] = row;
+    writeDb(db);
+  } catch (err) {
+    // A record problem must never reach the booking action (006 FR-010).
+    console.error('[sendNotification] could not save the log:', err);
+  }
+}
+
+export async function sendNotification(
+  payload: NotificationPayload,
+  attempt: SendAttempt = {},
+): Promise<void> {
+  try {
+    const recipient = getRecipientEmail(payload) ?? '';
+    const email = renderEmail(payload);
+    const attemptNumber = attempt.attemptNumber ?? 1;
+    const createdAt = new Date().toISOString();
+    const firstAttemptAt = attempt.firstAttemptAt ?? createdAt;
+
+    // Saved before sending: an interrupted send stays visibly pending (006 FR-011).
+    const row: NotificationLog = {
+      id: randomUUID(),
+      booking_id: payload.bookingId,
+      event: payload.type,
+      recipient_email: recipient,
+      status: 'pending',
+      attempts: attemptNumber,
+      created_at: createdAt,
+      updated_at: createdAt,
+      subject: email.subject,
+      customer_locale: payload.customerLocale,
+      parent_id: attempt.parentId ?? null,
+      first_attempt_at: firstAttemptAt,
+      is_retry_eligible: false,
+      next_retry_at: null,
+      resend_email_id: null,
+      error_message: null,
+    };
+    saveRow(row);
+
+    const delivery = await deliver(recipient, email);
+    if (delivery.outcome !== 'sent') {
+      // The reason stays in the log row: Resend errors can quote an email address.
+      console.error(`[sendNotification] ${payload.type} for booking ${payload.bookingId} was not sent.`);
+    }
+
+    // Only a rate limit is retried; anything else could send a duplicate (006 FR-013).
+    const retryAt =
+      delivery.outcome === 'rate_limited'
+        ? nextRetryAt(
+            attemptNumber,
+            Date.parse(firstAttemptAt),
+            delivery.retryAfterSeconds,
+            Date.now(),
+          )
+        : null;
+
+    saveRow({
+      ...row,
+      status: delivery.outcome === 'sent' ? 'sent' : 'failed',
+      updated_at: new Date().toISOString(),
+      is_retry_eligible: retryAt !== null,
+      next_retry_at: retryAt,
+      resend_email_id: delivery.outcome === 'sent' ? delivery.emailId : null,
+      error_message: delivery.outcome === 'sent' ? null : delivery.error,
+    });
+  } catch (err) {
+    console.error('[sendNotification] failed:', err);
+  }
+}

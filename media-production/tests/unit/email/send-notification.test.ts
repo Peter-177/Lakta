@@ -1,0 +1,353 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { JsonDatabase, NotificationLog } from '@/lib/db/json-store';
+import type { NotificationPayload, NotificationType } from '@/types/notifications';
+
+// sendNotification logs to the local JSON store. This in-memory copy keeps test
+// runs away from the real data/db.json.
+const store = vi.hoisted(() => ({ db: null as unknown as JsonDatabase, writes: 0 }));
+
+vi.mock('@/lib/db/json-store', () => ({
+  readDb: () => structuredClone(store.db),
+  writeDb: (db: JsonDatabase) => {
+    store.db = structuredClone(db);
+    store.writes++;
+  },
+}));
+
+import {
+  MAX_ATTEMPTS,
+  RETRY_WINDOW_MS,
+  nextRetryAt,
+  sendNotification,
+} from '@/lib/email/send-notification';
+import { renderEmail } from '@/lib/email/templates';
+
+const API_KEY = 'test-secret-key';
+const mockFetch = vi.fn<typeof fetch>();
+let consoleError: ReturnType<typeof vi.spyOn>;
+
+const payload: NotificationPayload = {
+  type: 'admin_proof_uploaded',
+  bookingId: 'booking-123',
+  customerEmail: 'customer@test.com',
+  customerName: 'Test Customer',
+  customerLocale: 'en',
+  slotStartUtc: '2026-12-05T10:00:00Z',
+  referenceCode: 'LK-ABCDEF',
+};
+
+const reply = (status: number, body: unknown = {}, headers?: HeadersInit) =>
+  new Response(JSON.stringify(body), { status, headers });
+
+const logs = () => store.db.notification_logs;
+
+function sentRequest() {
+  const [url, init] = mockFetch.mock.calls[0]!;
+  return {
+    url,
+    init: init!,
+    headers: init!.headers as Record<string, string>,
+    body: JSON.parse(init!.body as string) as Record<string, string>,
+  };
+}
+
+beforeEach(() => {
+  store.db = { studios: [], studio_schedules: [], bookings: [], notification_logs: [] };
+  store.writes = 0;
+  mockFetch.mockReset();
+  mockFetch.mockResolvedValue(reply(200, { id: 'resend-id-123' }));
+  vi.stubGlobal('fetch', mockFetch);
+  vi.stubEnv('RESEND_API_KEY', API_KEY);
+  vi.stubEnv('STUDIO_ADMIN_EMAIL', 'admin@test.com');
+  vi.stubEnv('EMAIL_FROM', '');
+  vi.stubEnv('RESEND_FROM_EMAIL', '');
+  vi.stubEnv('EMAIL_OVERRIDE_RECIPIENT', '');
+  consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+});
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
+
+describe('sendNotification: sending', () => {
+  it('posts the rendered email to Resend', async () => {
+    await sendNotification(payload);
+
+    expect(mockFetch).toHaveBeenCalledTimes(1);
+    const { url, init, headers, body } = sentRequest();
+    expect(url).toBe('https://api.resend.com/emails');
+    expect(init.method).toBe('POST');
+    expect(headers.Authorization).toBe(`Bearer ${API_KEY}`);
+    const { subject, html } = renderEmail(payload);
+    expect(body).toEqual({ from: 'onboarding@resend.dev', to: 'admin@test.com', subject, html });
+  });
+
+  it.each(['RESEND_FROM_EMAIL', 'EMAIL_FROM'])('uses %s as the sender when it is set', async (name) => {
+    vi.stubEnv(name, 'studio@test.com');
+
+    await sendNotification(payload);
+
+    expect(sentRequest().body.from).toBe('studio@test.com');
+  });
+
+  it('gives up on a request that never answers', async () => {
+    await sendNotification(payload);
+
+    expect(sentRequest().init.signal).toBeInstanceOf(AbortSignal);
+  });
+
+  it.each<NotificationType>([
+    'customer_confirmed',
+    'customer_rejected',
+    'customer_cancelled_refundable',
+    'customer_cancelled_forfeited',
+  ])('sends %s to the customer', async (type) => {
+    await sendNotification({ ...payload, type });
+
+    expect(sentRequest().body.to).toBe('customer@test.com');
+    expect(logs()[0]).toMatchObject({ event: type, recipient_email: 'customer@test.com' });
+  });
+
+  it('sends everything to EMAIL_OVERRIDE_RECIPIENT when it is set', async () => {
+    vi.stubEnv('EMAIL_OVERRIDE_RECIPIENT', 'inbox@test.com');
+
+    await sendNotification({ ...payload, type: 'customer_confirmed' });
+
+    expect(sentRequest().body.to).toBe('inbox@test.com');
+    expect(logs()[0]!.recipient_email).toBe('inbox@test.com');
+  });
+
+  it.each([
+    ['the studio admin address is not set', 'admin_proof_uploaded' as const],
+    ['the customer has no email', 'customer_confirmed' as const],
+  ])('records a failure and sends nothing when %s (006 FR-011)', async (_label, type) => {
+    vi.stubEnv('STUDIO_ADMIN_EMAIL', '');
+
+    await sendNotification({ ...payload, type, customerEmail: '' });
+
+    expect(mockFetch).not.toHaveBeenCalled();
+    expect(logs()).toHaveLength(1);
+    expect(logs()[0]).toMatchObject({
+      status: 'failed',
+      recipient_email: '',
+      error_message: 'No recipient address',
+      is_retry_eligible: false,
+    });
+  });
+});
+
+describe('sendNotification: the log', () => {
+  it('records one row for an accepted email', async () => {
+    await sendNotification(payload);
+
+    expect(logs()).toEqual<NotificationLog[]>([
+      {
+        id: expect.any(String),
+        booking_id: 'booking-123',
+        event: 'admin_proof_uploaded',
+        recipient_email: 'admin@test.com',
+        status: 'sent',
+        attempts: 1,
+        created_at: expect.any(String),
+        updated_at: expect.any(String),
+        subject: renderEmail(payload).subject,
+        customer_locale: 'en',
+        parent_id: null,
+        first_attempt_at: expect.any(String),
+        is_retry_eligible: false,
+        next_retry_at: null,
+        resend_email_id: 'resend-id-123',
+        error_message: null,
+      },
+    ]);
+  });
+
+  it('is saved as pending before the email is sent (006 FR-011)', async () => {
+    let statusDuringSend: string | undefined;
+    mockFetch.mockImplementation(async () => {
+      statusDuringSend = logs()[0]?.status;
+      return reply(200, { id: 'resend-id-123' });
+    });
+
+    await sendNotification(payload);
+
+    expect(statusDuringSend).toBe('pending');
+    expect(logs()).toHaveLength(1);
+  });
+
+  it('records an accepted email even when the reply has no readable body', async () => {
+    mockFetch.mockResolvedValue(new Response('not json', { status: 200 }));
+
+    await sendNotification(payload);
+
+    expect(logs()[0]).toMatchObject({ status: 'sent', resend_email_id: null });
+  });
+
+  it('records a rejected email as failed, with no retry', async () => {
+    mockFetch.mockResolvedValue(reply(500, { message: 'Server exploded' }));
+
+    await sendNotification(payload);
+
+    expect(logs()[0]).toMatchObject({
+      status: 'failed',
+      error_message: 'Resend replied 500: Server exploded',
+      is_retry_eligible: false,
+      next_retry_at: null,
+    });
+  });
+
+  it('records a network failure, with no retry', async () => {
+    mockFetch.mockRejectedValue(new Error('Network error'));
+
+    await sendNotification(payload);
+
+    expect(logs()[0]).toMatchObject({
+      status: 'failed',
+      error_message: 'Network error: Network error',
+      is_retry_eligible: false,
+    });
+  });
+
+  it('records a timeout as uncertain and does not resend it', async () => {
+    mockFetch.mockRejectedValue(new DOMException('timed out', 'TimeoutError'));
+
+    await sendNotification(payload);
+
+    expect(logs()[0]).toMatchObject({ status: 'failed', is_retry_eligible: false });
+    expect(logs()[0]!.error_message).toMatch(/may have accepted/);
+  });
+
+  it('removes the API key from a stored error', async () => {
+    mockFetch.mockResolvedValue(reply(401, { message: `Bad key ${API_KEY}` }));
+
+    await sendNotification(payload);
+
+    expect(logs()[0]!.error_message).toBe('Resend replied 401: Bad key [hidden]');
+  });
+
+  it('records the attempt number of a retry', async () => {
+    await sendNotification(payload, { attemptNumber: 3 });
+
+    expect(logs()[0]!.attempts).toBe(3);
+  });
+
+  it('keeps the earlier rows', async () => {
+    await sendNotification(payload);
+    await sendNotification({ ...payload, bookingId: 'booking-456' });
+
+    expect(logs().map((row) => row.booking_id)).toEqual(['booking-123', 'booking-456']);
+    expect(logs()[0]!.id).not.toBe(logs()[1]!.id);
+  });
+
+  it('without an API key, sends nothing and records a failure', async () => {
+    vi.stubEnv('RESEND_API_KEY', '');
+
+    await sendNotification(payload);
+
+    expect(mockFetch).not.toHaveBeenCalled();
+    expect(logs()[0]).toMatchObject({ status: 'failed', error_message: 'RESEND_API_KEY is not set' });
+  });
+});
+
+describe('sendNotification: rate limits (006 FR-013)', () => {
+  const now = Date.parse('2026-12-01T10:00:00Z');
+  const inMinutes = (n: number) => new Date(now + n * 60 * 1000).toISOString();
+
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(now);
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it.each<[string, HeadersInit | undefined, number]>([
+    ['no Retry-After', undefined, 5],
+    ['a short Retry-After', { 'Retry-After': '30' }, 5],
+    ['a long Retry-After', { 'Retry-After': '900' }, 15],
+    ['a Retry-After date', { 'Retry-After': 'Tue, 01 Dec 2026 10:20:00 GMT' }, 20],
+  ])('flags the email for retry with %s', async (_label, headers, wait) => {
+    mockFetch.mockResolvedValue(reply(429, { message: 'Too many requests' }, headers));
+
+    await sendNotification(payload);
+
+    expect(logs()[0]).toMatchObject({
+      status: 'failed',
+      is_retry_eligible: true,
+      next_retry_at: inMinutes(wait),
+    });
+  });
+
+  it('does not flag a retry that would fall outside the hour', async () => {
+    mockFetch.mockResolvedValue(reply(429, {}, { 'Retry-After': '7200' }));
+
+    await sendNotification(payload);
+
+    expect(logs()[0]).toMatchObject({ is_retry_eligible: false, next_retry_at: null });
+  });
+
+  it('does not flag the last allowed attempt', async () => {
+    mockFetch.mockResolvedValue(reply(429));
+
+    await sendNotification(payload, { attemptNumber: MAX_ATTEMPTS });
+
+    expect(logs()[0]).toMatchObject({ is_retry_eligible: false, next_retry_at: null });
+  });
+});
+
+describe('sendNotification: failures never reach the booking action (002 FR-039)', () => {
+  it('resolves when the network call fails', async () => {
+    mockFetch.mockRejectedValue(new Error('Network error'));
+
+    await expect(sendNotification(payload)).resolves.toBeUndefined();
+    expect(consoleError).toHaveBeenCalled();
+  });
+
+  it('resolves when the log cannot be saved', async () => {
+    store.db = null as unknown as JsonDatabase;
+
+    await expect(sendNotification(payload)).resolves.toBeUndefined();
+    expect(consoleError).toHaveBeenCalled();
+  });
+
+  it('keeps the API key out of the email, the log and the console', async () => {
+    await sendNotification(payload);
+    mockFetch.mockRejectedValue(new Error('Network error'));
+    await sendNotification(payload);
+
+    expect(sentRequest().init.body).not.toContain(API_KEY);
+    expect(JSON.stringify(logs())).not.toContain(API_KEY);
+    expect(consoleError.mock.calls.flat().map(String).join(' ')).not.toContain(API_KEY);
+  });
+});
+
+describe('nextRetryAt', () => {
+  const first = Date.parse('2026-12-01T10:00:00Z');
+  const minutes = (n: number) => n * 60 * 1000;
+  const at = (ms: number) => new Date(ms).toISOString();
+
+  it.each([
+    [1, 5],
+    [2, 10],
+    [3, 20],
+  ])('waits longer after attempt %i: %i minutes', (attempt, wait) => {
+    expect(nextRetryAt(attempt, first, 0, first)).toBe(at(first + minutes(wait)));
+  });
+
+  it('waits for Retry-After when it is longer than the backoff', () => {
+    expect(nextRetryAt(1, first, 15 * 60, first)).toBe(at(first + minutes(15)));
+  });
+
+  it('stops after the last allowed attempt', () => {
+    expect(nextRetryAt(MAX_ATTEMPTS, first, 0, first)).toBeNull();
+  });
+
+  it('allows a retry exactly at the end of the window, but not after it', () => {
+    const now = first + RETRY_WINDOW_MS - minutes(5);
+
+    expect(nextRetryAt(1, first, 0, now)).toBe(at(first + RETRY_WINDOW_MS));
+    expect(nextRetryAt(1, first, 0, now + 1)).toBeNull();
+  });
+});

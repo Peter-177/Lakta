@@ -1,0 +1,71 @@
+@import "tailwindcss";
+
+@theme {
+  /* The 60/30/10 light theme (specs/008, amendment 2026-11-26). */
+
+  /* === 60% — off-white background === */
+  --color-bg-base: #F8F7FB;
+
+  /* === 30% — white cards, lavender surfaces, navy text === */
+  --color-bg-elevated: #FFFFFF;
+  --color-bg-overlay: #FFFFFF;
+  --color-bg-subtle: #F2F0F8;
+  --color-bg-surface: #EEEBF7;
+
+  /* The neutral scale runs light to dark: 900 is the lightest fill. */
+  --color-neutral-900: #EEEBF7;
+  --color-neutral-800: #E4E0F2;
+  --color-neutral-700: #DAD4EE;
+  --color-neutral-600: #C9C3DF;
+  --color-neutral-500: #7A7693;
+  --color-neutral-400: #5F5B77;
+  --color-neutral-300: #55516B;
+  --color-neutral-200: #3F3B55;
+  --color-neutral-100: #2C2840;
+  --color-neutral-50:  #1E1B2E;
+
+  /* === 10% — the logo's violet, also used for primary buttons === */
+  --color-accent-violet:  #6D28D9;
+  --color-accent-purple:  #5B21B6;
+  --color-accent-magenta: #6D28D9;
+  --color-accent-indigo:  #4F46E5;
+  --color-accent-rose:    #6D28D9;
+  --color-cta-hover:      #5B21B6;
+
+  /* === Semantic: red is only for errors === */
+  --color-success:  #046C4E;
+  --color-warning:  #9A4A06;
+  --color-error:    #B91C1C;
+  --color-info:     #1D4ED8;
+
+  /* === Text === */
+  --color-text-primary:   #1E1B2E;
+  --color-text-secondary: #55516B;
+  --color-text-muted:     #64607C;
+  --color-text-disabled:  #B4B0C6;
+  --color-text-inverse:   #FFFFFF;
+
+  /* === Border === */
+  --color-border-default: #DDD8EC;
+  --color-border-subtle:  #E9E6F3;
+  --color-border-strong:  #C9C3DF;
+  --color-border-accent:  #6D28D9;
+
+  /* === Border radius === */
+  --radius-sm:   0.25rem;
+  --radius-md:   0.5rem;
+  --radius-lg:   0.75rem;
+  --radius-xl:   1rem;
+  --radius-full: 9999px;
+}
+
+:root {
+  color-scheme: light;
+}
+
+/* Base styles */
+body {
+  background-color: var(--color-bg-base);
+  color: var(--color-text-primary);
+  font-family: var(--font-arabic), var(--font-latin), system-ui, sans-serif;
+}

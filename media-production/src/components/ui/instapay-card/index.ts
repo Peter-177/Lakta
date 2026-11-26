@@ -1,0 +1,1 @@
+export { InstaPayCard } from './InstaPayCard';

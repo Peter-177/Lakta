@@ -1,0 +1,89 @@
+# Research: Customer Wallet Balance
+
+**Date**: 2026-11-26 | **Spec**: [spec.md](./spec.md)
+
+This is a design proposal. It contains no implementation code (Constitution Principle I).
+
+## Findings in the current code
+
+| Finding | Evidence | Effect on this plan |
+|---|---|---|
+| The app does not use the database. All booking data is in `data/db.json`. | `createSupabaseServerClient` is defined in `src/lib/supabase/server.ts` and has no caller. | A data foundation stage comes before any wallet work. |
+| The remote database is partly migrated. | Applied: 001, 002, 003, 005, 006 and `007a_booking_engine_schema` (four added columns only). The rest of 007, and 008, are not applied. Row level security is not enabled on those tables. | Finish 007 and 008, then repair the migration history. |
+| The SQL does not implement hourly, multi-session orders. | `007_booking_engine.sql` books one fixed 2-hour slot, and `idx_unique_active_studio_slot` compares start times only. | A new migration is needed, with an overlap constraint. |
+| The local cancellation does not match its caller. | `rpc.ts` `booking_cancel` returns `cancellation_outcome`; `cancel-booking.ts` reads `result.outcome`. So the caller gets no outcome and always queues the "forfeited" email. The local function also accepts unpaid bookings, does not refuse a started session or a changed outcome, and does not save the refund destination. | User Story 4 cannot build on it. The SQL `booking_cancel` in 007 has these checks. The cancel page is reachable by its address even though no button links to it. |
+| Email logging now uses fields the database does not have. | The code stores recipient, subject, language and `failed` with a retry flag. The 002/006 schema has no recipient or subject column, and its retry index looks for `failed_rate_limited`. | The notification table needs a migration. |
+
+## Decisions
+
+### R1. Move to the database first; do not build the wallet on the JSON store
+
+- **Decision**: Stage 1 moves the existing booking features to Supabase. The wallet is built only on the database.
+- **Rationale**: FR-029 and Principle II require money and overlap rules to hold where data is stored. The JSON store is safe only inside one process.
+- **Alternatives**: Build on the JSON store and move later (writes the money logic twice and breaks Principle II); keep bookings in JSON and the wallet in the database (a payment and its booking could not succeed or fail together, which breaks FR-015).
+
+### R2. One switch, no double writing
+
+- **Decision**: Move all reads and writes together. The database starts empty. Keep the JSON file as a backup.
+- **Rationale**: Two stores written at once can disagree about which hours are free.
+- **Alternatives**: Gradual move page by page (two sources of truth).
+
+### R3. Overlap is prevented by an exclusion constraint on sessions
+
+- **Decision**: A `booking_sessions` table, one row per continuous session, with a constraint that refuses two active sessions of one studio whose time ranges overlap.
+- **Rationale**: It covers any length and start hour. A local probe with the project's test database (PGlite with `btree_gist`) on 2026-11-26 refused an overlap and accepted back-to-back and inactive rows.
+- **Alternatives**: One row per booked hour with a unique index (works, but multiplies rows and spreads the 2-hour rule); a check inside the function only (not a database guarantee).
+
+### R4. The balance is a history that the database totals itself
+
+- **Decision**: `wallet_entries` is append-only. Inserting an entry makes the database update the wallet total and stamp the resulting balance. The total has a "not below zero" check. The application role cannot write the total, or edit or delete entries.
+- **Rationale**: FR-001 to FR-003 hold even if a function has a mistake. Updating the wallet row also makes two spends wait for each other.
+- **Alternatives**: Sum the history on every read (no simple "not below zero" guarantee under concurrency); a balance column updated by application code (can drift from the history).
+
+### R5. Every money action is one database function
+
+- **Decision**: As in 007: lock, check the expected state, change, and record, in one transaction. Only the server may call the functions. The server checks the Clerk identity and admin role first.
+- **Rationale**: FR-015, FR-022, Principle IV.
+- **Alternatives**: Several calls from the server (a crash between them leaves money without a booking).
+
+### R6. Protection against repeats
+
+| Action | Guard |
+|---|---|
+| Submit a top-up | At most one waiting request per customer (unique rule). |
+| Approve a top-up | The request is locked and must be waiting; one top-up entry per request; the transfer reference is unique among approvals. |
+| Pay from the balance | A request ID created when the summary opens; the same ID returns the first result. |
+| Cancel | The booking is locked and must be confirmed; one return entry per booking. |
+| Pay money back | A request ID; the transfer reference is unique among paybacks. |
+
+References are compared after trimming spaces and ignoring letter case.
+
+### R7. Price
+
+- **Decision**: An hourly price on the studio record, starting at 200 EGP, never below 100. The booking copies it. The customer's confirmation sends the total they saw; the database refuses if it differs.
+- **Rationale**: FR-012, FR-013, User Story 3 scenario 6. The price changes without a program change.
+- **Alternatives**: An environment variable (the database could not check the total); a price screen for admins (not asked for).
+
+### R8. Receipts
+
+- **Decision**: Top-up receipts use the private bucket `payment-proofs` under a `topups/` prefix, with the same type and size rules as booking receipts. Only admins and the owner get short-lived signed links.
+- **Rationale**: `003`, constitution "Private storage access".
+- **Alternatives**: A second bucket (same rules, more setup).
+
+### R9. Testing needs two kinds of database
+
+- **Decision**: Rules and state changes are tested on PGlite, which the project already uses. Concurrency tests need a real PostgreSQL with several connections.
+- **Rationale**: PGlite runs one connection, so it cannot show two payments racing (SC-003).
+- **Chosen by the owner on 2026-11-26**: the local PostgreSQL. PostgreSQL 19.0 is installed at `E:\Programs` and runs as the service `postgresql-x64-19`. An earlier note that none was installed was wrong: the search only looked for `psql` on the PATH.
+- **How tests use it**: with the same program files, start a separate temporary server: its own data folder, `127.0.0.1` only, another port, a random password, no administrator rights. Delete it afterwards. The owner's service and its data are not touched. The program folder is a setting (`PG_BIN`).
+- **Checked on 2026-11-26**: migrations 001 to 007 applied cleanly on such a server (008 skipped: it needs `pg_cron`; Supabase parts replaced by the stand-ins in `tests/helpers/booking-db.ts`). With two connections, the second of two overlapping sessions was refused, the second of two spends that exceeded a balance was refused with the balance still equal to the history, and two `booking_create` calls for one slot gave one booking. The overlap and balance races used trial tables shaped like R3 and R4, not the future migrations.
+- **Alternatives**: A local Supabase stack (needs Docker, not installed); a separate Supabase test project or branch (may cost money). Concurrency tests never run against a project with customer data.
+- **Limit**: Plain PostgreSQL tests the database only. The app talks to Supabase (its API and file storage), so trying the screens end to end needs a Supabase project.
+
+## Decided on 2026-11-26
+
+- **Existing local records**: not imported. The database starts empty. This replaces the import step in R2; the JSON file is still kept as a backup.
+
+## Open question that does not block the design
+
+1. Is holding customer money in advance acceptable for the business and legally? Not checked. It must be answered before release.

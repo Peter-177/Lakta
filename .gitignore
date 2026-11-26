@@ -1,0 +1,31 @@
+# Dependencies and build output
+node_modules/
+.next/
+out/
+build/
+dist/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+test-results/
+playwright-report/
+
+# Local booking data and uploaded receipts: customer data, never commit
+data/
+!media-production/src/**/data/
+
+# Secrets and per-machine settings
+.env*
+!.env.example
+*.pem
+.clerk/
+.vercel/
+.claude/settings.local.json
+
+# Generated knowledge graph
+graphify-out/
+
+# Logs and OS files
+*.log
+.DS_Store
+Thumbs.db

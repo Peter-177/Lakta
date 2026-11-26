@@ -1,0 +1,169 @@
+{
+  "common": {
+    "nav": {
+      "language-switcher-label": "Switch to Arabic",
+      "home": "Home",
+      "bookings": "Bookings",
+      "admin": "Admin"
+    },
+    "button": {
+      "confirm": "Confirm",
+      "cancel": "Cancel",
+      "back": "Back",
+      "next": "Next",
+      "close": "Close"
+    },
+    "loading": "Loading...",
+    "error": {
+      "generic": "Something went wrong. Please try again."
+    },
+    "cairo-time-label": "Cairo Time"
+  },
+  "booking": {
+    "slot": {
+      "available": "Available",
+      "reserved": "Reserved",
+      "past": "Past",
+      "closed": "Closed",
+      "studio-closed": "Studio Closed",
+      "operating-day": "Operating Day",
+      "session-time": "Session Time",
+      "no-slots": "No available slots in the next 30 days.",
+      "book": "Book this slot"
+    },
+    "status": {
+      "awaiting-payment": "Awaiting Payment",
+      "proof-uploaded": "Proof Uploaded",
+      "confirmed": "Confirmed",
+      "expired": "Expired",
+      "cancelled-refundable": "Cancelled — Refundable",
+      "cancelled-forfeited": "Cancelled — Forfeited"
+    },
+    "booking": {
+      "reference": "Booking Reference",
+      "deposit": "200 EGP"
+    },
+    "phone": {
+      "label": "Your phone number",
+      "placeholder": "01xxxxxxxxx",
+      "submit": "Continue to book",
+      "conflict": "This slot was just reserved by another customer. Please select another time.",
+      "existing": "You already have a pending booking.",
+      "view-existing": "View existing booking",
+      "error-generic": "Something went wrong. Please try again."
+    },
+    "expired": {
+      "title": "Booking Expired",
+      "message": "Your reservation has expired. Please book a new slot.",
+      "book-again": "Book Again"
+    },
+    "list": {
+      "title": "My Bookings",
+      "empty": "You have no bookings yet."
+    }
+  },
+  "checkout": {
+    "instapay": {
+      "instructions-heading": "InstaPay Payment Instructions",
+      "deposit-amount": "Deposit Amount",
+      "upload-cta": "Upload Payment Proof"
+    },
+    "countdown": {
+      "label": "Time Remaining to Pay",
+      "expired": "Booking Expired",
+      "minutes-label": "minutes",
+      "seconds-label": "seconds"
+    },
+    "proof": {
+      "upload-title": "Upload Payment Proof",
+      "accepted-formats": "Accepted formats: JPEG, PNG, WEBP",
+      "max-size": "Maximum size: 10 MB",
+      "error": {
+        "invalid-type": "Unsupported file type. Use JPEG, PNG, or WEBP.",
+        "too-large": "File size exceeds 10 MB.",
+        "empty": "Please select a file."
+      }
+    }
+  },
+  "admin": {
+    "queue": {
+      "title": "Payment Verification Queue",
+      "empty": "No pending reviews",
+      "pending-review": "Pending Review"
+    },
+    "decision": {
+      "confirm": "Confirm Booking",
+      "reject": "Reject",
+      "reject-reason-label": "Rejection Reason",
+      "reject-reason-placeholder": "Enter rejection reason...",
+      "conflict": "Booking conflict detected"
+    },
+    "refund": {
+      "pending-title": "Pending Refunds",
+      "mark-complete": "Mark Refund Complete",
+      "reference-label": "Refund Reference Number"
+    }
+  },
+  "cancellation": {
+    "policy": {
+      "free-window-heading": "Free Cancellation Window",
+      "deadline-label": "Free Cancellation Deadline",
+      "no-free-window": "No free cancellation window for this booking",
+      "refundable-notice": "The full deposit will be refunded",
+      "forfeited-warning": "The deposit will not be refunded",
+      "instapay-destination-label": "InstaPay account for refund"
+    },
+    "confirm": {
+      "refundable-title": "Confirm Cancellation with Refund",
+      "forfeited-title": "Confirm Cancellation without Refund",
+      "outcome-changed-warning": "Cancellation outcome changed since last review"
+    },
+    "result": {
+      "refundable": "Booking cancelled. Refund is being processed.",
+      "forfeited": "Booking cancelled. Deposit is non-refundable."
+    }
+  },
+  "errors": {
+    "booking": {
+      "not-found": "Booking not found",
+      "not-confirmed": "Booking is not confirmed",
+      "session-started": "Session has already started",
+      "conflict": "Selected time slot is no longer available"
+    },
+    "auth": {
+      "not-authenticated": "Please sign in first",
+      "not-authorized": "You are not authorized for this action"
+    },
+    "instapay": {
+      "destination-required": "InstaPay account number is required",
+      "invalid-format": "Invalid InstaPay account format"
+    },
+    "admin": {
+      "reason-required": "Rejection reason is required"
+    },
+    "refund": {
+      "already-completed": "Refund has already been recorded"
+    }
+  },
+  "notifications": {
+    "email": {
+      "booking-confirmed-subject": "Your booking is confirmed",
+      "booking-cancelled-refundable-subject": "Your booking has been cancelled — refund in progress",
+      "booking-cancelled-forfeited-subject": "Your booking has been cancelled",
+      "no-customer-email-fallback": "No customer email provided"
+    }
+  },
+  "a11y": {
+    "landmark": {
+      "main": "Main content",
+      "nav": "Navigation"
+    },
+    "language-switcher": {
+      "label": "Switch language"
+    },
+    "live": {
+      "booking-status-changed": "Booking status has been updated",
+      "language-changed": "Language has been changed"
+    }
+  }
+}

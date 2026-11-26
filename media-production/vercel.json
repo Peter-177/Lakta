@@ -1,0 +1,12 @@
+{
+  "crons": [
+    {
+      "path": "/api/cron/expire-bookings",
+      "schedule": "*/5 * * * *"
+    },
+    {
+      "path": "/api/cron/retry-notifications",
+      "schedule": "*/5 * * * *"
+    }
+  ]
+}
