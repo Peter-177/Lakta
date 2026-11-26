@@ -2,7 +2,7 @@
 /** Real races between database connections (SC-001, 009 SC-003). */
 import type { Client } from 'pg';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { createArgs, futureHours, type RpcData } from '../helpers/booking-db';
+import { createArgs, futureHours, RESET_SQL, type RpcData } from '../helpers/booking-db';
 import { startPgServer, type PgServer } from '../helpers/pg-server';
 
 const ROUNDS = 25;
@@ -21,10 +21,7 @@ afterAll(async () => {
   await server?.stop();
 });
 
-const reset = () =>
-  first.query(
-    'TRUNCATE notification_logs, refund_records, booking_audit_logs, payment_proofs, bookings CASCADE',
-  );
+const reset = () => first.query(RESET_SQL);
 
 beforeEach(async () => {
   await reset();

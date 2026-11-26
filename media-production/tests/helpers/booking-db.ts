@@ -18,6 +18,9 @@ export const SUPABASE_STUBS = `
   GRANT USAGE ON SCHEMA public TO anon, authenticated, service_role;
   -- Supabase grants table access by default; row level security is the real gate.
   ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON TABLES TO anon, authenticated, service_role;
+  -- It also grants new functions and sequences, so a migration must take them away.
+  ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON FUNCTIONS TO anon, authenticated, service_role;
+  ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON SEQUENCES TO anon, authenticated, service_role;
 
   CREATE SCHEMA auth;
   CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql AS 'SELECT NULL::uuid';
@@ -41,6 +44,16 @@ export function migrationSql(): string[] {
     .filter((file) => file.endsWith('.sql') && !file.startsWith('008'))
     .map((file) => readFileSync(join(dir, file), 'utf-8'));
 }
+
+/**
+ * Empties booking and wallet data between tests. The wallet tables refuse removal, so
+ * their triggers are switched off for this one statement. Only a test superuser can.
+ */
+export const RESET_SQL = `
+  SET session_replication_role = replica;
+  TRUNCATE wallet_entries, wallets, wallet_topups, notification_logs, refund_records,
+           booking_audit_logs, payment_proofs, bookings CASCADE;
+  SET session_replication_role = origin;`;
 
 export async function createBookingDb() {
   const db = new PGlite({ extensions: { btree_gist } });
@@ -67,9 +80,7 @@ export async function createBookingDb() {
   }
 
   async function reset() {
-    await db.exec(
-      'TRUNCATE notification_logs, refund_records, booking_audit_logs, payment_proofs, bookings CASCADE',
-    );
+    await db.exec(RESET_SQL);
   }
 
   return { db, rpc, row, reset };
