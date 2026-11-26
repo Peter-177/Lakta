@@ -2,8 +2,9 @@
 // AI-authored (Claude Code), feature 009.
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { NotificationLog } from '@/lib/db/types';
-import type { NotificationType } from '@/types/notifications';
-import { sendNotification } from '@/lib/email/send-notification';
+import type { BookingNotificationType } from '@/types/notifications';
+import { sendNotification, sendRecordedEmail } from '@/lib/email/send-notification';
+import { requestTopup } from '../../helpers/wallet-db';
 import { buildPayload, loadNotifiableBooking } from '@/lib/email/notify-booking';
 import { retryDueNotifications } from '@/lib/email/retry-notifications';
 import { createAppDb, reserve, type AppDb } from '../../helpers/app-db';
@@ -46,7 +47,7 @@ const rejected = () =>
   );
 
 /** Sends the first email for the stored booking and has Resend rate-limit it. */
-async function firstAttemptIsLimited(type: NotificationType = 'customer_confirmed') {
+async function firstAttemptIsLimited(type: BookingNotificationType = 'customer_confirmed') {
   mockFetch.mockResolvedValueOnce(limited());
   const loaded = await loadNotifiableBooking(bookingId);
   await sendNotification(await buildPayload(loaded!, type));
@@ -98,6 +99,25 @@ describe('loadNotifiableBooking', () => {
     const body = JSON.parse(mockFetch.mock.calls[0]![1]!.body as string) as { html: string };
     expect(body.html).toContain(`lang="${locale}"`);
     expect((await logs())[0]!.customer_locale).toBe(locale);
+  });
+});
+
+describe('a rate-limited email about a top-up', () => {
+  // No code can rebuild it until the top-up emails exist (US1, US2), so it must stay.
+  it('is left waiting, and does not stop the booking retries', async () => {
+    const { topup_id } = await requestTopup(app, 'customer-1');
+    mockFetch.mockResolvedValueOnce(limited());
+    await sendRecordedEmail({
+      type: 'customer_topup_approved', about: { topupId: topup_id }, customerEmail: 'a@test.com',
+      customerLocale: 'en', email: { subject: 's', html: 'h' },
+    });
+    await firstAttemptIsLimited();
+    later(5);
+
+    expect(await retryDueNotifications()).toEqual({ ok: true, summary: { attempted: 1, skipped: 0 } });
+
+    const waiting = (await logs()).filter((row) => row.topup_id === topup_id);
+    expect(waiting).toMatchObject([{ status: 'failed', is_retry_eligible: true }]);
   });
 });
 

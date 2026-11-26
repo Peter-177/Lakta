@@ -7,6 +7,7 @@
  */
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import type { TimeRange } from '@/lib/booking/sessions';
+import type { WalletEntry, WalletTopup } from '@/lib/wallet/types';
 import { isUuid } from '@/lib/booking/validation';
 import type {
   AuditEntry,
@@ -85,6 +86,12 @@ function toBooking(row: BookingRow): Booking {
     confirmed_at: isoOrNull(row.confirmed_at),
     confirmed_by: row.confirmed_by,
     current_proof_id: row.current_proof_id,
+    // The defaults keep bookings readable on a database without migration 011.
+    payment_method: row.payment_method === 'balance' ? 'balance' : 'receipt',
+    hour_price_egp: row.hour_price_egp ?? null,
+    total_paid_egp: row.total_paid_egp ?? null,
+    returned_egp: row.returned_egp ?? null,
+    kept_egp: row.kept_egp ?? null,
     created_at: iso(row.created_at),
     updated_at: iso(row.updated_at),
   };
@@ -305,6 +312,99 @@ export async function listPendingRefunds(): Promise<PendingRefundRecord[]> {
     customer_phone: bookings?.customer_phone ?? null,
   }));
 }
+
+// ---------------------------------------------------------------------------
+// Wallet (009). Callers check that the reader is the owner or an admin.
+// ---------------------------------------------------------------------------
+
+/** The price of one hour for a booking paid from the balance, or null for no such studio. */
+export async function findHourPrice(studioId: string): Promise<number | null> {
+  if (!isUuid(studioId)) return null;
+  // Read on its own: findStudio must keep working without migration 011.
+  const response = await createSupabaseServerClient()
+    .from('studios')
+    .select('hour_price_egp')
+    .eq('id', studioId)
+    .maybeSingle();
+  const row = checked('reading the price', response as Response<{ hour_price_egp: number }>).data;
+  return row?.hour_price_egp ?? null;
+}
+
+/** A customer who never added money has no wallet row and a balance of zero. */
+export async function findBalance(customerId: string): Promise<number> {
+  const response = await createSupabaseServerClient()
+    .from('wallets')
+    .select('balance_egp')
+    .eq('customer_id', customerId)
+    .maybeSingle();
+  const row = checked('reading a balance', response as Response<{ balance_egp: number }>).data;
+  return row?.balance_egp ?? 0;
+}
+
+const ENTRY_COLUMNS =
+  'id, seq, customer_id, type, amount_egp, balance_after_egp, actor_type, actor_id, topup_id, booking_id, transfer_reference, reason, created_at';
+
+/** A customer's whole history, newest first. */
+export async function listWalletEntries(customerId: string): Promise<WalletEntry[]> {
+  const rows = await readAll<WalletEntry>('reading the balance history', (from, to) =>
+    createSupabaseServerClient()
+      .from('wallet_entries')
+      .select(ENTRY_COLUMNS, { count: 'exact' })
+      .eq('customer_id', customerId)
+      .order('seq', { ascending: false })
+      .range(from, to),
+  );
+  return rows.map((row) => ({ ...row, created_at: iso(row.created_at) }));
+}
+
+const toTopup = (row: WalletTopup): WalletTopup => ({
+  ...row,
+  created_at: iso(row.created_at),
+  decided_at: isoOrNull(row.decided_at),
+});
+
+/** The newest request of a customer. A waiting one is always the newest. */
+export async function findLatestTopup(customerId: string): Promise<WalletTopup | null> {
+  const response = await createSupabaseServerClient()
+    .from('wallet_topups')
+    .select('*')
+    .eq('customer_id', customerId)
+    .order('created_at', { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  const row = checked('reading a top-up', response as Response<WalletTopup>).data;
+  return row ? toTopup(row) : null;
+}
+
+/** Requests waiting for the admin, oldest first. */
+export async function listPendingTopups(): Promise<WalletTopup[]> {
+  const rows = await readAll<WalletTopup>('listing top-ups', (from, to) =>
+    createSupabaseServerClient()
+      .from('wallet_topups')
+      .select('*', { count: 'exact' })
+      .eq('status', 'pending')
+      .order('created_at')
+      .order('id')
+      .range(from, to),
+  );
+  return rows.map(toTopup);
+}
+
+async function findTopupBy(column: 'id' | 'storage_path', value: string): Promise<WalletTopup | null> {
+  const response = await createSupabaseServerClient()
+    .from('wallet_topups')
+    .select('*')
+    .eq(column, value)
+    .maybeSingle();
+  const row = checked('reading a top-up', response as Response<WalletTopup>).data;
+  return row ? toTopup(row) : null;
+}
+
+export async function findTopupById(topupId: string): Promise<WalletTopup | null> {
+  return isUuid(topupId) ? findTopupBy('id', topupId) : null;
+}
+
+export const findTopupByStoragePath = (storagePath: string) => findTopupBy('storage_path', storagePath);
 
 /** Emails that Resend rate-limited and whose retry time has come. */
 export async function listDueNotifications(nowUtc: string): Promise<NotificationLog[]> {

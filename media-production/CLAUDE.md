@@ -64,9 +64,11 @@ Routing, layouts, and server components all use App Router (`src/app/`). There i
 - Every booking status change is one database function (`supabase/migrations/`), called through `src/lib/booking/rpc.ts`. Check the Clerk identity or admin role first.
 - `SUPABASE_SERVICE_ROLE_KEY` is the project's secret key. Server only; it bypasses row level security. Row level security has no policies, so the public key reads nothing.
 - Migrations on the remote database are applied by the project owner or with their approval. Read `specs/009-customer-wallet-balance/research.md` first: the remote migration history does not match the files yet, so do not run `supabase db push`.
+- Wallet (migration 011): a balance changes only by inserting a row in the append-only `wallet_entries`. The app can read the wallet tables but not write them; each money action is one database function. Code that existing features run must keep working on a database without 011 and 012 until the owner has applied them (T044).
 
 ### Tests
 - Tests never touch the remote database or `data/`. App tests mock `@/lib/supabase/server` with `tests/helpers/app-db.ts`, which runs the real migrations on PGlite.
+- The wallet tables refuse removal. To empty a test database, use `RESET_SQL` from `tests/helpers/booking-db.ts`.
 - `tests/helpers/fake-supabase.ts` implements only the part of supabase-js the app uses. A new query method or table relationship must be added there. It is not PostgREST, so try new query syntax against a Supabase project too.
 
 ### Other

@@ -11,7 +11,17 @@ Server only: no public or signed-in database role may run them. Each runs in one
 | `booking_cancel_balance` | booking id, customer id, accepted return amount, reason (optional) | `returned_egp`, `kept_egp`, `balance_egp` | `BOOKING_NOT_FOUND`, `NOT_AUTHORIZED`, `BOOKING_NOT_CONFIRMED`, `NOT_BALANCE_BOOKING`, `SESSION_STARTED`, `AMOUNTS_CHANGED` (+ new amounts) |
 | `wallet_pay_back` | customer id, admin id, amount, transfer reference, reason, request id | `balance_egp` | `INVALID_AMOUNT`, `INSUFFICIENT_BALANCE`, `REFERENCE_REQUIRED`, `REFERENCE_USED`, `REASON_REQUIRED` |
 
-**Repeats**: `booking_pay_with_balance` and `wallet_pay_back` called again with the same request id by the same person return the first result and change nothing.
+`booking_pay_with_balance` and `wallet_pay_back` also refuse with `INVALID_REQUEST` (no request id) and `REQUEST_ALREADY_USED`.
+
+**Repeats**: `booking_pay_with_balance` and `wallet_pay_back` called again with the same request id by the same person return the first result and change nothing. "The same" means the same hours and total for a payment, and the same customer, admin, amount and reference for a pay-back. Anything else with a used request id is refused with `REQUEST_ALREADY_USED` (a payment adds `booking_id` only for the customer who owns it).
+
+**Helpers** (server only):
+
+| Function | Returns |
+|---|---|
+| `booking_balance_cancellation(total, kept if late, deadline, at)` | `outcome`, `returned_egp`, `kept_egp` at the moment `at` |
+| `booking_free_cancellation_deadline(paid at, first start)` | The deadline, or NULL when there is no window |
+| `wallet_clean_reference(text)` | The reference as it is stored and compared, or NULL when blank |
 
 **Required change to an existing function**: `booking_cancel` (receipt bookings) must refuse a balance booking with `NOT_RECEIPT_BOOKING`. Without this it would create an InstaPay refund for money that belongs in the balance.
 

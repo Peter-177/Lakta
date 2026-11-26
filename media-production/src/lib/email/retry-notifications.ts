@@ -1,4 +1,4 @@
-import type { NotificationPayload, NotificationType } from '@/types/notifications';
+import type { BookingNotificationType, NotificationPayload } from '@/types/notifications';
 import { listDueNotifications } from '@/lib/db/queries';
 import type { NotificationLog } from '@/lib/db/types';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
@@ -6,7 +6,7 @@ import { buildPayload, loadNotifiableBooking, type NotifiableBooking } from './n
 import { MAX_ATTEMPTS, RETRY_WINDOW_MS, sendNotification } from './send-notification';
 
 export function isStillRelevant(
-  type: NotificationType,
+  type: BookingNotificationType,
   booking: NotifiableBooking,
   firstAttemptAt: string,
   nowMs: number,
@@ -51,8 +51,16 @@ async function claim(id: string): Promise<boolean> {
   return (data ?? []).length === 1;
 }
 
+/** A record about a booking. Its type is then one of the booking emails (012). */
+type BookingEmailLog = NotificationLog & {
+  booking_id: string;
+  notification_type: BookingNotificationType;
+};
+
+const isBookingEmail = (row: NotificationLog): row is BookingEmailLog => row.booking_id !== null;
+
 /** The email to resend, or null when it must not be sent any more. */
-async function payloadForRetry(row: NotificationLog): Promise<NotificationPayload | null> {
+async function payloadForRetry(row: BookingEmailLog): Promise<NotificationPayload | null> {
   const now = Date.now();
   if (
     row.attempt_number >= MAX_ATTEMPTS ||
@@ -76,6 +84,8 @@ export async function retryDueNotifications(): Promise<
     const summary: RetrySummary = { attempted: 0, skipped: 0 };
 
     for (const row of due) {
+      // Top-up emails stay waiting until the code that rebuilds them exists (US1, US2).
+      if (!isBookingEmail(row)) continue;
       // Built before the claim, so a read error leaves the row waiting for the next run.
       const payload = await payloadForRetry(row);
       if (!(await claim(row.id))) continue;

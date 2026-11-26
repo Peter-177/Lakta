@@ -1,4 +1,4 @@
-import type { NotificationPayload } from '@/types/notifications';
+import type { NotificationPayload, NotificationType } from '@/types/notifications';
 import { renderEmail, type RenderedEmail } from './templates';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import type { NotificationLog } from '@/lib/db/types';
@@ -21,11 +21,22 @@ type Delivery =
   | { outcome: 'rate_limited'; retryAfterSeconds: number; error: string }
   | { outcome: 'failed'; error: string };
 
-function getRecipientEmail(payload: NotificationPayload): string | undefined {
+/** A written email, and the booking or top-up its record belongs to. */
+export interface OutgoingEmail {
+  type: NotificationType;
+  about: { bookingId: string } | { topupId: string };
+  customerEmail: string;
+  customerLocale: 'ar' | 'en';
+  email: RenderedEmail;
+}
+
+const TO_THE_STUDIO: readonly NotificationType[] = ['admin_proof_uploaded', 'admin_topup_requested'];
+
+function getRecipientEmail(message: OutgoingEmail): string | undefined {
   const override = process.env.EMAIL_OVERRIDE_RECIPIENT;
   if (override) return override;
-  if (payload.type === 'admin_proof_uploaded') return process.env.STUDIO_ADMIN_EMAIL;
-  return payload.customerEmail;
+  if (TO_THE_STUDIO.includes(message.type)) return process.env.STUDIO_ADMIN_EMAIL;
+  return message.customerEmail;
 }
 
 export function nextRetryAt(
@@ -118,8 +129,31 @@ export async function sendNotification(
   attempt: SendAttempt = {},
 ): Promise<void> {
   try {
-    const recipient = getRecipientEmail(payload) ?? '';
-    const email = renderEmail(payload);
+    await sendRecordedEmail(
+      {
+        type: payload.type,
+        about: { bookingId: payload.bookingId },
+        customerEmail: payload.customerEmail,
+        customerLocale: payload.customerLocale,
+        email: renderEmail(payload),
+      },
+      attempt,
+    );
+  } catch (err) {
+    console.error('[sendNotification] failed:', err);
+  }
+}
+
+/** Saves a record, sends the email and saves the outcome. It never throws (006 FR-010). */
+export async function sendRecordedEmail(
+  message: OutgoingEmail,
+  attempt: SendAttempt = {},
+): Promise<void> {
+  try {
+    const { email, about } = message;
+    const recipient = getRecipientEmail(message) ?? '';
+    const subjectOfRecord =
+      'bookingId' in about ? `booking ${about.bookingId}` : `top-up ${about.topupId}`;
     const attemptNumber = attempt.attemptNumber ?? 1;
     const createdAt = new Date().toISOString();
     const firstAttemptAt = attempt.firstAttemptAt ?? createdAt;
@@ -128,15 +162,19 @@ export async function sendNotification(
     const id = randomUUID();
     const row: NotificationLog = {
       id,
-      booking_id: payload.bookingId,
-      notification_type: payload.type,
+      // Only a top-up record names topup_id: booking records must still be saved on a
+      // database without migration 012, which has no such column.
+      ...('bookingId' in about
+        ? { booking_id: about.bookingId }
+        : { booking_id: null, topup_id: about.topupId }),
+      notification_type: message.type,
       recipient_email: recipient,
       status: 'pending',
       attempt_number: attemptNumber,
       created_at: createdAt,
       updated_at: createdAt,
       subject: email.subject,
-      customer_locale: payload.customerLocale,
+      customer_locale: message.customerLocale,
       parent_id: attempt.parentId ?? null,
       first_attempt_at: firstAttemptAt,
       is_retry_eligible: false,
@@ -150,7 +188,7 @@ export async function sendNotification(
     const delivery = await deliver(recipient, email);
     if (delivery.outcome !== 'sent') {
       // The reason stays in the log row: Resend errors can quote an email address.
-      console.error(`[sendNotification] ${payload.type} for booking ${payload.bookingId} was not sent.`);
+      console.error(`[sendNotification] ${message.type} for ${subjectOfRecord} was not sent.`);
     }
 
     // Only a rate limit is retried; anything else could send a duplicate (006 FR-013).

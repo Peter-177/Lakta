@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { NotificationLog } from '@/lib/db/types';
-import type { NotificationPayload, NotificationType } from '@/types/notifications';
+import type { BookingNotificationType, NotificationPayload } from '@/types/notifications';
 import { dayHours, futureDay } from '../../helpers/booking-db';
 import { createAppDb, reserve, type AppDb } from '../../helpers/app-db';
 
@@ -13,7 +13,9 @@ import {
   RETRY_WINDOW_MS,
   nextRetryAt,
   sendNotification,
+  sendRecordedEmail,
 } from '@/lib/email/send-notification';
+import { requestTopup } from '../../helpers/wallet-db';
 import { renderEmail } from '@/lib/email/templates';
 
 const API_KEY = 'test-secret-key';
@@ -114,7 +116,7 @@ describe('sendNotification: sending', () => {
     expect(sentRequest().init.signal).toBeInstanceOf(AbortSignal);
   });
 
-  it.each<NotificationType>([
+  it.each<BookingNotificationType>([
     'customer_confirmed',
     'customer_rejected',
     'customer_cancelled_refundable',
@@ -162,6 +164,7 @@ describe('sendNotification: the log', () => {
       {
         id: expect.any(String),
         booking_id: payload.bookingId,
+        topup_id: null,
         notification_type: 'admin_proof_uploaded',
         recipient_email: 'admin@test.com',
         status: 'sent',
@@ -340,6 +343,30 @@ describe('sendNotification: failures never reach the booking action (002 FR-039)
     expect(sentRequest().init.body).not.toContain(API_KEY);
     expect(JSON.stringify(await logs())).not.toContain(API_KEY);
     expect(consoleError.mock.calls.flat().map(String).join(' ')).not.toContain(API_KEY);
+  });
+});
+
+describe('sendRecordedEmail: an email about a top-up', () => {
+  const email = { subject: 'Top-up', html: '<p>Top-up</p>' };
+  let topupId: string;
+
+  beforeEach(async () => {
+    topupId = (await requestTopup(app, 'customer_1')).topup_id;
+  });
+
+  it.each([
+    ['admin_topup_requested', 'admin@test.com'],
+    ['customer_topup_approved', 'customer@test.com'],
+    ['customer_topup_rejected', 'customer@test.com'],
+  ] as const)('sends %s to %s and records it against the request', async (type, recipient) => {
+    await sendRecordedEmail({
+      type, about: { topupId }, customerEmail: 'customer@test.com', customerLocale: 'ar', email,
+    });
+
+    expect(sentRequest().body).toMatchObject({ to: recipient, subject: 'Top-up' });
+    expect(await logs()).toMatchObject([
+      { topup_id: topupId, booking_id: null, notification_type: type, status: 'sent', customer_locale: 'ar' },
+    ]);
   });
 });
 

@@ -1,7 +1,7 @@
 import { findBooking } from '@/lib/db/queries';
 import { readStudioContent } from '@/lib/content/studio-content';
 import type { TimeRange } from '@/lib/booking/sessions';
-import type { NotificationPayload, NotificationType } from '@/types/notifications';
+import type { BookingNotificationType, NotificationPayload } from '@/types/notifications';
 import { sendNotification, type SendAttempt } from './send-notification';
 
 export interface NotifiableBooking {
@@ -45,7 +45,7 @@ export async function loadNotifiableBooking(bookingId: string): Promise<Notifiab
 
 export async function buildPayload(
   booking: NotifiableBooking,
-  type: NotificationType,
+  type: BookingNotificationType,
 ): Promise<NotificationPayload> {
   const locale = booking.customer_locale === 'en' ? 'en' : 'ar';
   const isConfirmation = type === 'customer_confirmed';
@@ -75,7 +75,7 @@ export async function buildPayload(
 
 export async function queueBookingNotification(
   bookingId: string,
-  type: NotificationType,
+  type: BookingNotificationType,
   attempt?: SendAttempt,
 ): Promise<void> {
   const booking = await loadNotifiableBooking(bookingId);

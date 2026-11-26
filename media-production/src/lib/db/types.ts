@@ -6,6 +6,7 @@
  */
 import type { TimeRange } from '@/lib/booking/sessions';
 import type { NotificationType } from '@/types/notifications';
+import type { PaymentMethod } from '@/lib/wallet/types';
 
 export type BookingStatus =
   | 'awaiting_payment'
@@ -49,6 +50,13 @@ export interface Booking {
   confirmed_by: string | null;
   /** The receipt waiting for a decision, or the one that was confirmed. */
   current_proof_id: string | null;
+  payment_method: PaymentMethod;
+  /** Set on a balance booking only: the price it was made with, and what was taken. */
+  hour_price_egp: number | null;
+  total_paid_egp: number | null;
+  /** Set when a balance booking is cancelled. Together they equal the total. */
+  returned_egp: number | null;
+  kept_egp: number | null;
   created_at: string;
   updated_at: string;
 }
@@ -86,7 +94,10 @@ export interface PendingRefundRecord {
 
 export interface NotificationLog {
   id: string;
-  booking_id: string;
+  /** An email belongs to a booking or to a top-up request. */
+  booking_id: string | null;
+  /** Absent on a database without migration 012. */
+  topup_id?: string | null;
   notification_type: NotificationType;
   recipient_email: string;
   subject: string;

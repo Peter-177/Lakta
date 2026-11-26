@@ -1,12 +1,21 @@
-export type NotificationType =
+export type BookingNotificationType =
   | 'admin_proof_uploaded'
   | 'customer_confirmed'
   | 'customer_rejected'
   | 'customer_cancelled_refundable'
   | 'customer_cancelled_forfeited';
 
+/** Emails about a request to add money (009). */
+export type TopupNotificationType =
+  | 'admin_topup_requested'
+  | 'customer_topup_approved'
+  | 'customer_topup_rejected';
+
+export type NotificationType = BookingNotificationType | TopupNotificationType;
+
+/** What an email about a booking is written from. */
 export interface NotificationPayload {
-  type: NotificationType;
+  type: BookingNotificationType;
   bookingId: string;
   customerEmail: string;
   customerName: string;

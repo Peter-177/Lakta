@@ -138,6 +138,24 @@ The owner sent the secret key in the chat and Claude put it in `.env.local` (ign
 - The build passed again; no server secret was found in the 38 browser files.
 - Still not tested: the signed-in flows in a browser, in both languages (T030).
 
+## Wallet core written (T031 to T046), 2026-11-26
+
+Migrations 011 and 012 and their rollbacks were written and tested locally. They are **not** on Supabase yet (T044). Results are in [stage2-validation.md](./stage2-validation.md).
+
+Decisions made while writing, beyond the design:
+
+| Decision | Reason |
+|---|---|
+| The 6 money functions run with their owner's rights (`SECURITY DEFINER`, fixed search path). Only `service_role` may run them. | The application role may not write the wallet tables, so a function with the caller's rights could not either. |
+| Two new refusals: `INVALID_REQUEST` (no request id) and `REQUEST_ALREADY_USED`. | The same request id with other hours, total, amount, reference, customer or admin must not be answered as already recorded. |
+| Cancelling a balance booking locks the wallet before it changes the status. | In the other order, a payment for the hours being freed can wait for the cancellation while the cancellation waits for the payment. A trial with the order reversed (and a 50 ms pause) gave `deadlock detected`. |
+| A transfer reference is cleaned before it is stored: Arabic and Persian digits become 0 to 9, hidden direction marks and outer spaces go, 100 characters at most. | Otherwise one transfer pasted twice could be credited twice. |
+| `booking_pay_with_balance` repeats the booking rules of 009 instead of changing `booking_create`. A test sends the same bad inputs to both. | The live receipt flow stays untouched. A later rule change must edit both. |
+| The free-cancellation deadline and the returned and kept amounts are small SQL functions. | The exact deadline moment can be tested, and the cancel screen can show the amounts the database will use (T068). |
+| The database also ties each kind of entry to its actor, and an entry to the same customer as its booking or top-up. | Cheap rules that stop a wrong record whatever writes it. |
+
+**Remote check before T044** (read only): PostgreSQL 17.12; every `public` table and booking function is owned by `postgres`, which bypasses row level security, so the new functions can write; no name in 011 or 012 exists yet; the remote `booking_cancel` body matches 007. The rows of the 9 tables were saved to `media-production/data/supabase-data-before-011.json` (ignored by git): 4 test bookings.
+
 ## Open question that does not block the design
 
 1. Is holding customer money in advance acceptable for the business and legally? Not checked. It must be answered before release.
