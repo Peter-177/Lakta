@@ -117,6 +117,18 @@ The owner ran 007 and then 008 in the SQL Editor. Claude then checked over the S
 - Not tested: anything with the Supabase secret key, file upload and download on Supabase storage, and the screens in a signed-in browser. T030 covers them.
 - Behaviour that changed with the move: the refunds page now shows the InstaPay account the customer entered; the admin decision history also lists creation, upload, cancellation and refund events; cancelling is refused for unpaid orders and started sessions, and sends the email that matches the outcome.
 
+## 009 and 010 applied and InstaPay details set (T029), 2026-11-26
+
+The owner ran 009 and then 010. Claude checked over the Supabase MCP tool.
+
+- The bodies of the 11 booking functions match the files of 007 and 009. `anon` and `authenticated` cannot execute them. Row level security is on for all 9 `public` tables.
+- `booking_sessions` has the overlap exclusion constraint and its checks; both triggers exist; `btree_gist` is in `extensions`; `idx_unique_active_studio_slot` is gone. `notification_logs` has the 4 new columns and the rebuilt retry index.
+- Behaviour test, rolled back by a deliberate error: 20 of 20 checks passed (two sessions in one order, deposit per hour, overlap refused by the function and by the constraint, back-to-back accepted, expiry and cancellation free the sessions, an email retry can be claimed once, `anon` and `authenticated` cannot read sessions or call `booking_create`). It ran in one connection, so it says nothing about concurrency. All booking tables had 0 rows afterwards.
+- With the public key, read only, Supabase now also accepts the embed of `booking_sessions`.
+- Security advisors: 0 errors, 9 intended `rls_enabled_no_policy` notes, and the same 1 warning for `set_updated_at`.
+- Claude set the studio's InstaPay details from the owner's message, replacing the placeholders. The owner asked to leave the InstaPay address (`name@instapay`) empty. The payment page shows only `instapay_destination` and refuses to show payment details when it is empty, so the owner's mobile number is in both `instapay_destination` and `instapay_mobile`. The owner should confirm that the number receives InstaPay transfers.
+- Still blocked: `SUPABASE_SERVICE_ROLE_KEY` in `.env.local` was still the placeholder text; the file had not been saved since before the request.
+
 ## Open question that does not block the design
 
 1. Is holding customer money in advance acceptable for the business and legally? Not checked. It must be answered before release.

@@ -71,7 +71,7 @@ Keep the exported function names and result shapes so that screens do not change
 - [X] T026 Move email records to the database in `media-production/src/lib/email/send-notification.ts`, `retry-notifications.ts` (claim a retry with one conditional update) and `notify-booking.ts`; update `tests/unit/email/`
 - [X] T027 Remove `media-production/src/lib/db/json-store.ts` and its tests, point remaining type imports to `types.ts`, keep `data/` on disk as a backup, and check that nothing imports the old file
 - [X] T028 Run tests, type check, lint and build for `media-production/`; update `media-production/CLAUDE.md` where it says there is no database or tests
-- [ ] T029 **(owner)** Run `009_hourly_multi_session.sql` and then `010_email_log_alignment.sql` in the SQL Editor, and set the studio's real InstaPay details in the database
+- [X] T029 **(owner)** Run `009_hourly_multi_session.sql` and then `010_email_log_alignment.sql` in the SQL Editor, and set the studio's real InstaPay details in the database
 - [ ] T030 Try end to end on the Supabase project in both languages and record results in `specs/009-customer-wallet-balance/stage1-validation.md`: book, upload, reject, upload again, confirm, expire, cancel both ways, record a refund, emails to `EMAIL_OVERRIDE_RECIPIENT`
 
 **Checkpoint (Stage 1)**: Today's features work on the database. Do not start 2D until T030 passes.
