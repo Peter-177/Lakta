@@ -1,9 +1,10 @@
 // AI-authored (Claude Code), feature 009.
 import Link from 'next/link';
-import { redirect } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { currentUser } from '@clerk/nextjs/server';
 import { getTranslations } from 'next-intl/server';
 import { getMyWallet } from '@/lib/wallet/get-my-wallet';
+import { walletEnabled } from '@/lib/wallet/enabled';
 import { formatEgp } from '@/components/booking/session-list';
 import { formatCairoTime } from '@/lib/i18n/format-cairo-time';
 
@@ -12,6 +13,7 @@ export const instant = false;
 export default async function WalletPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   const safeLocale = locale === 'ar' ? 'ar' : 'en';
+  if (!walletEnabled()) notFound();
 
   const user = await currentUser();
   if (!user) {
@@ -26,6 +28,7 @@ export default async function WalletPage({ params }: { params: Promise<{ locale:
   const request = wallet.ok ? wallet.latestTopUp : null;
   const waiting = request?.status === 'pending';
   const rejected = request?.status === 'rejected';
+  const approved = request?.status === 'approved' ? request.receivedAmountEgp : null;
 
   return (
     <main className="mx-auto flex w-full max-w-lg flex-col gap-5 px-4 py-8 sm:px-6">
@@ -67,6 +70,20 @@ export default async function WalletPage({ params }: { params: Promise<{ locale:
                 {t('rejected-reason')}:{' '}
                 <span dir="auto" className="whitespace-pre-line">{request.rejectionReason}</span>
               </p>
+            </section>
+          )}
+
+          {approved !== null && request && (
+            <section className="rounded-3xl border border-success/40 bg-success/10 p-5">
+              <h2 className="text-base font-bold text-text-primary">{t('approved-title')}</h2>
+              <p className="mt-1 text-sm text-text-secondary">
+                {t('approved-body', { amount: formatEgp(approved, safeLocale) })}
+              </p>
+              {approved !== request.declaredAmountEgp && (
+                <p className="mt-1 text-sm font-medium text-text-primary">
+                  {t('approved-differs', { declared: formatEgp(request.declaredAmountEgp, safeLocale) })}
+                </p>
+              )}
             </section>
           )}
 

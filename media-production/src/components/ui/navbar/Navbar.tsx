@@ -3,6 +3,7 @@ import { Suspense } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { LanguageSwitcher } from '@/components/ui/language-switcher';
+import { walletEnabled } from '@/lib/wallet/enabled';
 
 export function Navbar({ locale }: { locale: string }) {
   return (
@@ -32,12 +33,14 @@ export function Navbar({ locale }: { locale: string }) {
               </SignInButton>
             </Show>
             <Show when="signed-in">
-              <Link
-                href={`/${locale}/wallet`}
-                className="rounded-full border border-border-default px-3.5 py-1.5 text-sm font-semibold text-text-primary transition-colors hover:border-accent-violet hover:bg-accent-violet/15"
-              >
-                {locale === 'ar' ? 'رصيدي' : 'My Balance'}
-              </Link>
+              {walletEnabled() && (
+                <Link
+                  href={`/${locale}/wallet`}
+                  className="rounded-full border border-border-default px-3.5 py-1.5 text-sm font-semibold text-text-primary transition-colors hover:border-accent-violet hover:bg-accent-violet/15"
+                >
+                  {locale === 'ar' ? 'رصيدي' : 'My Balance'}
+                </Link>
+              )}
               <UserButton />
             </Show>
           </Suspense>

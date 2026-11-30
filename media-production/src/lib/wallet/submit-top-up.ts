@@ -11,8 +11,10 @@ import { inspectProofFile, MAX_PROOF_BYTES } from '@/lib/booking/proof-file';
 import { PROOF_BUCKET } from '@/lib/booking/proof-id';
 import { normalizeDigits } from '@/lib/i18n/normalize-digits';
 import { queueTopUpNotification } from '@/lib/email/notify-wallet';
+import { walletEnabled } from './enabled';
 
 export type SubmitTopUpError =
+  | 'NOT_AVAILABLE'
   | 'NOT_AUTHENTICATED'
   | 'INVALID_AMOUNT'
   | 'FILE_EMPTY'
@@ -48,6 +50,9 @@ async function savedRequest(storagePath: string) {
  * not change until an admin approves. FormData fields: amount, file, locale.
  */
 export async function submitTopUp(formData: FormData): Promise<SubmitTopUpResult> {
+  // An action can be called without its page, so it checks for itself.
+  if (!walletEnabled()) return { ok: false, error: 'NOT_AVAILABLE' };
+
   const { userId } = await auth();
   if (!userId) return { ok: false, error: 'NOT_AUTHENTICATED' };
 

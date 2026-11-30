@@ -1,11 +1,12 @@
 // AI-authored (Claude Code), feature 009.
 import Link from 'next/link';
-import { redirect } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { currentUser } from '@clerk/nextjs/server';
 import { getTranslations } from 'next-intl/server';
 import { InstaPayCard } from '@/components/ui/instapay-card/InstaPayCard';
 import { TopUpForm } from '@/components/wallet/top-up-form';
 import { getMyWallet } from '@/lib/wallet/get-my-wallet';
+import { walletEnabled } from '@/lib/wallet/enabled';
 import { findStudio } from '@/lib/db/queries';
 import { DEFAULT_STUDIO_ID } from '@/lib/studio-id';
 import type { Studio } from '@/lib/db/types';
@@ -24,6 +25,7 @@ async function studioOrNull(): Promise<Studio | null> {
 export default async function TopUpPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   const safeLocale = locale === 'ar' ? 'ar' : 'en';
+  if (!walletEnabled()) notFound();
 
   const user = await currentUser();
   if (!user) {
@@ -82,6 +84,7 @@ export default async function TopUpPage({ params }: { params: Promise<{ locale: 
                 invalidAmount: t('error-amount'),
                 notSignedIn: t('error-sign-in'),
                 storage: t('error-storage'),
+                closed: t('error-closed'),
                 internal: t('error-internal'),
                 uploader: {
                   dragDropTitle: t('upload-title'),

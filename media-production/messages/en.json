@@ -195,7 +195,11 @@
       "error-amount": "Write the amount in whole pounds, 1 or more.",
       "error-sign-in": "Sign in again.",
       "error-storage": "We could not save the image. Please try again.",
-      "error-internal": "We could not confirm your request. Open My Balance to check before you send it again."
-    }
+      "error-internal": "We could not confirm your request. Open My Balance to check before you send it again.",
+      "error-closed": "Top-ups are not open right now. Do not send any money."
+    },
+    "approved-title": "Your last top-up was approved",
+    "approved-body": "{amount} was added to your balance.",
+    "approved-differs": "You wrote {declared}. The studio adds only the amount that actually arrived."
   }
 }

@@ -16,6 +16,7 @@ const html = async () =>
 describe('home page', () => {
   beforeEach(() => {
     session.user = null;
+    vi.stubEnv('WALLET_ENABLED', 'true');
   });
 
   it('opens for a visitor with the customer pages and no admin links', async () => {
@@ -38,6 +39,12 @@ describe('home page', () => {
     const page = await html();
     expect(page).toContain('href="/en/wallet"');
     expect(page).toContain('My Balance');
+  });
+
+  it('hides the balance card while the wallet is closed', async () => {
+    vi.stubEnv('WALLET_ENABLED', '');
+    session.user = {};
+    expect(await html()).not.toContain('/en/wallet');
   });
 
   it('shows the admin pages to an admin', async () => {

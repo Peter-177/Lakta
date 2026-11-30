@@ -2,6 +2,7 @@ import { currentUser } from '@clerk/nextjs/server';
 import Image from 'next/image';
 import Link from 'next/link';
 import { requireAdmin } from '@/lib/auth/require-admin';
+import { walletEnabled } from '@/lib/wallet/enabled';
 
 export const instant = false;
 
@@ -24,6 +25,8 @@ export default async function HomePage(props: PageProps<'/[locale]'>) {
   const user = await currentUser();
   // Decides only which links are shown; each admin page checks the role itself.
   const isAdmin = user ? (await requireAdmin()).ok : false;
+
+  const showWallet = Boolean(user) && walletEnabled();
 
   const firstName = user?.firstName ?? user?.emailAddresses[0]?.emailAddress;
 
@@ -49,7 +52,7 @@ export default async function HomePage(props: PageProps<'/[locale]'>) {
           </p>
         </section>
 
-        <section className={`grid gap-4 ${user ? 'sm:grid-cols-2 lg:grid-cols-4' : 'sm:grid-cols-3'}`}>
+        <section className={`grid gap-4 ${showWallet ? 'sm:grid-cols-2 lg:grid-cols-4' : 'sm:grid-cols-3'}`}>
           <PageCard
             icon="calendar"
             title={isAr ? 'حجز جلسة' : 'Book a Session'}
@@ -64,7 +67,7 @@ export default async function HomePage(props: PageProps<'/[locale]'>) {
             href={`/${locale}/bookings`}
             note={user ? undefined : isAr ? 'يحتاج تسجيل دخول' : 'Sign-in required'}
           />
-          {user && (
+          {showWallet && (
             <PageCard
               icon="wallet"
               title={isAr ? 'رصيدي' : 'My Balance'}

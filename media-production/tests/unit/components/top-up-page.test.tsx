@@ -21,6 +21,9 @@ vi.mock('@clerk/nextjs/server', () => ({ currentUser: async () => session.user }
 vi.mock('next-intl/server', async () => (await import('../../helpers/messages')).nextIntlServerMock);
 vi.mock('next/navigation', () => ({
   useRouter: () => router,
+  notFound: () => {
+    throw new Error('NOT_FOUND');
+  },
   redirect: (to: string) => {
     throw new Error(`REDIRECT ${to}`);
   },
@@ -50,6 +53,7 @@ beforeEach(() => {
   session.user = { id: 'customer_1' };
   vi.mocked(getMyWallet).mockResolvedValue(wallet());
   vi.mocked(findStudio).mockResolvedValue(studio);
+  vi.stubEnv('WALLET_ENABLED', 'true');
 });
 
 describe('top-up page', () => {
@@ -80,6 +84,12 @@ describe('top-up page', () => {
     expect(page).not.toContain(ACCOUNT);
   });
 
+  it('does not exist while the wallet is closed', async () => {
+    vi.stubEnv('WALLET_ENABLED', '');
+    await expect(html()).rejects.toThrow('NOT_FOUND');
+    expect(findStudio).not.toHaveBeenCalled();
+  });
+
   it('shows the waiting request instead of a second form', async () => {
     vi.mocked(getMyWallet).mockResolvedValue(wallet('pending'));
     await expect(html()).rejects.toThrow('REDIRECT /en/wallet');
@@ -100,7 +110,7 @@ describe('TopUpForm', () => {
   const t = translate('en', 'wallet.topup');
   const labels = {
     amountLabel: t('amount-label'), amountHint: t('amount-hint'), invalidAmount: t('error-amount'),
-    notSignedIn: t('error-sign-in'), storage: t('error-storage'), internal: t('error-internal'),
+    notSignedIn: t('error-sign-in'), storage: t('error-storage'), internal: t('error-internal'), closed: t('error-closed'),
     uploader: {
       dragDropTitle: 'Upload', acceptedFormats: 'formats', maxSize: 'size',
       invalidType: 'Wrong type', tooLarge: 'Too large', empty: 'Empty file',
@@ -145,6 +155,7 @@ describe('TopUpForm', () => {
     ['STORAGE_ERROR', 'storage'],
     ['INTERNAL', 'internal'],
     ['NOT_AUTHENTICATED', 'notSignedIn'],
+    ['NOT_AVAILABLE', 'closed'],
   ] as const)('explains %s and stays on the page', async (error, label) => {
     vi.mocked(submitTopUp).mockResolvedValue({ ok: false, error });
     await send('600');

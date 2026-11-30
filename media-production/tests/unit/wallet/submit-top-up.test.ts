@@ -64,6 +64,7 @@ beforeEach(async () => {
   await app.fake.reset();
   clerk.userId = CUSTOMER;
   clerk.beforeStore = null;
+  vi.stubEnv('WALLET_ENABLED', 'true');
 });
 
 describe('submitTopUp: an accepted request', () => {
@@ -108,6 +109,12 @@ describe('submitTopUp: refusals that store nothing', () => {
     expect(storedPaths()).toEqual([]);
     expect(queueTopUpNotification).not.toHaveBeenCalled();
   }
+
+  // The wallet stays shut until the release checks: nobody may be led to send money.
+  it.each(['', 'false', '1', 'TRUE'])('refuses everyone while WALLET_ENABLED is %j', async (value) => {
+    vi.stubEnv('WALLET_ENABLED', value);
+    await refused(form(), 'NOT_AVAILABLE');
+  });
 
   it('refuses a signed-out visitor', async () => {
     clerk.userId = null;

@@ -17,10 +17,18 @@ vi.mock('next/image', () => ({ default: () => null }));
 
 beforeEach(() => {
   session.signedIn = false;
+  vi.stubEnv('WALLET_ENABLED', 'true');
 });
 
 describe('Navbar', () => {
   it('shows no balance link to a visitor', () => {
+    render(<Navbar locale="en" />);
+    expect(screen.queryByRole('link', { name: 'My Balance' })).not.toBeInTheDocument();
+  });
+
+  it('shows no balance link while the wallet is closed', () => {
+    vi.stubEnv('WALLET_ENABLED', '');
+    session.signedIn = true;
     render(<Navbar locale="en" />);
     expect(screen.queryByRole('link', { name: 'My Balance' })).not.toBeInTheDocument();
   });

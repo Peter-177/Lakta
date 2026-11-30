@@ -13,6 +13,8 @@ export interface TopUpFormLabels {
   invalidAmount: string;
   notSignedIn: string;
   storage: string;
+  /** The wallet is closed: no money should be sent. */
+  closed: string;
   /** Used when the request may or may not have been saved. */
   internal: string;
   uploader: {
@@ -37,6 +39,7 @@ export function TopUpForm({ locale, labels }: { locale: 'ar' | 'en'; labels: Top
   const [uploadSuccess, setUploadSuccess] = useState(false);
 
   const messages: Record<Exclude<SubmitTopUpError, 'TOPUP_PENDING'>, string> = {
+    NOT_AVAILABLE: labels.closed,
     NOT_AUTHENTICATED: labels.notSignedIn,
     INVALID_AMOUNT: labels.invalidAmount,
     FILE_EMPTY: labels.uploader.empty,

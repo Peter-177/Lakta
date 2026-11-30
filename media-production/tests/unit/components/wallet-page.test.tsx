@@ -12,6 +12,9 @@ vi.mock('@/lib/wallet/get-my-wallet', () => ({ getMyWallet: vi.fn() }));
 vi.mock('@clerk/nextjs/server', () => ({ currentUser: async () => session.user }));
 vi.mock('next-intl/server', async () => (await import('../../helpers/messages')).nextIntlServerMock);
 vi.mock('next/navigation', () => ({
+  notFound: () => {
+    throw new Error('NOT_FOUND');
+  },
   redirect: (to: string) => {
     throw new Error(`REDIRECT ${to}`);
   },
@@ -34,12 +37,19 @@ const TOP_UP = 'href="/en/wallet/top-up"';
 beforeEach(() => {
   session.user = { id: 'customer_1' };
   seed(0);
+  vi.stubEnv('WALLET_ENABLED', 'true');
 });
 
 describe('My Balance page', () => {
   it('asks a signed-out visitor to sign in and come back (US1 scenario 5)', async () => {
     session.user = null;
     await expect(html()).rejects.toThrow('REDIRECT /en/sign-in?redirect_url=/en/wallet');
+  });
+
+  it('does not exist while the wallet is closed', async () => {
+    vi.stubEnv('WALLET_ENABLED', '');
+    await expect(html()).rejects.toThrow('NOT_FOUND');
+    expect(getMyWallet).not.toHaveBeenCalled();
   });
 
   it('shows an empty balance with a way to add money', async () => {
@@ -83,6 +93,24 @@ describe('My Balance page', () => {
     expect(page).not.toContain(translate('en', 'wallet')('pending-title'));
     expect(page).not.toContain(translate('en', 'wallet')('rejected-title'));
     expect(page).toContain(TOP_UP);
+  });
+
+  it('says how much an approval added', async () => {
+    seed(600, request({ status: 'approved', receivedAmountEgp: 600 }));
+    const page = await html();
+
+    expect(page).toContain(translate('en', 'wallet')('approved-body', { amount: '600 EGP' }));
+    expect(page).not.toContain(translate('en', 'wallet')('approved-differs', { declared: '600 EGP' }));
+  });
+
+  // The customer wrote 600 and 400 arrived: the page must say why they see 400.
+  it.each(['en', 'ar'] as const)('explains an approved amount that differs from the stated one (%s)', async (locale) => {
+    seed(400, request({ status: 'approved', receivedAmountEgp: 400 }));
+    const page = await html(locale);
+    const money = (n: number) => (locale === 'ar' ? `${n.toLocaleString('ar-EG')} ج.م` : `${n} EGP`);
+
+    expect(page).toContain(translate(locale, 'wallet')('approved-body', { amount: money(400) }));
+    expect(page).toContain(translate(locale, 'wallet')('approved-differs', { declared: money(600) }));
   });
 
   it('never shows an unreadable balance as zero', async () => {
