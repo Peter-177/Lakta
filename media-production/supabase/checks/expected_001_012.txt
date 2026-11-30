@@ -1,0 +1,159 @@
+constraint | booking_audit_logs.booking_audit_logs_booking_id_fkey | FOREIGN KEY (booking_id) REFERENCES bookings(id)
+constraint | booking_audit_logs.booking_audit_logs_pkey | PRIMARY KEY (id)
+constraint | booking_sessions.booking_sessions_booking_fkey | FOREIGN KEY (booking_id, studio_id) REFERENCES bookings(id, studio_id) ON DELETE CASCADE
+constraint | booking_sessions.booking_sessions_no_overlap | EXCLUDE USING gist (studio_id WITH =, tstzrange(start_utc, end_utc, '[)'::text) WITH &&) WHERE (is_active)
+constraint | booking_sessions.booking_sessions_pkey | PRIMARY KEY (id)
+constraint | booking_sessions.booking_sessions_studio_id_fkey | FOREIGN KEY (studio_id) REFERENCES studios(id)
+constraint | booking_sessions.chk_session_minimum | CHECK (((end_utc - start_utc) >= '02:00:00'::interval))
+constraint | booking_sessions.chk_session_order | CHECK ((end_utc > start_utc))
+constraint | booking_sessions.chk_session_whole_hours | CHECK (((mod(EXTRACT(epoch FROM start_utc), (3600)::numeric) = (0)::numeric) AND (mod(EXTRACT(epoch FROM end_utc), (3600)::numeric) = (0)::numeric)))
+constraint | bookings.bookings_current_proof_id_fkey | FOREIGN KEY (current_proof_id) REFERENCES payment_proofs(id) ON DELETE SET NULL
+constraint | bookings.bookings_customer_locale_check | CHECK ((customer_locale = ANY (ARRAY['ar'::text, 'en'::text])))
+constraint | bookings.bookings_id_customer_key | UNIQUE (id, customer_id)
+constraint | bookings.bookings_id_studio_key | UNIQUE (id, studio_id)
+constraint | bookings.bookings_pkey | PRIMARY KEY (id)
+constraint | bookings.bookings_reference_code_key | UNIQUE (reference_code)
+constraint | bookings.bookings_studio_id_fkey | FOREIGN KEY (studio_id) REFERENCES studios(id)
+constraint | bookings.chk_balance_price | CHECK (((payment_method <> 'balance'::text) OR ((hour_price_egp IS NOT NULL) AND (hour_price_egp >= 100) AND (total_paid_egp IS NOT NULL) AND (total_paid_egp > 0))))
+constraint | bookings.chk_balance_split | CHECK (((payment_method <> 'balance'::text) OR CASE WHEN (status = ANY (ARRAY['cancelled_refundable'::booking_status, 'cancelled_forfeited'::booking_status])) THEN ((returned_egp IS NOT NULL) AND (kept_egp IS NOT NULL) AND (returned_egp >= 0) AND (kept_egp >= 0) AND ((returned_egp + kept_egp) = total_paid_egp)) ELSE ((returned_egp IS NULL) AND (kept_egp IS NULL)) END))
+constraint | bookings.chk_balance_status | CHECK (((payment_method <> 'balance'::text) OR (status = ANY (ARRAY['confirmed'::booking_status, 'cancelled_refundable'::booking_status, 'cancelled_forfeited'::booking_status]))))
+constraint | bookings.chk_expires_at | CHECK (((expires_at IS NULL) OR (expires_at > created_at)))
+constraint | bookings.chk_payment_method | CHECK ((payment_method = ANY (ARRAY['receipt'::text, 'balance'::text])))
+constraint | bookings.chk_receipt_has_no_wallet_fields | CHECK (((payment_method <> 'receipt'::text) OR (num_nonnulls(hour_price_egp, total_paid_egp, returned_egp, kept_egp) = 0)))
+constraint | notification_logs.chk_notification_subject | CHECK ((num_nonnulls(booking_id, topup_id) = 1))
+constraint | notification_logs.notification_logs_booking_id_fkey | FOREIGN KEY (booking_id) REFERENCES bookings(id)
+constraint | notification_logs.notification_logs_customer_locale_check | CHECK ((customer_locale = ANY (ARRAY['ar'::text, 'en'::text])))
+constraint | notification_logs.notification_logs_parent_id_fkey | FOREIGN KEY (parent_id) REFERENCES notification_logs(id)
+constraint | notification_logs.notification_logs_pkey | PRIMARY KEY (id)
+constraint | notification_logs.notification_logs_topup_id_fkey | FOREIGN KEY (topup_id) REFERENCES wallet_topups(id)
+constraint | payment_proofs.payment_proofs_booking_id_fkey | FOREIGN KEY (booking_id) REFERENCES bookings(id) ON DELETE CASCADE
+constraint | payment_proofs.payment_proofs_pkey | PRIMARY KEY (id)
+constraint | refund_records.refund_records_booking_id_fkey | FOREIGN KEY (booking_id) REFERENCES bookings(id)
+constraint | refund_records.refund_records_pkey | PRIMARY KEY (id)
+constraint | studio_schedules.studio_schedules_day_of_week_check | CHECK (((day_of_week >= 0) AND (day_of_week <= 6)))
+constraint | studio_schedules.studio_schedules_pkey | PRIMARY KEY (id)
+constraint | studio_schedules.studio_schedules_studio_id_day_of_week_key | UNIQUE (studio_id, day_of_week)
+constraint | studio_schedules.studio_schedules_studio_id_fkey | FOREIGN KEY (studio_id) REFERENCES studios(id) ON DELETE CASCADE
+constraint | studio_settings.studio_settings_pkey | PRIMARY KEY (studio_id)
+constraint | studio_settings.studio_settings_studio_id_fkey | FOREIGN KEY (studio_id) REFERENCES studios(id)
+constraint | studios.chk_hour_price | CHECK ((hour_price_egp >= 100))
+constraint | studios.studios_pkey | PRIMARY KEY (id)
+constraint | wallet_entries.chk_entry_actor | CHECK (((actor_type = CASE WHEN (type = ANY (ARRAY['top_up'::text, 'pay_back'::text])) THEN 'admin'::text ELSE 'customer'::text END) AND (btrim(actor_id) <> ''::text)))
+constraint | wallet_entries.chk_entry_balance | CHECK ((balance_after_egp >= 0))
+constraint | wallet_entries.chk_entry_booking_link | CHECK (((type = ANY (ARRAY['booking_payment'::text, 'cancellation_return'::text])) = (booking_id IS NOT NULL)))
+constraint | wallet_entries.chk_entry_pay_back_details | CHECK ( CASE WHEN (type = 'pay_back'::text) THEN ((COALESCE(btrim(transfer_reference), ''::text) <> ''::text) AND (COALESCE(btrim(reason), ''::text) <> ''::text) AND (request_id IS NOT NULL)) ELSE (num_nonnulls(transfer_reference, reason, request_id) = 0) END)
+constraint | wallet_entries.chk_entry_sign | CHECK ( CASE WHEN (type = ANY (ARRAY['top_up'::text, 'cancellation_return'::text])) THEN (amount_egp > 0) ELSE (amount_egp < 0) END)
+constraint | wallet_entries.chk_entry_topup_link | CHECK (((type = 'top_up'::text) = (topup_id IS NOT NULL)))
+constraint | wallet_entries.chk_entry_type | CHECK ((type = ANY (ARRAY['top_up'::text, 'booking_payment'::text, 'cancellation_return'::text, 'pay_back'::text])))
+constraint | wallet_entries.wallet_entries_booking_fkey | FOREIGN KEY (booking_id, customer_id) REFERENCES bookings(id, customer_id)
+constraint | wallet_entries.wallet_entries_customer_id_fkey | FOREIGN KEY (customer_id) REFERENCES wallets(customer_id)
+constraint | wallet_entries.wallet_entries_pkey | PRIMARY KEY (id)
+constraint | wallet_entries.wallet_entries_seq_key | UNIQUE (seq)
+constraint | wallet_entries.wallet_entries_topup_fkey | FOREIGN KEY (topup_id, customer_id) REFERENCES wallet_topups(id, customer_id)
+constraint | wallet_topups.chk_topup_approved | CHECK ( CASE WHEN (status = 'approved'::text) THEN ((received_amount_egp IS NOT NULL) AND (received_amount_egp >= 1) AND (COALESCE(btrim(transfer_reference), ''::text) <> ''::text)) ELSE ((received_amount_egp IS NULL) AND (transfer_reference IS NULL)) END)
+constraint | wallet_topups.chk_topup_customer | CHECK ((btrim(customer_id) <> ''::text))
+constraint | wallet_topups.chk_topup_decided | CHECK ((((status = 'pending'::text) = (decided_by IS NULL)) AND ((status = 'pending'::text) = (decided_at IS NULL))))
+constraint | wallet_topups.chk_topup_declared | CHECK ((declared_amount_egp >= 1))
+constraint | wallet_topups.chk_topup_file | CHECK (((mime_type = ANY (ARRAY['image/jpeg'::text, 'image/png'::text, 'image/webp'::text])) AND ((file_size_bytes >= 1) AND (file_size_bytes <= 10485760)) AND (btrim(storage_path) <> ''::text)))
+constraint | wallet_topups.chk_topup_locale | CHECK ((customer_locale = ANY (ARRAY['ar'::text, 'en'::text])))
+constraint | wallet_topups.chk_topup_rejected | CHECK ( CASE WHEN (status = 'rejected'::text) THEN (COALESCE(btrim(rejection_reason), ''::text) <> ''::text) ELSE (rejection_reason IS NULL) END)
+constraint | wallet_topups.chk_topup_status | CHECK ((status = ANY (ARRAY['pending'::text, 'approved'::text, 'rejected'::text])))
+constraint | wallet_topups.wallet_topups_id_customer_key | UNIQUE (id, customer_id)
+constraint | wallet_topups.wallet_topups_pkey | PRIMARY KEY (id)
+constraint | wallet_topups.wallet_topups_storage_path_key | UNIQUE (storage_path)
+constraint | wallets.chk_wallet_balance | CHECK ((balance_egp >= 0))
+constraint | wallets.wallets_pkey | PRIMARY KEY (customer_id)
+function | booking_balance_cancellation(p_total integer, p_kept_if_late integer, p_deadline timestamp with time zone, p_at timestamp with time zone) | body=7687313b10591630cd56fa37ac20b035 definer=false config=search_path=public, pg_temp anon=false authenticated=false service_role=true
+function | booking_cancel(p_booking_id uuid, p_customer_id text, p_accepted_outcome text, p_destination text, p_reason text) | body=f911835b0374ed08543d652650191765 definer=false config=search_path=public anon=false authenticated=false service_role=true
+function | booking_cancel_balance(p_booking_id uuid, p_customer_id text, p_accepted_return integer, p_reason text) | body=0ba9ea38e72387f21d9d1ec4d260883d definer=true config=search_path=public, pg_temp anon=false authenticated=false service_role=true
+function | booking_confirm(p_booking_id uuid, p_admin_id text, p_proof_id uuid) | body=8f6cabe32260fc73adfcefcb319f512e definer=false config=search_path=public anon=false authenticated=false service_role=true
+function | booking_create(p_studio_id uuid, p_customer_id text, p_hour_starts timestamp with time zone[], p_customer_name text, p_customer_email text, p_customer_phone text, p_locale text) | body=3c9b0df53f4274c0830ef27ed31dc970 definer=false config=search_path=public anon=false authenticated=false service_role=true
+function | booking_expire_overdue() | body=a8e4e0699adc118acdace2efce24db25 definer=false config=search_path=public anon=false authenticated=false service_role=true
+function | booking_free_cancellation_deadline(p_confirmed_at timestamp with time zone, p_start timestamp with time zone) | body=40625a9be8064f9b14fb471c3a93ffe6 definer=false config=search_path=public, pg_temp anon=false authenticated=false service_role=true
+function | booking_hour_is_open(p_start timestamp with time zone) | body=e1dec12beafcb6a124cb23f1aa20bf80 definer=false config=search_path=public anon=false authenticated=false service_role=true
+function | booking_operating_day(p_start timestamp with time zone) | body=1e0f0f3d4e847c3c1c5d14b3e2843f9a definer=false config=search_path=public anon=false authenticated=false service_role=true
+function | booking_pay_with_balance(p_studio_id uuid, p_customer_id text, p_hour_starts timestamp with time zone[], p_customer_name text, p_customer_email text, p_customer_phone text, p_locale text, p_expected_total integer, p_request_id uuid) | body=cdbf8c9976909f0c3dc0eeb167e11a7c definer=true config=search_path=public, pg_temp anon=false authenticated=false service_role=true
+function | booking_reject(p_booking_id uuid, p_admin_id text, p_proof_id uuid, p_reason text) | body=31129c3bcd9f84b440ffd58237b417b0 definer=false config=search_path=public anon=false authenticated=false service_role=true
+function | booking_session_set_active() | body=2d024385f823210b9a2435bcfb0e0f54 definer=false config=search_path=public anon=false authenticated=false service_role=true
+function | booking_submit_proof(p_booking_id uuid, p_customer_id text, p_storage_path text, p_file_name text, p_mime_type text, p_file_size integer) | body=593a9176daaddbc806b7a966a7894141 definer=false config=search_path=public anon=false authenticated=false service_role=true
+function | booking_sync_sessions() | body=a4e06d76726bd5ca890c8b1e0123c0ac definer=false config=search_path=public anon=false authenticated=false service_role=true
+function | refund_complete(p_refund_id uuid, p_admin_id text, p_reference text) | body=cbe5d65614a87a44f26d8f8d6fa1b4c3 definer=false config=search_path=public anon=false authenticated=false service_role=true
+function | set_updated_at() | body=a3a8dcc15e232b73d3f5c4abfa43f3d8 definer=false config=- anon=true authenticated=true service_role=true
+function | wallet_clean_reference(p_reference text) | body=c45c8ad4375a631845abb053ac2e6067 definer=false config=search_path=public, pg_temp anon=false authenticated=false service_role=true
+function | wallet_entry_apply() | body=96a7b66e8cc9d70f0a9c9b7e73ba99f5 definer=false config=search_path=public, pg_temp anon=false authenticated=false service_role=false
+function | wallet_entry_keep() | body=86af5bc79c2f5290593eb4217f8a0e24 definer=false config=search_path=public, pg_temp anon=false authenticated=false service_role=false
+function | wallet_entry_prepare() | body=9ade99f5c2ba9d6abaa9ad71f68090d4 definer=false config=search_path=public, pg_temp anon=false authenticated=false service_role=false
+function | wallet_guard() | body=cb36c2805cd317afbb9b8eb515d08857 definer=false config=search_path=public, pg_temp anon=false authenticated=false service_role=false
+function | wallet_pay_back(p_customer_id text, p_admin_id text, p_amount integer, p_reference text, p_reason text, p_request_id uuid) | body=edd321b81dffe996dc73da9cf210a0c1 definer=true config=search_path=public, pg_temp anon=false authenticated=false service_role=true
+function | wallet_payment_repeat(p_request_id uuid, p_customer_id text, p_hours timestamp with time zone[], p_expected_total integer) | body=ab7d532ff68792e81f367f9f022be493 definer=false config=search_path=public, pg_temp anon=false authenticated=false service_role=false
+function | wallet_topup_approve(p_topup_id uuid, p_admin_id text, p_received_amount integer, p_reference text) | body=5dc2cc3928cb75043f2d65a77b65caf3 definer=true config=search_path=public, pg_temp anon=false authenticated=false service_role=true
+function | wallet_topup_guard() | body=0a34f40ff5fbd560cea6943a7cc2c1b2 definer=false config=search_path=public, pg_temp anon=false authenticated=false service_role=false
+function | wallet_topup_reject(p_topup_id uuid, p_admin_id text, p_reason text) | body=cc16132db6dfa2bd43450245913f3230 definer=true config=search_path=public, pg_temp anon=false authenticated=false service_role=true
+function | wallet_topup_request(p_customer_id text, p_customer_name text, p_customer_email text, p_locale text, p_declared_amount integer, p_storage_path text, p_file_name text, p_mime_type text, p_file_size integer) | body=dcfae7735cc3553117253aeb3eb91330 definer=true config=search_path=public, pg_temp anon=false authenticated=false service_role=true
+index | booking_audit_logs.booking_audit_logs_pkey | CREATE UNIQUE INDEX booking_audit_logs_pkey ON public.booking_audit_logs USING btree (id)
+index | booking_audit_logs.idx_audit_logs_booking | CREATE INDEX idx_audit_logs_booking ON public.booking_audit_logs USING btree (booking_id)
+index | booking_sessions.booking_sessions_no_overlap | CREATE INDEX booking_sessions_no_overlap ON public.booking_sessions USING gist (studio_id, tstzrange(start_utc, end_utc, '[)'::text)) WHERE is_active
+index | booking_sessions.booking_sessions_pkey | CREATE UNIQUE INDEX booking_sessions_pkey ON public.booking_sessions USING btree (id)
+index | booking_sessions.idx_booking_sessions_booking | CREATE INDEX idx_booking_sessions_booking ON public.booking_sessions USING btree (booking_id)
+index | booking_sessions.idx_booking_sessions_studio_start | CREATE INDEX idx_booking_sessions_studio_start ON public.booking_sessions USING btree (studio_id, start_utc) WHERE is_active
+index | bookings.bookings_id_customer_key | CREATE UNIQUE INDEX bookings_id_customer_key ON public.bookings USING btree (id, customer_id)
+index | bookings.bookings_id_studio_key | CREATE UNIQUE INDEX bookings_id_studio_key ON public.bookings USING btree (id, studio_id)
+index | bookings.bookings_pkey | CREATE UNIQUE INDEX bookings_pkey ON public.bookings USING btree (id)
+index | bookings.bookings_reference_code_key | CREATE UNIQUE INDEX bookings_reference_code_key ON public.bookings USING btree (reference_code)
+index | bookings.idx_bookings_active_range | CREATE INDEX idx_bookings_active_range ON public.bookings USING btree (studio_id, slot_start_utc) WHERE (status <> ALL (ARRAY['expired'::booking_status, 'cancelled_refundable'::booking_status, 'cancelled_forfeited'::booking_status]))
+index | bookings.idx_bookings_client_request | CREATE UNIQUE INDEX idx_bookings_client_request ON public.bookings USING btree (client_request_id) WHERE (client_request_id IS NOT NULL)
+index | bookings.idx_bookings_customer | CREATE INDEX idx_bookings_customer ON public.bookings USING btree (customer_id, created_at DESC)
+index | bookings.idx_bookings_operating_day | CREATE INDEX idx_bookings_operating_day ON public.bookings USING btree (studio_id, operating_day_date)
+index | bookings.idx_bookings_status_slot_start | CREATE INDEX idx_bookings_status_slot_start ON public.bookings USING btree (status, slot_start_utc) WHERE (status = 'proof_uploaded'::booking_status)
+index | bookings.idx_one_active_booking_per_customer | CREATE UNIQUE INDEX idx_one_active_booking_per_customer ON public.bookings USING btree (customer_id) WHERE ((status = 'awaiting_payment'::booking_status) AND (rejection_count = 0))
+index | notification_logs.idx_notification_logs_booking | CREATE INDEX idx_notification_logs_booking ON public.notification_logs USING btree (booking_id)
+index | notification_logs.idx_notification_logs_retry | CREATE INDEX idx_notification_logs_retry ON public.notification_logs USING btree (next_retry_at) WHERE ((status = 'failed'::notification_status) AND (is_retry_eligible = true))
+index | notification_logs.idx_notification_logs_topup | CREATE INDEX idx_notification_logs_topup ON public.notification_logs USING btree (topup_id) WHERE (topup_id IS NOT NULL)
+index | notification_logs.notification_logs_pkey | CREATE UNIQUE INDEX notification_logs_pkey ON public.notification_logs USING btree (id)
+index | payment_proofs.idx_payment_proofs_booking | CREATE INDEX idx_payment_proofs_booking ON public.payment_proofs USING btree (booking_id)
+index | payment_proofs.payment_proofs_pkey | CREATE UNIQUE INDEX payment_proofs_pkey ON public.payment_proofs USING btree (id)
+index | refund_records.idx_one_pending_refund_per_booking | CREATE UNIQUE INDEX idx_one_pending_refund_per_booking ON public.refund_records USING btree (booking_id) WHERE (status = 'pending'::refund_status)
+index | refund_records.idx_refund_records_booking | CREATE INDEX idx_refund_records_booking ON public.refund_records USING btree (booking_id)
+index | refund_records.refund_records_pkey | CREATE UNIQUE INDEX refund_records_pkey ON public.refund_records USING btree (id)
+index | studio_schedules.studio_schedules_pkey | CREATE UNIQUE INDEX studio_schedules_pkey ON public.studio_schedules USING btree (id)
+index | studio_schedules.studio_schedules_studio_id_day_of_week_key | CREATE UNIQUE INDEX studio_schedules_studio_id_day_of_week_key ON public.studio_schedules USING btree (studio_id, day_of_week)
+index | studio_settings.studio_settings_pkey | CREATE UNIQUE INDEX studio_settings_pkey ON public.studio_settings USING btree (studio_id)
+index | studios.studios_pkey | CREATE UNIQUE INDEX studios_pkey ON public.studios USING btree (id)
+index | wallet_entries.idx_entry_request_id | CREATE UNIQUE INDEX idx_entry_request_id ON public.wallet_entries USING btree (request_id) WHERE (request_id IS NOT NULL)
+index | wallet_entries.idx_one_entry_per_booking_and_type | CREATE UNIQUE INDEX idx_one_entry_per_booking_and_type ON public.wallet_entries USING btree (booking_id, type) WHERE (booking_id IS NOT NULL)
+index | wallet_entries.idx_one_entry_per_topup | CREATE UNIQUE INDEX idx_one_entry_per_topup ON public.wallet_entries USING btree (topup_id) WHERE (topup_id IS NOT NULL)
+index | wallet_entries.idx_pay_back_reference | CREATE UNIQUE INDEX idx_pay_back_reference ON public.wallet_entries USING btree (lower(btrim(transfer_reference))) WHERE (type = 'pay_back'::text)
+index | wallet_entries.idx_wallet_entries_history | CREATE INDEX idx_wallet_entries_history ON public.wallet_entries USING btree (customer_id, seq DESC)
+index | wallet_entries.wallet_entries_pkey | CREATE UNIQUE INDEX wallet_entries_pkey ON public.wallet_entries USING btree (id)
+index | wallet_entries.wallet_entries_seq_key | CREATE UNIQUE INDEX wallet_entries_seq_key ON public.wallet_entries USING btree (seq)
+index | wallet_topups.idx_one_pending_topup_per_customer | CREATE UNIQUE INDEX idx_one_pending_topup_per_customer ON public.wallet_topups USING btree (customer_id) WHERE (status = 'pending'::text)
+index | wallet_topups.idx_topup_reference | CREATE UNIQUE INDEX idx_topup_reference ON public.wallet_topups USING btree (lower(btrim(transfer_reference))) WHERE (status = 'approved'::text)
+index | wallet_topups.idx_topups_customer | CREATE INDEX idx_topups_customer ON public.wallet_topups USING btree (customer_id, created_at DESC)
+index | wallet_topups.idx_topups_waiting | CREATE INDEX idx_topups_waiting ON public.wallet_topups USING btree (created_at) WHERE (status = 'pending'::text)
+index | wallet_topups.wallet_topups_id_customer_key | CREATE UNIQUE INDEX wallet_topups_id_customer_key ON public.wallet_topups USING btree (id, customer_id)
+index | wallet_topups.wallet_topups_pkey | CREATE UNIQUE INDEX wallet_topups_pkey ON public.wallet_topups USING btree (id)
+index | wallet_topups.wallet_topups_storage_path_key | CREATE UNIQUE INDEX wallet_topups_storage_path_key ON public.wallet_topups USING btree (storage_path)
+index | wallets.wallets_pkey | CREATE UNIQUE INDEX wallets_pkey ON public.wallets USING btree (customer_id)
+row security | booking_audit_logs | enabled=true
+row security | booking_sessions | enabled=true
+row security | bookings | enabled=true
+row security | notification_logs | enabled=true
+row security | payment_proofs | enabled=true
+row security | refund_records | enabled=true
+row security | studio_schedules | enabled=true
+row security | studio_settings | enabled=true
+row security | studios | enabled=true
+row security | wallet_entries | enabled=true
+row security | wallet_topups | enabled=true
+row security | wallets | enabled=true
+trigger | booking_sessions.booking_sessions_set_active | enabled=O CREATE TRIGGER booking_sessions_set_active BEFORE INSERT OR UPDATE ON public.booking_sessions FOR EACH ROW EXECUTE FUNCTION booking_session_set_active()
+trigger | bookings.bookings_set_updated_at | enabled=O CREATE TRIGGER bookings_set_updated_at BEFORE UPDATE ON public.bookings FOR EACH ROW EXECUTE FUNCTION set_updated_at()
+trigger | bookings.bookings_sync_sessions | enabled=O CREATE TRIGGER bookings_sync_sessions AFTER UPDATE OF status ON public.bookings FOR EACH ROW WHEN ((old.status IS DISTINCT FROM new.status)) EXECUTE FUNCTION booking_sync_sessions()
+trigger | wallet_entries.wallet_entries_append_only | enabled=O CREATE TRIGGER wallet_entries_append_only BEFORE DELETE OR UPDATE ON public.wallet_entries FOR EACH ROW EXECUTE FUNCTION wallet_entry_keep()
+trigger | wallet_entries.wallet_entries_apply | enabled=O CREATE TRIGGER wallet_entries_apply AFTER INSERT ON public.wallet_entries FOR EACH ROW EXECUTE FUNCTION wallet_entry_apply()
+trigger | wallet_entries.wallet_entries_keep | enabled=O CREATE TRIGGER wallet_entries_keep BEFORE TRUNCATE ON public.wallet_entries FOR EACH STATEMENT EXECUTE FUNCTION wallet_entry_keep()
+trigger | wallet_entries.wallet_entries_prepare | enabled=O CREATE TRIGGER wallet_entries_prepare BEFORE INSERT ON public.wallet_entries FOR EACH ROW EXECUTE FUNCTION wallet_entry_prepare()
+trigger | wallet_topups.wallet_topups_guard | enabled=O CREATE TRIGGER wallet_topups_guard BEFORE INSERT OR DELETE OR UPDATE ON public.wallet_topups FOR EACH ROW EXECUTE FUNCTION wallet_topup_guard()
+trigger | wallet_topups.wallet_topups_keep | enabled=O CREATE TRIGGER wallet_topups_keep BEFORE TRUNCATE ON public.wallet_topups FOR EACH STATEMENT EXECUTE FUNCTION wallet_topup_guard()
+trigger | wallets.wallets_guard | enabled=O CREATE TRIGGER wallets_guard BEFORE INSERT OR DELETE OR UPDATE ON public.wallets FOR EACH ROW EXECUTE FUNCTION wallet_guard()
+trigger | wallets.wallets_keep | enabled=O CREATE TRIGGER wallets_keep BEFORE TRUNCATE ON public.wallets FOR EACH STATEMENT EXECUTE FUNCTION wallet_guard()

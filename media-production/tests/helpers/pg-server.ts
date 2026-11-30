@@ -120,6 +120,12 @@ export async function startPgServer({ migrate = true } = {}): Promise<PgServer> 
       const setup = await open(DATABASE);
       await setup.query(SUPABASE_STUBS);
       for (const sql of migrationSql()) await setup.query(sql);
+      // scripts/mutation-check.ts removes one guard from this temporary server, to see a test fail.
+      if (process.env.PG_MUTATION_FILE) {
+        await setup.query(readFileSync(process.env.PG_MUTATION_FILE, 'utf-8')).catch((err: Error) => {
+          throw new Error(`MUTATION_NOT_APPLIED: ${err.message}`);
+        });
+      }
     }
 
     return {
@@ -134,6 +140,9 @@ export async function startPgServer({ migrate = true } = {}): Promise<PgServer> 
             [processID],
           );
           if (result.rowCount) return;
+          // With a guard removed, a call that no longer waits must be judged by what it
+          // does, not by the waiting: let the test go on to its assertions.
+          if (process.env.PG_MUTATION_FILE && attempt === 40) return;
           await new Promise((done) => setTimeout(done, 25));
         }
         throw new Error('The connection never waited for a lock.');

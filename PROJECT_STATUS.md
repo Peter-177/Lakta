@@ -10,8 +10,11 @@ Studio booking site, Arabic (RTL) and English. App in `media-production/` (Next.
 - رصيد العميل: طلب الشحن من جوه صفحة "رصيدي"، وشاشة الأدمن للموافقة أو الرفض، خلصوا. `011` و`012` **اتشغّلوا على Supabase** واتأكدنا من صلاحياتهم. والدفع من الرصيد (المرحلة 5) اتكتب واتجرب بالاختبارات، **بس لسه مفيش أي دفع حقيقي على Supabase**. وسجل حركة الرصيد في صفحة "رصيدي" (المرحلة 6) خلص، ولسه ماتشافش في صفحة العميل بحركة حقيقية. وإلغاء حجز الرصيد (المرحلة 7) خلص: المبلغ بيرجع للرصيد على طول، ولسه ماتجربش على Supabase لأن مفيش حجز رصيد هناك. وصفحة الأدمن لرصيد العميل وتسجيل الفلوس الراجعة (المرحلة 8) خلصت، ولسه ماتسجلش أي مبلغ راجع بجد. **وفيه أول شحن حقيقي:** صاحب المشروع جرّب طلب 600 جنيه واتوافق عليه على Supabase يوم 2026-11-30. **وبعدها غيّر الموافقة:** الأدمن مابقاش يكتب المبلغ، وبالتأكيد بيتضاف المبلغ اللي العميل كتبه.
 - الرصيد مقفول إلا لو `WALLET_ENABLED=true` (مفعّل على جهاز التطوير بس).
 - **وقفنا عند:** المرحلة 9 مش مقفولة. **الثغرة العالية** (حجز ساعات كتير من غير دفع) اتصلحت في الكود: طلب واحد بس مستني الدفع أو تحت المراجعة. **ومحتاجة صاحب المشروع يشغّل `013` على Supabase** علشان تتقفل. والدفع والإلغاء والرفض وتسجيل مبلغ راجع لسه ماتجربوش بجد على Supabase.
+- **حالات التزامن:** مفيش حجز مزدوج ولا رصيد غلط في أي اختبار. اتثبتت 3 ثغرات **ولسه ماتصلحتش** ومستنية موافقتك: إيميل العميل بيضيع لو رد القاعدة ضاع، وdeadlock نادر، وInstaPay ممكن يحجز ساعة بدأت.
 
 ## Where work stopped
+
+**Concurrency edge cases (2026-11-30, tests and documents only): three gaps proven, none fixed. Waiting for the owner to approve fixes** (`specs/009-customer-wallet-balance/concurrency-edge-cases.md`). No double booking and no wrong balance in any run. Gap 3 (Medium): a lost database answer on confirm, reject or receipt cancellation means the customer never gets the email. Gap 1 (Low, rare): two reservations around an overdue hold can deadlock. Gap 2 (Low): InstaPay can reserve an hour that started while the request waited.
 
 **All six user stories are built** (Phases 3 to 8). **Phase 9 (release checks) is not closed.**
 
@@ -29,6 +32,7 @@ Phases 5 to 8 are finished in code (`phase5-validation.md` to `phase8-validation
 
 | Work | State |
 |---|---|
+| Concurrency edge cases: pair matrix, new race and lost-answer tests, a check that removes one database guard at a time (21 of 30 make a test fail), a read-only query to compare Supabase with the files | 998 tests, 61 concurrency tests, type check passed. No app or SQL change. Nothing run on Supabase |
 | H1 fix: one order per customer waiting for payment, or under review with a time ahead (migration 013 and rollback; message to the refused customer) | 994 tests, 32 concurrency tests, type check, build passed. **Not applied to Supabase** |
 | Owner's change to top-up approval: the admin types no amount; confirming adds the amount on the request (FR-008) | 985 tests, 31 concurrency tests, type check, build passed. Not seen in a browser: no request is waiting on Supabase |
 | 009 Phase 9, in part: accessibility checks on the wallet screens and a message check that reads every level (T075); security review with 1 header fix (T077, not closed); amendments to 002 and 005 (T080); 4 unused studio files removed (T081); quickstart 12 | 995 tests, 31 concurrency tests, type check, build passed. `security-review.md`, `release-validation.md` |
@@ -51,6 +55,8 @@ Phases 5 to 8 are finished in code (`phase5-validation.md` to `phase8-validation
 | Item | Who |
 |---|---|
 | **H1 (High, blocks release):** run migration 013 on Supabase (`security-review.md`) | Owner |
+| Approve fixes for the three concurrency gaps (Gap 3 first: app code; Gaps 1 and 2: a new migration on top of 013) | Owner decides |
+| Run `media-production/supabase/checks/compare_definitions.sql` on Supabase (read only) and compare with `expected_001_012.txt` | Owner |
 | L1: an admin can approve or pay back their own balance; refuse it, or accept it | Owner decides |
 | Turn on bot protection in Clerk for production (off on development; sign-up is open) | Owner |
 | Write the studio directions and preparation guidelines (`media-production/src/content/studio/`); emails say "contact the studio" until then | Owner |

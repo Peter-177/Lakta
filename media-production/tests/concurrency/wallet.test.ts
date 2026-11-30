@@ -9,8 +9,9 @@ import { randomUUID } from 'crypto';
 import type { Client } from 'pg';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { createArgs, futureHours, RESET_SQL } from '../helpers/booking-db';
+import { dataProblems } from '../helpers/db-invariants';
 import { startPgServer, type PgServer } from '../helpers/pg-server';
-import { LEDGER_PROBLEMS_SQL, payArgs, payBackArgs, topupArgs, type WalletData } from '../helpers/wallet-db';
+import { payArgs, payBackArgs, topupArgs, type WalletData } from '../helpers/wallet-db';
 
 const ROUNDS = 25;
 
@@ -34,7 +35,7 @@ afterAll(async () => {
 
 const reset = () => owner.query(RESET_SQL);
 
-const ledgerIsRight = async () => expect((await owner.query(LEDGER_PROBLEMS_SQL)).rows).toEqual([]);
+const ledgerIsRight = async () => expect(await dataProblems((sql) => owner.query(sql))).toEqual([]);
 
 beforeEach(async () => {
   await reset();

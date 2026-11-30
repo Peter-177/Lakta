@@ -1,8 +1,9 @@
 // AI-authored (Claude Code), feature 009.
 /** Real races between database connections (SC-001, 009 SC-003). */
 import type { Client } from 'pg';
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { createArgs, futureHours, RESET_SQL, type RpcData } from '../helpers/booking-db';
+import { dataProblems } from '../helpers/db-invariants';
 import { startPgServer, type PgServer } from '../helpers/pg-server';
 
 const ROUNDS = 25;
@@ -25,6 +26,9 @@ const reset = () => first.query(RESET_SQL);
 
 beforeEach(async () => {
   await reset();
+});
+afterEach(async () => {
+  expect(await dataProblems((sql) => first.query(sql))).toEqual([]);
 });
 
 async function call<T = RpcData>(client: Client, name: string, args: Record<string, unknown> = {}) {

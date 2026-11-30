@@ -1,0 +1,182 @@
+# Concurrency edge cases: bookings, sessions and balance
+
+**Date**: 2026-11-30. AI-authored (Claude Code). No person has reviewed it.
+
+**Short answer**: two customers asking for the same hours cannot both get them. Three gaps were proven, none of which books an hour twice or loses balance money. **Nothing is fixed**: each fix touches booking logic and waits for the owner's approval.
+
+**Where it ran**: a temporary local PostgreSQL 19.0 and an in-process test database, both built from the migration files, **with 013 applied**. Nothing ran on Supabase, which is recorded as having 001 to 012 only.
+
+**Load assumed**: one studio and few customers. Making bookings of one studio wait for each other is acceptable.
+
+## Proven gaps
+
+### Gap 3 (Medium): a lost answer leaves the customer without the email
+
+If the database saves a change and its answer never reaches the app:
+
+| Step | The person sees | On a second try | Email to the customer |
+|---|---|---|---|
+| Admin confirms a booking | "Error confirming booking" | "already processed by another administrator" (untrue) | Never written |
+| Admin rejects a receipt | "Error rejecting booking" | "the booking or its receipt has changed" | Never written |
+| Customer cancels a receipt booking | "An error occurred while cancelling" | The same general error (refused as not confirmed) | Never written. The refund is saved as pending |
+
+- **Worst case**: the rejection. The customer is not told to upload again; if they do not open their bookings page, the 12-hour hold ends and they lose the hours after sending a deposit.
+- The retry job cannot help: it resends only emails that were written to the log.
+- Already handled elsewhere: paying from the balance (request id), cancelling a balance booking, both top-up decisions, uploading a receipt, and reserving by InstaPay (the second try shows the saved order).
+- **How likely**: it needs a network or gateway failure after the save. Not measured.
+- **Proof**: `tests/unit/booking/lost-answers.test.ts`. With the wanted result expected instead, the three tests failed.
+- **Smallest fix (not tried)**: app code only. When the answer is `INTERNAL`, read the saved state, as `savedDecision` (`lib/admin/top-ups.ts`) and `savedCancellation` (`lib/booking/cancel-booking.ts`) do.
+
+### Gap 1 (Low): "deadlock detected" around an overdue hold
+
+A deadlock is two transactions waiting for each other; PostgreSQL stops one with an error (SQLSTATE `40P01`).
+
+- **Cause**: `booking_create` and `booking_pay_with_balance` call `booking_expire_overdue()` **before** their locks. The first changes the old hold and has not saved it, then waits for the studio lock. The second holds the studio lock, then waits for that unsaved change when it inserts the same hours.
+- **Reproduce**: an unpaid order past its deadline that nothing has expired. A third connection holds the first customer's lock; start both reservations of those hours; release. All four pairs (InstaPay and balance) deadlock.
+- **Without forcing**, 1000 free races on such a hold: 998 normal, **2 deadlocks**. In one the other side booked. In the other **neither booked**: one side got the error and the other was told the hours were taken. The likely reason, not checked: the stopped side was the one expiring the hold, so the expiry was undone.
+- **What the customer sees** (from the code, not seen in a browser): InstaPay shows the general error; paying from the balance says the result is unknown and links to "My Bookings". No data or balance was wrong in any run.
+- **Why it is rare in real use**: the calendar expires overdue holds **before** it reads them (`lib/slots/get-availability.ts`), and the scheduled job (migration 008, if it runs) does so every minute. To ask for such hours, a customer's screen must be older than the hold itself, about 12 hours. The 1000 races above built that state directly; they do not say how often customers reach it.
+- **Proof**: `tests/concurrency/edge-cases.test.ts`, "KNOWN GAP".
+- **Smallest fix (not tried)**: in both functions, move `PERFORM booking_expire_overdue();` below the two advisory locks, so no reservation holds a changed row while it waits for a lock. New migration with a rollback, built on the 013 text of `booking_create`.
+
+### Gap 2 (Low): InstaPay can reserve an hour that started while the request waited
+
+- **Cause**: `booking_create` checks the start time before it waits for its locks, with `now()`, which stays at the time the transaction began. `booking_pay_with_balance` checks again after the locks with `clock_timestamp()`.
+- **Reproduce**: the database clock cannot be moved, so on the temporary server both functions were changed to read the time from a table. The InstaPay request passed its check, waited, the hour "started", and it was reserved. Paying from the balance was refused. **This proves where the check is, not how often a real wait crosses the hour.**
+- **How likely**: the request must arrive just before the hour and wait past it. Waits are normally milliseconds.
+- **Smallest fix (not tried)**: after the locks in `booking_create`, refuse with `SLOT_IN_PAST` when the first start is not after `clock_timestamp()`, as migration 011 does. It can share the migration of Gap 1.
+
+## Who writes bookings, sessions and balance
+
+Locks are listed in the order they are taken. "Row" means `FOR UPDATE`.
+
+| # | Operation | Who | Locks, in order |
+|---|---|---|---|
+| W1 | `booking_expire_overdue` (job, page reads, and inside W2 and W3) | System | Overdue booking rows, skipping locked ones; then their sessions by trigger |
+| W2 | `booking_create` | Customer | **W1** → customer → studio → new rows (indexes and the overlap rule can wait) |
+| W3 | `booking_pay_with_balance` | Customer | **W1** → customer → studio → price row (shared) → wallet row → new rows |
+| W4 | `booking_submit_proof` | Customer | Booking row → its sessions |
+| W5 | `booking_confirm` | Admin | Booking row → its sessions |
+| W6 | `booking_reject` | Admin | Booking row → its sessions |
+| W7 | `booking_cancel` | Customer | Booking row → its sessions |
+| W8 | `booking_cancel_balance` | Customer | Booking row → wallet row → its sessions |
+| W9 | `refund_complete` | Admin | Refund row |
+| W10 | `wallet_topup_request` | Customer | Top-up lock of the customer |
+| W11 | `wallet_topup_approve` | Admin | Request row → wallet row (by the entry trigger) |
+| W12 | `wallet_topup_reject` | Admin | Request row |
+| W13 | `wallet_pay_back` | Admin | Wallet row |
+
+The app writes these tables only through these functions (searched in `src/`; its other direct writes are the email log).
+
+## Pairs that can run together
+
+Test files: **O** `booking-overlap.test.ts`, **W** `wallet.test.ts`, **E** `edge-cases.test.ts` (new), all in `tests/concurrency/`.
+
+| Pair | Expected, and what each sees | Test |
+|---|---|---|
+| W2 + W2, two customers, same hours | One order. The other: slot taken, the calendar handles it | O |
+| W2 + W2, same customer | One open order; the other is sent to it | O |
+| W2 + W3, same hours | One booking; the loser pays nothing | W |
+| W3 + W3, two customers, same hours | One booking; the other keeps their balance | W |
+| W3 + W3, same balance, too little for both | One paid; the other: not enough balance | W |
+| W3 + W3, same request sent twice | Same answer twice, one payment | W |
+| W3 + W3, one request id, two customers | One pays; the other: request already used | E |
+| W2/W3 + W2/W3 over an overdue hold | Both answered, one booking | E: **Gap 1** |
+| W2 or W3 waiting across the hour's start | Refused: hour in the past | E: **Gap 2** for W2 |
+| W2 + W4 of the same customer's first order | New order refused before and after the upload (013) | O |
+| W3 + the studio's price changing | Refused: price changed; nothing taken | E |
+| W2 + W4, W5 or W6 on the booking holding the hours | The newcomer: slot taken. No database error in 100 free races each | E |
+| W2 + W7 freeing the hours | The newcomer waits, then gets them | E |
+| W3 + W8 freeing the hours | The newcomer waits, then gets them; no deadlock in 100 races | W |
+| W1 + W4 | Either the receipt is saved or "hold expired" | O (both orders) |
+| W1 + W1 | Expired and logged once | E |
+| W1 (the job) + W2 taking the freed hours | The reservation waits, then gets them. W3 has the same shape, not tested | E (W2) |
+| W4 + W4, same order | One receipt saved; the other: not awaiting payment | E |
+| W5 + W5 | The second: already decided | E |
+| W5 + W6 | One decision | O (confirm first), E (reject first) |
+| W6 + W6 | One rejection counted | E |
+| W7 + W7 | One refund | O |
+| W8 + W8 | Money returned once; the other: not confirmed | W (free races), E (forced order) |
+| W8 + W3, same wallet, same hours, payment first in the queue | The payment: slot taken. The cancellation goes through; no deadlock | E |
+| W11 + W3, same customer | Both saved, the balance right | E |
+| W9 + W9 | One recorded; the other: already completed | E |
+| W10 + W10 | One waiting request | W |
+| W11 + W11, one request | Added once | W |
+| W11 + W11, one transfer reference | The second: reference used | W |
+| W11 + W12 | One decision | E (both orders) |
+| W13 + W3 | The balance never goes below zero | W |
+| W13 + W13, same request | Recorded once | W |
+| W13 + W13, one reference, two customers | The second: reference used | E |
+
+Pairs that cannot happen because of the status: a customer cancels (needs confirmed) while an admin decides (needs under review); a receipt is uploaded (needs awaiting payment) while an admin decides.
+
+Not tested: W8 with W13, and W11 with W8 or W13, on one wallet; W6 waiting across the session start (it also compares with `now()`).
+
+After every race in O, W and E, `tests/helpers/db-invariants.ts` checks: no overlapping active sessions; sessions follow the booking status; one current receipt under review; at most one refund, only for a refundable receipt booking; each balance booking paid exactly once; no negative balance; each balance equal to its history.
+
+## What the database does when a call fails
+
+`lib/booking/rpc.ts` turns every database error (deadlock, time limit, an unhandled constraint) into `INTERNAL`. A function is one transaction, so a database error saves nothing. The unsafe case is the other one: saved, and the answer lost (Gap 3).
+
+## Mutation check: is each guard proven by a test?
+
+`scripts/mutation-check.ts` removes one guard from the temporary server and runs the race tests until one fails. Two test groups are left out of this check, because they use a booking lock to force the order: removing that lock would fail them without showing any harm. With a guard removed, a call that no longer waits goes on, so the test judges what it did.
+
+**21 of 30 guards: a test fails without them. 9: no test noticed.** The full run (with nothing removed, all passed) gave 18 and 12. Three of the 12 were locks with a job no test checked: both locks of the balance cancellation, and the wallet lock of the entry trigger. A forced-order test was added for each (the last also showed a missing pair, W11 with W3), and those three guards were run again.
+
+**Without the guard, a call gave a wrong answer or wrong data (9):**
+
+| Guard | What happened |
+|---|---|
+| Overlap constraint | Overlapping hours were accepted |
+| Upload, confirm, reject and refund row locks (4) | Both of two copies were accepted |
+| Top-up reference index; pay-back reference index (2) | One transfer reference was accepted twice |
+| Payment: second repeat check | The second copy of one request was refused instead of getting the first answer |
+| Payment: price row lock | A payment finished at the old price while a price change was unsaved. This shows the order only, not lost money |
+
+**Without the guard, the database stopped the call with an error (11).** Either the guard is what prevents the error, or a second guard caught the harm:
+
+| Guard | Error that appeared |
+|---|---|
+| Studio lock, in `booking_create` and in payment (2) | Deadlock |
+| Balance cancellation: wallet lock taken first | Deadlock |
+| Wallet entry trigger: wallet lock | "Write one wallet entry at a time" |
+| Payment and pay-back: wallet row locks (2) | The balance check on `wallet_entries` |
+| Receipt cancellation: row lock | The one-pending-refund index |
+| Balance cancellation: booking row lock | The one-entry-per-booking index |
+| Top-up approve and reject: row locks (2) | "A decided top-up request never changes" |
+| Top-up request: customer lock | The one-waiting-request index |
+
+**One guard shows only waiting:** without `SKIP LOCKED` in the expiry function, a second expiry run waits for the first, and the test ran out of time. No wrong data was shown.
+
+**No test noticed when removed alone (9):**
+
+- Seen acting as the second layer in the table above (3): the one-waiting-request index, the one-pending-refund index and the one-entry-per-booking index.
+- **Not proven by any run (6)**: the customer lock in `booking_create` and the one in payment (probably covered by the studio lock while there is one studio; not checked), and the indexes for the payment request id, the pay-back request id, one entry per top-up, and one unpaid order per customer. This does not mean they are useless; no test shows what they add.
+
+Not removed in this check: check constraints, foreign keys and the guard triggers.
+
+## Compare with Supabase (owner, read only)
+
+The tests are built from the files, and the remote migration history does not match them (T014). To compare:
+
+1. In the Supabase SQL Editor, run all of `media-production/supabase/checks/compare_definitions.sql`. It only reads.
+2. Export the result, or copy the `line` column, and compare it with `supabase/checks/expected_001_012.txt` (159 lines).
+
+A different `body=` value, a missing line, or `anon=true` is a real difference. The expected file came from PostgreSQL 19; another version may write a constraint or an index in other words with the same meaning. The scheduled job (008) is not in this list.
+
+## How to repeat
+
+From `media-production/`, in PowerShell, with `PG_BIN` set:
+
+- `npm run test:db`
+- `npx vitest run tests/unit/booking/lost-answers`
+- `npx tsx scripts/mutation-check.ts` (long: it runs the race tests once for each guard)
+
+## Not checked
+
+- Supabase itself, its PostgreSQL version, its API time limits and its scheduled job.
+- A browser, and two real accounts.
+- Email sending and the email retry job running twice at once.
+- Many users at once; each race here has two sides.
+- A review by a person.
