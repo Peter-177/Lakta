@@ -32,6 +32,18 @@ export interface BookingFunctionArgs {
     p_reason: string | null;
   };
   refund_complete: { p_refund_id: string; p_admin_id: string; p_reference: string };
+  /** Migration 011. */
+  wallet_topup_request: {
+    p_customer_id: string;
+    p_customer_name: string | null;
+    p_customer_email: string | null;
+    p_locale: string;
+    p_declared_amount: number;
+    p_storage_path: string;
+    p_file_name: string;
+    p_mime_type: string;
+    p_file_size: number;
+  };
 }
 
 export type RpcOutcome<T> =
