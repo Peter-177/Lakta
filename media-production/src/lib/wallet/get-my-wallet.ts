@@ -1,7 +1,7 @@
 // AI-authored (Claude Code), feature 009.
 import { auth } from '@clerk/nextjs/server';
-import { findBalance, findLatestTopup } from '@/lib/db/queries';
-import type { TopupStatus } from './types';
+import { findLatestTopup, listBookingReferences, listWalletEntries } from '@/lib/db/queries';
+import type { TopupStatus, WalletEntryType } from './types';
 
 /** What a customer sees of a request. No receipt path and no studio reference. */
 export interface TopUpSummary {
@@ -14,8 +14,28 @@ export interface TopUpSummary {
   decidedAtUtc: string | null;
 }
 
+/** What a customer sees of one change. No account ids and no studio reference. */
+export interface HistoryEntry {
+  id: string;
+  type: WalletEntryType;
+  /** Positive when money came in, negative when it went out. */
+  amountEgp: number;
+  balanceAfterEgp: number;
+  createdAtUtc: string;
+  /** Set for a payment and for a return. */
+  booking: { id: string; referenceCode: string | null } | null;
+  /** Set for a payment back: what the studio wrote. */
+  reason: string | null;
+}
+
 export type MyWalletResult =
-  | { ok: true; balanceEgp: number; latestTopUp: TopUpSummary | null }
+  | {
+      ok: true;
+      balanceEgp: number;
+      /** Newest first. */
+      history: HistoryEntry[];
+      latestTopUp: TopUpSummary | null;
+    }
   | { ok: false; error: 'NOT_AUTHENTICATED' | 'INTERNAL' };
 
 /**
@@ -27,10 +47,30 @@ export async function getMyWallet(): Promise<MyWalletResult> {
   if (!userId) return { ok: false, error: 'NOT_AUTHENTICATED' };
 
   try {
-    const [balanceEgp, topup] = await Promise.all([findBalance(userId), findLatestTopup(userId)]);
+    const [entries, topup] = await Promise.all([
+      listWalletEntries(userId),
+      findLatestTopup(userId),
+    ]);
+    // Read after the entries, so every booking they name is already saved.
+    const references = entries.some((entry) => entry.booking_id)
+      ? await listBookingReferences(userId)
+      : new Map<string, string>();
     return {
       ok: true,
-      balanceEgp,
+      // The balance after the newest change, from the same read as the list: the two
+      // can never disagree on the page (US5 scenario 1).
+      balanceEgp: entries[0]?.balance_after_egp ?? 0,
+      history: entries.map((entry) => ({
+        id: entry.id,
+        type: entry.type,
+        amountEgp: entry.amount_egp,
+        balanceAfterEgp: entry.balance_after_egp,
+        createdAtUtc: entry.created_at,
+        booking: entry.booking_id
+          ? { id: entry.booking_id, referenceCode: references.get(entry.booking_id) ?? null }
+          : null,
+        reason: entry.reason,
+      })),
       latestTopUp: topup && {
         id: topup.id,
         status: topup.status,

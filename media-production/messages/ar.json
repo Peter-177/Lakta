@@ -229,6 +229,21 @@
       "error-many": "عدد الساعات أكبر من المسموح للطلب الواحد.",
       "error-friday": "الاستوديو إجازة يوم الجمعة.",
       "error-refused": "الدفع ماتمش، ومفيش حاجة اتخصمت من رصيدك."
+    },
+    "history": {
+      "heading": "سجل الرصيد",
+      "see": "شوف سجل رصيدك",
+      "empty": "لسه مفيش حركة. الفلوس اللي تضيفها والحجوزات اللي تدفعها هتظهر هنا.",
+      "type-top_up": "شحن رصيد",
+      "type-booking_payment": "دفع حجز",
+      "type-cancellation_return": "رجع بعد إلغاء حجز",
+      "type-pay_back": "الاستوديو رجّعلك فلوس",
+      "added": "اتضاف {amount}",
+      "taken": "اتخصم {amount}",
+      "balance-after": "الرصيد بعدها: {amount}",
+      "booking": "الحجز",
+      "view-booking": "عرض الحجز",
+      "reason": "السبب"
     }
   },
   "topUpAdmin": {

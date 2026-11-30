@@ -30,7 +30,7 @@ describe('getMyWallet', () => {
   });
 
   it('starts at zero with no request', async () => {
-    expect(await getMyWallet()).toEqual({ ok: true, balanceEgp: 0, latestTopUp: null });
+    expect(await getMyWallet()).toEqual({ ok: true, balanceEgp: 0, history: [], latestTopUp: null });
   });
 
   it('shows a waiting request without its receipt or its customer details', async () => {
@@ -39,6 +39,7 @@ describe('getMyWallet', () => {
     expect(await getMyWallet()).toEqual({
       ok: true,
       balanceEgp: 0,
+      history: [],
       latestTopUp: {
         id: topup_id, status: 'pending', declaredAmountEgp: 600, receivedAmountEgp: null,
         rejectionReason: null, createdAtUtc: expect.any(String), decidedAtUtc: null,
@@ -64,11 +65,11 @@ describe('getMyWallet', () => {
 
   it('shows only the signed-in customer’s wallet', async () => {
     await addMoney(app, 'user_b', 5000);
-    expect(await getMyWallet()).toEqual({ ok: true, balanceEgp: 0, latestTopUp: null });
+    expect(await getMyWallet()).toEqual({ ok: true, balanceEgp: 0, history: [], latestTopUp: null });
   });
 
   // An unreadable balance must never look like an empty one.
-  it.each(['select:wallets', 'select:wallet_topups'])('fails when %s fails', async (operation) => {
+  it.each(['select:wallet_entries', 'select:wallet_topups'])('fails when %s fails', async (operation) => {
     app.fake.failNext(operation);
     expect(await getMyWallet()).toEqual({ ok: false, error: 'INTERNAL' });
   });

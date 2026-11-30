@@ -369,6 +369,22 @@ export async function listWalletEntries(customerId: string): Promise<WalletEntry
   return rows.map((row) => ({ ...row, created_at: iso(row.created_at) }));
 }
 
+/** The reference code of each of a customer's bookings, by booking id. */
+export async function listBookingReferences(customerId: string): Promise<Map<string, string>> {
+  const rows = await readAll<{ id: string; reference_code: string }>(
+    'reading booking references',
+    (from, to) =>
+      createSupabaseServerClient()
+        .from('bookings')
+        .select('id, reference_code', { count: 'exact' })
+        .eq('customer_id', customerId)
+        // A fixed order, so no row is skipped between two requests.
+        .order('id')
+        .range(from, to),
+  );
+  return new Map(rows.map((row) => [row.id, row.reference_code]));
+}
+
 /** The history entry that added an approved request's money, or null. */
 export async function findTopUpEntry(topupId: string): Promise<WalletEntry | null> {
   const response = await createSupabaseServerClient()

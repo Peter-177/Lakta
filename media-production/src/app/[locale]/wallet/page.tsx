@@ -6,6 +6,7 @@ import { getMyWallet } from '@/lib/wallet/get-my-wallet';
 import { walletEnabled } from '@/lib/wallet/enabled';
 import { formatEgp } from '@/components/booking/session-list';
 import { TopUpSection } from '@/components/wallet/top-up-section';
+import { HistoryList } from '@/components/wallet/history-list';
 import { findStudio } from '@/lib/db/queries';
 import { DEFAULT_STUDIO_ID } from '@/lib/studio-id';
 import type { Studio } from '@/lib/db/types';
@@ -32,8 +33,9 @@ export default async function WalletPage({ params }: { params: Promise<{ locale:
     redirect(`/${safeLocale}/sign-in?redirect_url=/${safeLocale}/wallet`);
   }
 
-  const [t, wallet] = await Promise.all([
+  const [t, tHistory, wallet] = await Promise.all([
     getTranslations({ locale: safeLocale, namespace: 'wallet' }),
+    getTranslations({ locale: safeLocale, namespace: 'wallet.history' }),
     getMyWallet(),
   ]);
 
@@ -70,6 +72,15 @@ export default async function WalletPage({ params }: { params: Promise<{ locale:
             <p className="mt-1 text-4xl font-extrabold text-text-primary">
               {formatEgp(wallet.balanceEgp, safeLocale)}
             </p>
+            {/* The form below is long: this leads past it. */}
+            {wallet.history.length > 0 && (
+              <a
+                href="#wallet-history"
+                className="mt-2 inline-block py-1 text-sm font-semibold text-accent-violet hover:underline"
+              >
+                {tHistory('see')}
+              </a>
+            )}
           </section>
 
           {waiting && request && (
@@ -117,6 +128,8 @@ export default async function WalletPage({ params }: { params: Promise<{ locale:
               tProof={topUp[2]}
             />
           )}
+
+          <HistoryList locale={safeLocale} history={wallet.history} t={tHistory} />
         </>
       )}
     </main>

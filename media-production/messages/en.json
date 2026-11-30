@@ -229,6 +229,21 @@
       "error-many": "Too many hours for one order.",
       "error-friday": "The studio is closed on Friday.",
       "error-refused": "The payment was not made. Nothing was taken from your balance."
+    },
+    "history": {
+      "heading": "History",
+      "see": "See your history",
+      "empty": "No changes yet. Money you add and bookings you pay for will show here.",
+      "type-top_up": "Top-up",
+      "type-booking_payment": "Booking payment",
+      "type-cancellation_return": "Returned after cancelling a booking",
+      "type-pay_back": "The studio sent money back to you",
+      "added": "Added {amount}",
+      "taken": "Taken {amount}",
+      "balance-after": "Balance after: {amount}",
+      "booking": "Booking",
+      "view-booking": "View booking",
+      "reason": "Reason"
     }
   },
   "topUpAdmin": {
