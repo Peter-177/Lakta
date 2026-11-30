@@ -7,9 +7,11 @@ import { revalidatePath } from 'next/cache';
 import { requireAdmin } from '@/lib/auth/require-admin';
 import { callBookingFunction } from '@/lib/booking/rpc';
 import { isUuid } from '@/lib/booking/validation';
-import { listPendingTopups } from '@/lib/db/queries';
+import { findTopUpEntry, findTopupById, listPendingTopups } from '@/lib/db/queries';
 import { queueTopUpNotification } from '@/lib/email/notify-wallet';
+import { normalizeDigits } from '@/lib/i18n/normalize-digits';
 import { wholePounds } from '@/lib/wallet/amount';
+import type { WalletTopup } from '@/lib/wallet/types';
 import { createTopUpReceiptLink } from './proof-link';
 
 export interface TopUpRequestForReview {
@@ -81,6 +83,40 @@ async function afterDecision(
   revalidatePath('/[locale]/wallet', 'page');
 }
 
+/** As the database compares references, near enough. A miss only means "unknown". */
+const comparable = (reference: string) =>
+  normalizeDigits(reference)
+    .replace(/[​-‏‪-‮⁠-⁩﻿]/g, '')
+    .trim()
+    .toLowerCase();
+
+/**
+ * After a lost answer: the request, if it now holds exactly the decision that was
+ * sent. Null when it does not, or cannot be read: the outcome then stays unknown.
+ */
+async function savedDecision(
+  topUpId: string,
+  matches: (topup: WalletTopup) => boolean,
+): Promise<WalletTopup | null> {
+  try {
+    const topup = await findTopupById(topUpId);
+    return topup && matches(topup) ? topup : null;
+  } catch (err) {
+    console.error('[top-up decision] could not check the request:', err);
+    return null;
+  }
+}
+
+/** The balance right after a saved approval, or null when it cannot be read. */
+async function balanceAfterApproval(topUpId: string): Promise<number | null> {
+  try {
+    return (await findTopUpEntry(topUpId))?.balance_after_egp ?? null;
+  } catch (err) {
+    console.error('[top-up decision] could not read the new balance:', err);
+    return null;
+  }
+}
+
 /** Adds the amount the admin saw arrive, once. */
 export async function approveTopUp(input: {
   topUpId: string;
@@ -102,10 +138,28 @@ export async function approveTopUp(input: {
     p_received_amount: amount,
     p_reference: reference,
   });
-  if (!result.ok) return { ok: false, error: result.error as TopUpDecisionError };
+  let balanceEgp: number;
+  if (result.ok) {
+    balanceEgp = result.balance_egp;
+  } else {
+    // Without this check a saved approval would never be reported to the customer.
+    const saved =
+      result.error === 'INTERNAL' &&
+      (await savedDecision(
+        input.topUpId,
+        (t) =>
+          t.status === 'approved' &&
+          t.decided_by === admin.userId &&
+          t.received_amount_egp === amount &&
+          comparable(t.transfer_reference ?? '') === comparable(reference),
+      ));
+    const balance = saved ? await balanceAfterApproval(input.topUpId) : null;
+    if (balance === null) return { ok: false, error: result.error as TopUpDecisionError };
+    balanceEgp = balance;
+  }
 
   await afterDecision(input.topUpId, 'customer_topup_approved');
-  return { ok: true, balanceEgp: result.balance_egp };
+  return { ok: true, balanceEgp };
 }
 
 /** Closes a request without adding anything. The customer reads the reason. */
@@ -124,7 +178,15 @@ export async function rejectTopUp(input: {
     p_admin_id: admin.userId,
     p_reason: reason,
   });
-  if (!result.ok) return { ok: false, error: result.error as TopUpDecisionError };
+  if (!result.ok) {
+    const saved =
+      result.error === 'INTERNAL' &&
+      (await savedDecision(
+        input.topUpId,
+        (t) => t.status === 'rejected' && t.decided_by === admin.userId && t.rejection_reason === reason,
+      ));
+    if (!saved) return { ok: false, error: result.error as TopUpDecisionError };
+  }
 
   await afterDecision(input.topUpId, 'customer_topup_rejected');
   return { ok: true };

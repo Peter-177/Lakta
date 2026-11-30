@@ -7,7 +7,7 @@ import { createProofLink } from '@/lib/admin/proof-link';
 import { GET } from '@/app/api/admin/top-ups/[topupId]/receipt/route';
 import { queueTopUpNotification } from '@/lib/email/notify-wallet';
 import { createAppDb, type AppDb } from '../../helpers/app-db';
-import { balanceOf, ledgerProblems, moneySnapshot, requestTopup } from '../../helpers/wallet-db';
+import { balanceOf, call, ledgerProblems, moneySnapshot, requestTopup } from '../../helpers/wallet-db';
 
 const clerk = vi.hoisted(() => ({ userId: null as string | null, role: undefined as string | undefined }));
 
@@ -52,6 +52,15 @@ const approve = (over: Partial<{ topUpId: string; receivedAmount: string; refere
   approveTopUp({ topUpId, receivedAmount: '600', reference: 'TRX-1', ...over });
 const reject = (over: Partial<{ topUpId: string; reason: string }> = {}) =>
   rejectTopUp({ topUpId, reason: 'No transfer arrived', ...over });
+
+/** An earlier approved request, so the balance is not just this approval's amount. */
+async function approveTopUpFor(customer: string, amount: number, reference: string) {
+  await rejectTopUp({ topUpId, reason: 'make room' });
+  const earlier = await waiting(customer, amount);
+  await approveTopUp({ topUpId: earlier, receivedAmount: String(amount), reference });
+  topUpId = await waiting(customer, 600 + 1);
+  vi.clearAllMocks();
+}
 
 /** A refusal changes nothing and tells nobody. */
 async function refused(action: () => Promise<unknown>, error: string) {
@@ -217,12 +226,50 @@ describe('approveTopUp', () => {
     expect(await balanceOf(app, 'user_a')).toBe(600);
   });
 
-  it('says it does not know when the answer is lost, and a retry cannot add twice', async () => {
+  // Otherwise the money is added and the customer is never told.
+  it('finds the approval when only the answer was lost, and tells the customer', async () => {
+    await approveTopUpFor('user_a', 300, 'EARLIER');
     app.fake.failNext('rpc:wallet_topup_approve', { after: true });
 
+    expect(await approve()).toEqual({ ok: true, balanceEgp: 900 });
+
+    expect(queueTopUpNotification).toHaveBeenCalledExactlyOnceWith(topUpId, 'customer_topup_approved');
+    expect(await approve()).toEqual({ ok: false, error: 'ALREADY_DECIDED' });
+    expect(await balanceOf(app, 'user_a')).toBe(900);
+  });
+
+  it('says it does not know when nothing was saved', async () => {
+    app.fake.failNext('rpc:wallet_topup_approve');
+
     expect(await approve()).toEqual({ ok: false, error: 'INTERNAL' });
+
+    expect(await row()).toMatchObject({ status: 'pending' });
+    expect(queueTopUpNotification).not.toHaveBeenCalled();
+  });
+
+  it('says it does not know when it cannot check, and a retry cannot add twice', async () => {
+    app.fake.failNext('rpc:wallet_topup_approve', { after: true });
+    app.fake.failNext('select:wallet_topups');
+
+    expect(await approve()).toEqual({ ok: false, error: 'INTERNAL' });
+    expect(queueTopUpNotification).not.toHaveBeenCalled();
     expect(await approve()).toEqual({ ok: false, error: 'ALREADY_DECIDED' });
     expect(await balanceOf(app, 'user_a')).toBe(600);
+  });
+
+  // A decision saved earlier that differs in any one way is not this one.
+  it.each([
+    ['another admin', 'admin_2', 600, 'TRX-1'],
+    ['another amount', 'admin_1', 400, 'TRX-1'],
+    ['another reference', 'admin_1', 600, 'TRX-2'],
+  ])('does not claim an approval with %s', async (_what, adminId, amount, reference) => {
+    await call(app, 'wallet_topup_approve', {
+      p_topup_id: topUpId, p_admin_id: adminId, p_received_amount: amount, p_reference: reference,
+    });
+    app.fake.failNext('rpc:wallet_topup_approve');
+
+    expect(await approve()).toEqual({ ok: false, error: 'INTERNAL' });
+    expect(queueTopUpNotification).not.toHaveBeenCalled();
   });
 });
 
@@ -248,5 +295,24 @@ describe('rejectTopUp', () => {
   it('keeps the rejection when the email fails', async () => {
     vi.mocked(queueTopUpNotification).mockRejectedValueOnce(new Error('mail down'));
     expect(await reject()).toEqual({ ok: true });
+  });
+
+  it('finds the rejection when only the answer was lost, and tells the customer', async () => {
+    app.fake.failNext('rpc:wallet_topup_reject', { after: true });
+
+    expect(await reject()).toEqual({ ok: true });
+
+    expect(queueTopUpNotification).toHaveBeenCalledExactlyOnceWith(topUpId, 'customer_topup_rejected');
+  });
+
+  it.each([
+    ['another admin', 'admin_2', 'No transfer arrived'],
+    ['another reason', 'admin_1', 'Other reason'],
+  ])('does not claim a rejection with %s', async (_what, adminId, reason) => {
+    await call(app, 'wallet_topup_reject', { p_topup_id: topUpId, p_admin_id: adminId, p_reason: reason });
+    app.fake.failNext('rpc:wallet_topup_reject');
+
+    expect(await reject()).toEqual({ ok: false, error: 'INTERNAL' });
+    expect(queueTopUpNotification).not.toHaveBeenCalled();
   });
 });
