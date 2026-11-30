@@ -134,7 +134,7 @@ Rules: [data-model.md](./data-model.md) and [contracts/database-functions.md](./
 
 **Checkpoint**: Quickstart 3 and 4 pass.
 
-**State (2026-11-30)**: Quickstart 3 and 4 are covered by automated tests only. They have not been run on the Supabase project.
+**State (2026-11-30)**: Quickstart 3 and 4 are covered by automated tests. One real approval (Quickstart 3) ran later on the Supabase project, not by Claude; Quickstart 4 has not: [phase8-validation.md](./phase8-validation.md).
 
 ---
 
@@ -197,11 +197,13 @@ Rules: [data-model.md](./data-model.md) and [contracts/database-functions.md](./
 
 **Independent test**: Quickstart 10 and 11.
 
-- [ ] T072 [P] [US6] Write failing tests in `media-production/tests/unit/admin/pay-back.test.ts`: non-admin, more than the balance, missing reference or reason, used reference, repeated request ID
-- [ ] T073 [US6] Implement `getCustomerWallet` and `payBackBalance` in `media-production/src/lib/admin/customer-wallet.ts`
-- [ ] T074 [US6] Build `media-production/src/app/[locale]/admin/wallets/[customerId]/page.tsx` and `src/components/admin/pay-back-form.tsx` with a deliberate confirmation, reachable from the top-up queue and booking detail, in both languages
+- [X] T072 [P] [US6] Write failing tests in `media-production/tests/unit/admin/pay-back.test.ts`: non-admin, more than the balance, missing reference or reason, used reference, repeated request ID
+- [X] T073 [US6] Implement `getCustomerWallet` and `payBackBalance` in `media-production/src/lib/admin/customer-wallet.ts`
+- [X] T074 [US6] Build `media-production/src/app/[locale]/admin/wallets/[customerId]/page.tsx` and `src/components/admin/pay-back-form.tsx` with a deliberate confirmation, reachable from the top-up queue and booking detail, in both languages
 
 **Checkpoint**: Quickstart 10 and 11 pass.
+
+**State (2026-11-30)**: Quickstart 10 and 11 are covered by automated tests only. No payment back has been recorded on the Supabase project: [phase8-validation.md](./phase8-validation.md).
 
 ---
 
