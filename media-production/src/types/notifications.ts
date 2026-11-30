@@ -28,6 +28,8 @@ export interface NotificationPayload {
   depositAmountEgp?: number;
   /** Set for a booking paid from the balance: the deposit wording does not apply (009). */
   balancePayment?: { totalPaidEgp: number; balanceAfterEgp: number };
+  /** Set when a balance booking was cancelled: no InstaPay refund exists for it (009). */
+  balanceCancellation?: { returnedEgp: number; keptEgp: number };
   freeCancellationDeadlineUtc?: string | null;
   rejectionReason?: string;
   reuploadDeadlineUtc?: string;

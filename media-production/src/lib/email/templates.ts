@@ -189,6 +189,41 @@ function balanceConfirmation(
   };
 }
 
+/** A cancelled balance booking: what went back to the balance and what was kept. */
+function balanceCancellation(
+  amounts: NonNullable<NotificationPayload['balanceCancellation']>,
+  parts: { locale: Locale; referenceLine: string; sessionLine: string },
+): RenderedEmail {
+  const { locale } = parts;
+  const isAr = locale === 'ar';
+  const kept = formatEgp(amounts.keptEgp, locale);
+  const money = (amount: number) => escapeHtml(formatEgp(amount, locale));
+  const subject =
+    amounts.keptEgp === 0
+      ? isAr
+        ? 'تم إلغاء حجزك — المبلغ كله رجع لرصيدك'
+        : 'Booking Cancelled — Full Amount Returned to Your Balance'
+      : isAr
+        ? `تم إلغاء حجزك — اتخصم ${kept}`
+        : `Booking Cancelled — ${kept} Kept`;
+
+  return {
+    subject,
+    html: layout(
+      locale,
+      [
+        paragraph(isAr ? 'تم إلغاء حجزك.' : 'Your booking has been cancelled.'),
+        paragraph(
+          `${isAr ? 'رجع لرصيدك' : 'Returned to your balance'}: <strong>${money(amounts.returnedEgp)}</strong>`,
+        ),
+        paragraph(`${isAr ? 'اتخصم' : 'Kept'}: <strong>${money(amounts.keptEgp)}</strong>`),
+        parts.referenceLine,
+        parts.sessionLine,
+      ].join('\n'),
+    ),
+  };
+}
+
 export function renderEmail(payload: NotificationPayload): RenderedEmail {
   // The studio admin email is always English.
   const locale: Locale =
@@ -296,6 +331,9 @@ export function renderEmail(payload: NotificationPayload): RenderedEmail {
 
     case 'customer_cancelled_refundable':
     case 'customer_cancelled_forfeited': {
+      if (payload.balanceCancellation) {
+        return balanceCancellation(payload.balanceCancellation, { locale, referenceLine, sessionLine });
+      }
       const refundable = payload.type === 'customer_cancelled_refundable';
       const outcome = refundable
         ? isAr

@@ -21,6 +21,8 @@ export interface NotifiableBooking {
   expires_at: string | null;
   payment_method: 'receipt' | 'balance';
   total_paid_egp: number | null;
+  returned_egp: number | null;
+  kept_egp: number | null;
 }
 
 export async function loadNotifiableBooking(bookingId: string): Promise<NotifiableBooking | null> {
@@ -44,6 +46,8 @@ export async function loadNotifiableBooking(bookingId: string): Promise<Notifiab
     expires_at: b.expires_at,
     payment_method: b.payment_method,
     total_paid_egp: b.total_paid_egp,
+    returned_egp: b.returned_egp,
+    kept_egp: b.kept_egp,
   };
 }
 
@@ -59,13 +63,30 @@ async function balancePaymentOf(booking: NotifiableBooking) {
   return { totalPaidEgp: booking.total_paid_egp, balanceAfterEgp: entry.balance_after_egp };
 }
 
+/**
+ * What this cancellation returned and kept, as the database saved it, so a retry states
+ * the same amounts. Throws rather than send a cancellation email without them.
+ */
+function balanceCancellationOf(booking: NotifiableBooking) {
+  if (booking.returned_egp === null || booking.kept_egp === null) {
+    throw new Error(`[email] balance booking ${booking.id} has no cancellation record`);
+  }
+  return { returnedEgp: booking.returned_egp, keptEgp: booking.kept_egp };
+}
+
 export async function buildPayload(
   booking: NotifiableBooking,
   type: BookingNotificationType,
 ): Promise<NotificationPayload> {
   const locale = booking.customer_locale === 'en' ? 'en' : 'ar';
   const isConfirmation = type === 'customer_confirmed';
+  const isCancellation =
+    type === 'customer_cancelled_refundable' || type === 'customer_cancelled_forfeited';
   return {
+    balanceCancellation:
+      isCancellation && booking.payment_method === 'balance'
+        ? balanceCancellationOf(booking)
+        : undefined,
     balancePayment:
       isConfirmation && booking.payment_method === 'balance'
         ? await balancePaymentOf(booking)
