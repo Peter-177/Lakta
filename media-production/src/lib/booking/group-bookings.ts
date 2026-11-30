@@ -11,12 +11,7 @@ export interface GroupedBookings {
 
 /** Whether to offer cancellation. The database decides again when the customer confirms. */
 export function canCancel(booking: CustomerBooking, now: number = Date.now()): boolean {
-  return (
-    booking.status === 'confirmed' &&
-    // The site cannot cancel a balance booking until Phase 7 of feature 009.
-    booking.paidFromBalanceEgp === null &&
-    Date.parse(booking.slotStartUtc) > now
-  );
+  return booking.status === 'confirmed' && Date.parse(booking.slotStartUtc) > now;
 }
 
 export function groupBookings(bookings: CustomerBooking[], now: number = Date.now()): GroupedBookings {

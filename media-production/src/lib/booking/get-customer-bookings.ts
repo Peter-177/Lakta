@@ -1,7 +1,7 @@
 import { listBookings } from '@/lib/db/queries';
 import { releaseExpiredHolds } from '@/lib/booking/hold-expiry';
 import type { TimeRange } from '@/lib/booking/sessions';
-import { paidFromBalanceOf } from '@/lib/db/types';
+import { cancellationAmountsOf, paidFromBalanceOf, type CancellationAmounts } from '@/lib/db/types';
 
 export interface CustomerBooking {
   id: string;
@@ -12,6 +12,8 @@ export interface CustomerBooking {
   depositAmountEgp: number;
   /** Null for a booking paid by receipt. */
   paidFromBalanceEgp: number | null;
+  /** Set once a balance booking is cancelled. */
+  balanceCancellation: CancellationAmounts | null;
   expiresAtUtc: string | null;
   lastRejectionReason: string | null;
   createdAt: string;
@@ -30,6 +32,7 @@ export async function getCustomerBookings(customerId: string): Promise<CustomerB
     sessions: b.sessions,
     depositAmountEgp: b.deposit_amount_egp,
     paidFromBalanceEgp: paidFromBalanceOf(b),
+    balanceCancellation: cancellationAmountsOf(b),
     expiresAtUtc: b.expires_at,
     lastRejectionReason: b.last_rejection_reason,
     createdAt: b.created_at,

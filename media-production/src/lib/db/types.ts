@@ -61,6 +61,18 @@ export interface Booking {
   updated_at: string;
 }
 
+/** What cancelling a balance booking returns to the balance, and what it keeps (009). */
+export interface CancellationAmounts {
+  returnedEgp: number;
+  keptEgp: number;
+}
+
+/** What the cancellation of a balance booking returned and kept, or null. */
+export const cancellationAmountsOf = (booking: Booking): CancellationAmounts | null =>
+  booking.payment_method === 'balance' && booking.returned_egp !== null && booking.kept_egp !== null
+    ? { returnedEgp: booking.returned_egp, keptEgp: booking.kept_egp }
+    : null;
+
 /** What was taken from the balance, or null for a booking paid by receipt (009). */
 export const paidFromBalanceOf = (booking: Booking): number | null =>
   booking.payment_method === 'balance' ? booking.total_paid_egp : null;

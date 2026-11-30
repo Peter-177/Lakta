@@ -13,6 +13,7 @@ import type {
   AuditEntry,
   Booking,
   BookingStatus,
+  CancellationAmounts,
   NotificationLog,
   PaymentProof,
   PendingRefundRecord,
@@ -394,6 +395,35 @@ export async function findTopUpEntry(topupId: string): Promise<WalletEntry | nul
     .maybeSingle();
   const row = checked('reading a top-up entry', response as unknown as Response<WalletEntry>).data;
   return row ? { ...row, created_at: iso(row.created_at) } : null;
+}
+
+/**
+ * What cancelling this balance booking at `atUtc` would return and keep. The database
+ * function the cancellation itself uses, so the screen cannot follow another rule (009).
+ */
+export async function findBalanceCancellationAmounts(
+  booking: Booking,
+  atUtc: string,
+): Promise<CancellationAmounts & { outcome: 'refundable' | 'forfeited' }> {
+  const response = await createSupabaseServerClient().rpc('booking_balance_cancellation', {
+    p_total: booking.total_paid_egp,
+    // A late cancellation keeps the deposit part (009 FR-020).
+    p_kept_if_late: booking.deposit_amount_egp,
+    p_deadline: booking.free_cancellation_deadline_utc,
+    p_at: atUtc,
+  });
+  const row = checked(
+    'reading the cancellation amounts',
+    response as Response<{ outcome?: string; returned_egp?: number; kept_egp?: number }>,
+  ).data;
+  if (
+    (row?.outcome !== 'refundable' && row?.outcome !== 'forfeited') ||
+    !Number.isInteger(row.returned_egp) ||
+    !Number.isInteger(row.kept_egp)
+  ) {
+    throw new Error('[db] reading the cancellation amounts gave an unexpected answer');
+  }
+  return { outcome: row.outcome, returnedEgp: row.returned_egp!, keptEgp: row.kept_egp! };
 }
 
 /** The history entry that paid for a balance booking, or null. */

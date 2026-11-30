@@ -37,7 +37,8 @@
       "confirmed": "مؤكد",
       "expired": "منتهي الصلاحية",
       "cancelled-refundable": "ملغى - قابل للاسترداد",
-      "cancelled-forfeited": "ملغى - غير قابل للاسترداد"
+      "cancelled-forfeited": "ملغى - غير قابل للاسترداد",
+      "cancelled-balance": "ملغي"
     },
     "booking": {
       "reference": "رقم الحجز",
@@ -207,7 +208,6 @@
       "price-line": "{hours} × {price}",
       "balance": "رصيدك",
       "balance-after": "رصيدك بعد الدفع",
-      "cancel-not-yet": "لسه مينفعش تلغي حجز الرصيد من الموقع. تواصل مع الاستوديو.",
       "cancel-terms": "لو لغيت قبل {deadline}، الـ{total} كلها ترجع لرصيدك. بعد كده بيتخصم {kept} ويرجع {returned}.",
       "no-free-window": "مفيش فترة إلغاء مجاني: لو لغيت بيتخصم {kept} ويرجع {returned} لرصيدك.",
       "confirmed-now": "السعر كامل بيتخصم من رصيدك، وحجزك بيتأكد على طول.",

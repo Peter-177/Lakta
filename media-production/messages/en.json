@@ -37,7 +37,8 @@
       "confirmed": "Confirmed",
       "expired": "Expired",
       "cancelled-refundable": "Cancelled — Refundable",
-      "cancelled-forfeited": "Cancelled — Forfeited"
+      "cancelled-forfeited": "Cancelled — Forfeited",
+      "cancelled-balance": "Cancelled"
     },
     "booking": {
       "reference": "Booking Reference",
@@ -207,7 +208,6 @@
       "price-line": "{hours} × {price}",
       "balance": "Your balance",
       "balance-after": "Balance after paying",
-      "cancel-not-yet": "You cannot cancel a balance booking on the site yet. Contact the studio.",
       "cancel-terms": "If you cancel by {deadline}, the full {total} returns to your balance. After that, {kept} is kept and {returned} returns.",
       "no-free-window": "No free cancellation window: a cancellation keeps {kept} and returns {returned} to your balance.",
       "confirmed-now": "The full price is taken from your balance and your booking is confirmed immediately.",

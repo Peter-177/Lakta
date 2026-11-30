@@ -64,7 +64,8 @@ Routing, layouts, and server components all use App Router (`src/app/`). There i
 - Every booking status change is one database function (`supabase/migrations/`), called through `src/lib/booking/rpc.ts`. Check the Clerk identity or admin role first.
 - `SUPABASE_SERVICE_ROLE_KEY` is the project's secret key. Server only; it bypasses row level security. Row level security has no policies, so the public key reads nothing.
 - Migrations on the remote database are applied by the project owner or with their approval. Read `specs/009-customer-wallet-balance/research.md` first: the remote migration history does not match the files yet, so do not run `supabase db push`.
-- The customer's wallet screens and actions work only when `WALLET_ENABLED` is `true` (`src/lib/wallet/enabled.ts`); new ones must check it. Admin top-up screens and decisions do not: money a customer already sent must stay decidable.
+- The customer's wallet screens and actions work only when `WALLET_ENABLED` is `true` (`src/lib/wallet/enabled.ts`); new ones must check it. Admin top-up screens and decisions do not: money a customer already sent must stay decidable. Cancelling an existing balance booking does not either: it only gives back what was paid.
+- A cancelled balance booking is `cancelled_refundable` or `cancelled_forfeited` like a receipt one, but no InstaPay refund exists for it. Screens and emails must not use the receipt wording: label it by `payment_method` and show the returned and kept amounts.
 - Top-up receipts have their own admin route, keyed by request id (`/api/admin/top-ups/[topupId]/receipt`), apart from the booking receipt route.
 - Wallet (migration 011): a balance changes only by inserting a row in the append-only `wallet_entries`. The app can read the wallet tables but not write them; each money action is one database function. Code that existing features run must keep working on a database without 011 and 012 until the owner has applied them (T044).
 

@@ -1,7 +1,8 @@
 'use server';
 
 import { auth } from '@clerk/nextjs/server';
-import { findBooking } from '@/lib/db/queries';
+import { findBalanceCancellationAmounts, findBooking } from '@/lib/db/queries';
+import type { CancellationAmounts } from '@/lib/db/types';
 import type { TimeRange } from '@/lib/booking/sessions';
 
 export type CancellationOutcome = 'refundable' | 'forfeited';
@@ -12,6 +13,11 @@ export interface CancellationPreview {
   depositEgp: number;
   slotStartUtc: string;
   sessions: TimeRange[];
+  /**
+   * For a booking paid from the balance: what was taken, and what cancelling now returns
+   * and keeps (009). Null for a receipt booking, whose refund goes to InstaPay.
+   */
+  balance: (CancellationAmounts & { totalPaidEgp: number }) | null;
 }
 
 export type GetCancellationPreviewResult =
@@ -23,8 +29,6 @@ export type GetCancellationPreviewResult =
         | 'NOT_FOUND'
         | 'NOT_CONFIRMED'
         | 'SESSION_STARTED'
-        /** Paid from the balance: the site cannot cancel it before Phase 7 (009). */
-        | 'BALANCE_CANCEL_UNAVAILABLE'
         | 'INTERNAL';
     };
 
@@ -61,9 +65,31 @@ export async function getCancellationPreview(input: {
     return { ok: false, error: 'SESSION_STARTED' };
   }
 
-  // The preview below promises an InstaPay refund, which a balance booking never gets.
+  const shared = {
+    freeCancellationDeadlineUtc: booking.free_cancellation_deadline_utc,
+    depositEgp: booking.deposit_amount_egp,
+    slotStartUtc: booking.slot_start_utc,
+    sessions: booking.sessions,
+  };
+
   if (booking.payment_method === 'balance') {
-    return { ok: false, error: 'BALANCE_CANCEL_UNAVAILABLE' };
+    try {
+      const { outcome, returnedEgp, keptEgp } = await findBalanceCancellationAmounts(
+        booking,
+        now.toISOString(),
+      );
+      return {
+        ok: true,
+        preview: {
+          ...shared,
+          outcome,
+          balance: { totalPaidEgp: booking.total_paid_egp!, returnedEgp, keptEgp },
+        },
+      };
+    } catch (err) {
+      console.error('[getCancellationPreview] failed:', err);
+      return { ok: false, error: 'INTERNAL' };
+    }
   }
 
   const isRefundable =
@@ -72,12 +98,6 @@ export async function getCancellationPreview(input: {
 
   return {
     ok: true,
-    preview: {
-      outcome: isRefundable ? 'refundable' : 'forfeited',
-      freeCancellationDeadlineUtc: booking.free_cancellation_deadline_utc,
-      depositEgp: booking.deposit_amount_egp,
-      slotStartUtc: booking.slot_start_utc,
-      sessions: booking.sessions,
-    },
+    preview: { ...shared, outcome: isRefundable ? 'refundable' : 'forfeited', balance: null },
   };
 }

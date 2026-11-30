@@ -41,7 +41,8 @@ describe('confirmation of a booking paid from the balance', () => {
     expect(html).toContain('cancel by the deadline, the full 600 EGP returns to your balance');
     expect(html).toContain('After the deadline 300 EGP is kept and 300 EGP returns');
     expect(html).toContain('Full return if you cancel by:');
-    expect(html).toContain('You cannot cancel a balance booking on the site yet. Contact the studio.');
+    // The site can cancel it now, so nothing sends the customer to the studio.
+    expect(html).not.toMatch(/on the site yet|Contact the studio/);
     // The receipt wording would be false here.
     expect(html).not.toMatch(/deposit is refunded|non-refundable|Deposit:/i);
   });
@@ -53,7 +54,7 @@ describe('confirmation of a booking paid from the balance', () => {
     expect(html).toContain('اتدفع من رصيدك: <strong>٦٠٠ ج.م</strong>');
     expect(html).toContain('رصيدك بعد الدفع: <strong>٤٠٠ ج.م</strong>');
     expect(html).toContain('٣٠٠ ج.م');
-    expect(html).toContain('لسه مينفعش تلغي حجز الرصيد من الموقع. تواصل مع الاستوديو.');
+    expect(html).not.toContain('لسه مينفعش');
     expect(html).not.toContain('العربون يترد');
     expect(html).not.toContain('يسترد العربون');
   });

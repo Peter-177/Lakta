@@ -3,7 +3,13 @@
 import { requireAdmin } from '@/lib/auth/require-admin';
 import { DateTime } from 'luxon';
 import { listBookings, listBookingsPage, type BookingFilter } from '@/lib/db/queries';
-import { paidFromBalanceOf, type Booking, type BookingStatus } from '@/lib/db/types';
+import {
+  cancellationAmountsOf,
+  paidFromBalanceOf,
+  type Booking,
+  type BookingStatus,
+  type CancellationAmounts,
+} from '@/lib/db/types';
 import { releaseExpiredHolds } from '@/lib/booking/hold-expiry';
 import type { TimeRange } from '@/lib/booking/sessions';
 import { operatingDayBoundsUtc, operatingDayOf } from './operating-calendar';
@@ -34,6 +40,8 @@ export interface AdminBookingRow {
   depositAmountEgp: number;
   /** Null for a booking paid by receipt. */
   paidFromBalanceEgp: number | null;
+  /** Set once a balance booking is cancelled. */
+  balanceCancellation: CancellationAmounts | null;
   createdAt: string;
 }
 
@@ -67,6 +75,7 @@ export async function getAdminBookings(input: {
     operatingDayDate: operatingDayOf(b.slot_start_utc),
     depositAmountEgp: b.deposit_amount_egp,
     paidFromBalanceEgp: paidFromBalanceOf(b),
+    balanceCancellation: cancellationAmountsOf(b),
     createdAt: b.created_at,
   });
 

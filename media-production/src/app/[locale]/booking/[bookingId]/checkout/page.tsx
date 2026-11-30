@@ -9,6 +9,8 @@ import { CheckoutView } from '@/components/checkout/checkout-view';
 import { HoldCountdown } from '@/components/checkout/hold-countdown';
 import { BookingSummary, PaymentShell, RejectionNotice } from '@/components/checkout/payment-shell';
 import { formatEgp } from '@/components/booking/session-list';
+import { describeReturn } from '@/components/booking/cancellation-amounts';
+import type { CancellationAmounts } from '@/lib/db/types';
 
 export default async function CheckoutPage({
   params,
@@ -60,6 +62,7 @@ export default async function CheckoutPage({
         locale={safeLocale}
         status={booking.status}
         paidFromBalanceEgp={booking.paidFromBalanceEgp}
+        balanceCancellation={booking.balanceCancellation}
         summary={<BookingSummary booking={booking} locale={safeLocale} />}
       />
     );
@@ -129,11 +132,13 @@ function SettledBooking({
   locale,
   status,
   paidFromBalanceEgp,
+  balanceCancellation,
   summary,
 }: {
   locale: 'ar' | 'en';
   status: BookingStatus;
   paidFromBalanceEgp: number | null;
+  balanceCancellation: CancellationAmounts | null;
   summary: React.ReactNode;
 }) {
   const isAr = locale === 'ar';
@@ -161,6 +166,11 @@ function SettledBooking({
         <h1 className="text-2xl font-bold text-text-primary">{title}</h1>
         {isConfirmed && (
           <p className="mt-2 text-sm text-text-secondary">{thanks}</p>
+        )}
+        {balanceCancellation && (
+          <p className="mt-2 text-sm text-text-secondary">
+            {describeReturn(balanceCancellation, locale)}
+          </p>
         )}
       </div>
       {summary}

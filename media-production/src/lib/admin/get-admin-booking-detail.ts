@@ -3,7 +3,7 @@
 import { requireAdmin } from '@/lib/auth/require-admin';
 import { findBooking, listAuditLog, listProofs } from '@/lib/db/queries';
 import type { TimeRange } from '@/lib/booking/sessions';
-import { paidFromBalanceOf } from '@/lib/db/types';
+import { cancellationAmountsOf, paidFromBalanceOf, type CancellationAmounts } from '@/lib/db/types';
 import { releaseExpiredHolds } from '@/lib/booking/hold-expiry';
 import { createProofLink } from './proof-link';
 
@@ -40,6 +40,8 @@ export interface AdminBookingDetailData {
   depositAmountEgp: number;
   /** Null for a booking paid by receipt. */
   paidFromBalanceEgp: number | null;
+  /** Set once a balance booking is cancelled. */
+  balanceCancellation: CancellationAmounts | null;
   rejectionCount: number;
   lastRejectionReason: string | null;
   confirmedAt: string | null;
@@ -93,6 +95,7 @@ export async function getAdminBookingDetail(input: {
         slotEndUtc: b.slot_end_utc,
         depositAmountEgp: b.deposit_amount_egp,
         paidFromBalanceEgp: paidFromBalanceOf(b),
+        balanceCancellation: cancellationAmountsOf(b),
         rejectionCount: b.rejection_count,
         lastRejectionReason: b.last_rejection_reason,
         confirmedAt: b.confirmed_at,

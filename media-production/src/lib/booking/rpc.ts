@@ -33,6 +33,14 @@ export interface BookingFunctionArgs {
   };
   refund_complete: { p_refund_id: string; p_admin_id: string; p_reference: string };
   /** Migration 011. */
+  booking_cancel_balance: {
+    p_booking_id: string;
+    p_customer_id: string;
+    /** What the customer saw. The database refuses if it would return another amount. */
+    p_accepted_return: number;
+    p_reason: string | null;
+  };
+  /** Migration 011. */
   booking_pay_with_balance: {
     p_studio_id: string;
     p_customer_id: string;
@@ -76,6 +84,9 @@ export type RpcOutcome<T> =
       booking_id?: string;
       total_egp?: number;
       balance_egp?: number;
+      /** From booking_cancel_balance, when the amounts changed. */
+      returned_egp?: number;
+      kept_egp?: number;
     };
 
 const INTERNAL = { ok: false, error: 'INTERNAL' } as const;

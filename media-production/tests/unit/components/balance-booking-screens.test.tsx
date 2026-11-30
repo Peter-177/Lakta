@@ -5,23 +5,21 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import CheckoutPage from '@/app/[locale]/booking/[bookingId]/checkout/page';
 import UploadPage from '@/app/[locale]/booking/[bookingId]/upload/page';
 import SubmittedPage from '@/app/[locale]/booking/[bookingId]/submitted/page';
-import CancelBookingPage from '@/app/[locale]/booking/[bookingId]/cancel/page';
 import BookingsPage from '@/app/[locale]/bookings/page';
 import AdminBookingPage from '@/app/[locale]/admin/booking/[bookingId]/page';
 import DashboardPage from '@/app/[locale]/admin/dashboard/page';
 import { BookingRow } from '@/components/admin/admin-ui';
 import { getBooking, type BookingForCheckout } from '@/lib/booking/get-booking';
 import { getCustomerBookings, type CustomerBooking } from '@/lib/booking/get-customer-bookings';
-import { getCancellationPreview } from '@/lib/booking/get-cancellation-preview';
 import { canCancel } from '@/lib/booking/group-bookings';
 import { getAdminBookingDetail, type AdminBookingDetailData } from '@/lib/admin/get-admin-booking-detail';
 import { getAdminBookings } from '@/lib/admin/get-admin-bookings';
 import { getDashboardStats } from '@/lib/admin/get-dashboard-stats';
+import ar from '../../../messages/ar.json';
+import en from '../../../messages/en.json';
 
 vi.mock('@/lib/booking/get-booking', () => ({ getBooking: vi.fn() }));
 vi.mock('@/lib/booking/get-customer-bookings', () => ({ getCustomerBookings: vi.fn() }));
-vi.mock('@/lib/booking/get-cancellation-preview', () => ({ getCancellationPreview: vi.fn() }));
-vi.mock('@/lib/booking/cancel-booking', () => ({ cancelBooking: vi.fn() }));
 vi.mock('@/lib/booking/upload-proof', () => ({ uploadPaymentProof: vi.fn() }));
 vi.mock('@/lib/admin/get-admin-booking-detail', () => ({ getAdminBookingDetail: vi.fn() }));
 vi.mock('@/lib/admin/get-admin-bookings', () => ({ getAdminBookings: vi.fn() }));
@@ -63,6 +61,7 @@ function seedBooking(over: Partial<BookingForCheckout> = {}) {
       sessions: SESSIONS,
       depositAmountEgp: 300,
       paidFromBalanceEgp: 600,
+      balanceCancellation: null,
       expiresAtUtc: null,
       referenceCode: 'LK-ABC123',
       rejectionCount: 0,
@@ -84,6 +83,7 @@ const listed = (over: Partial<CustomerBooking> = {}): CustomerBooking => ({
   sessions: SESSIONS,
   depositAmountEgp: 300,
   paidFromBalanceEgp: 600,
+  balanceCancellation: null,
   expiresAtUtc: null,
   lastRejectionReason: null,
   createdAt: SESSIONS[0]!.startUtc,
@@ -110,6 +110,7 @@ function seedAdminBooking(over: Partial<AdminBookingDetailData> = {}) {
       sessions: SESSIONS,
       depositAmountEgp: 300,
       paidFromBalanceEgp: 600,
+      balanceCancellation: null,
       rejectionCount: 0,
       lastRejectionReason: null,
       confirmedAt: '2030-12-01T06:00:00.000Z',
@@ -165,26 +166,84 @@ describe('the customer’s booking pages', () => {
     expect(page).not.toMatch(/Deposit|العربون/);
   });
 
-  // Until Phase 7 the site cannot cancel it.
-  it('offers no cancel link for a balance booking, and keeps it for a receipt booking', async () => {
+  it('offers the cancel link for either kind of booking', async () => {
     const before = Date.parse('2030-12-01T00:00:00.000Z');
-    expect(canCancel(listed(), before)).toBe(false);
+    expect(canCancel(listed(), before)).toBe(true);
     expect(canCancel(listed({ paidFromBalanceEgp: null }), before)).toBe(true);
-    expect(await myBookings([listed()])).not.toContain(`/booking/${ID}/cancel`);
+    expect(await myBookings([listed()])).toContain(`/booking/${ID}/cancel`);
     expect(await myBookings([listed({ paidFromBalanceEgp: null })])).toContain(`/booking/${ID}/cancel`);
+  });
+});
+
+/** The receipt statuses say "refundable" or "non-refundable": false for money in the balance. */
+describe('a cancelled balance booking', () => {
+  const late = { returnedEgp: 300, keptEgp: 300 };
+  const full = { returnedEgp: 600, keptEgp: 0 };
+
+  it.each([
+    ['cancelled_forfeited', late],
+    ['cancelled_refundable', full],
+  ] as const)('is only "cancelled" in My Bookings (%s)', async (status, amounts) => {
+    const page = await myBookings([listed({ status, balanceCancellation: amounts })]);
+    // next-intl is mocked to answer with the key.
+    expect(page).toContain('status.cancelled-balance');
+    expect(page).not.toMatch(/status\.cancelled-(forfeited|refundable)/);
+  });
+
+  it.each(['en', 'ar'] as const)('has that status in the message file (%s)', (locale) => {
+    const messages = locale === 'ar' ? ar : en;
+    expect(messages.booking.status['cancelled-balance']).toBe(locale === 'ar' ? 'ملغي' : 'Cancelled');
+  });
+
+  it('keeps the receipt statuses for a receipt booking', async () => {
+    const page = await myBookings([listed({ status: 'cancelled_forfeited', paidFromBalanceEgp: null })]);
+    expect(page).toContain('status.cancelled-forfeited');
+    expect(page).not.toContain('status.cancelled-balance');
+    expect(page).not.toContain('Returned to your balance');
   });
 
   it.each([
-    ['en', 'Cancelling a booking paid from your balance is not available on the site yet. Contact the studio.'],
-    ['ar', 'إلغاء حجز مدفوع من الرصيد من الموقع لسه مش متاح. تواصل مع الاستوديو.'],
-  ] as const)('says honestly that it cannot cancel it yet, with no refund promise (%s)', async (locale, message) => {
-    vi.mocked(getCancellationPreview).mockResolvedValue({ ok: false, error: 'BALANCE_CANCEL_UNAVAILABLE' });
-    const page = await html(CancelBookingPage, locale);
+    ['en', 'Returned to your balance 300 EGP · Kept 300 EGP'],
+    ['ar', 'رجع لرصيدك ٣٠٠ ج.م · اتخصم ٣٠٠ ج.م'],
+  ] as const)('says what returned and what was kept (%s)', async (locale, text) => {
+    expect(await myBookings([listed({ status: 'cancelled_forfeited', balanceCancellation: late })], locale)).toContain(text);
 
-    expect(page).toContain(message);
-    expect(page).not.toContain('InstaPay');
-    expect(page).not.toContain('إنستاباي');
-    expect(page).not.toContain('<form');
+    seedBooking({ status: 'cancelled_forfeited', balanceCancellation: late });
+    const page = await html(CheckoutPage, locale);
+    expect(page).toContain(text);
+    expect(page).not.toMatch(/Deposit|deposit|non-refundable|العربون|InstaPay|إنستاباي/);
+  });
+
+  it.each([
+    ['en', 'Cancelled, paid from balance', 'Returned to the customer’s balance', 'Kept by the studio', '300 EGP', 'Do not send anything by InstaPay for this cancellation.'],
+    ['ar', 'ملغى، حجز رصيد', 'رجع لرصيد العميل', 'اتخصم للاستوديو', '٣٠٠ ج.م', 'متحولش حاجة بإنستاباي للإلغاء ده.'],
+  ] as const)('tells the admin there is nothing to transfer (%s)', async (locale, badge, returned, kept, amount, warning) => {
+    seedAdminBooking({ status: 'cancelled_forfeited', balanceCancellation: late });
+    const page = await html(AdminBookingPage, locale);
+
+    for (const text of [badge, returned, kept, amount, warning]) expect(page).toContain(text);
+    expect(page).not.toMatch(/refundable|forfeited|مع استرداد|بدون استرداد/);
+  });
+
+  it.each([
+    ['en', 'cancelled_refundable', 600, 'Cancelled, paid from balance'],
+    ['ar', 'cancelled_forfeited', 600, 'ملغى، حجز رصيد'],
+    ['en', 'cancelled_refundable', null, 'Cancelled, refundable'],
+    ['ar', 'cancelled_forfeited', null, 'ملغى بدون استرداد'],
+  ] as const)('is labelled the same way in admin lists (%s, %s, %s)', (locale, status, paid, label) => {
+    const row = renderToStaticMarkup(
+      <BookingRow
+        locale={locale}
+        href="/x"
+        status={status}
+        reference="LK-1"
+        customerName="Mona"
+        sessions={SESSIONS}
+        depositAmountEgp={300}
+        paidFromBalanceEgp={paid}
+      />,
+    );
+    expect(row).toContain(label);
   });
 });
 
@@ -252,7 +311,7 @@ describe('the admin pages', () => {
         {
           id: ID, referenceCode: 'LK-1', status: 'confirmed', customerName: 'Mona',
           slotStartUtc: SESSIONS[0]!.startUtc, sessions: SESSIONS, operatingDayDate: '2030-12-07',
-          depositAmountEgp: 300, paidFromBalanceEgp: 600, createdAt: SESSIONS[0]!.startUtc,
+          depositAmountEgp: 300, paidFromBalanceEgp: 600, balanceCancellation: null, createdAt: SESSIONS[0]!.startUtc,
         },
       ],
     });

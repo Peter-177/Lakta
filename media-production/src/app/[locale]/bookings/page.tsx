@@ -10,6 +10,7 @@ import { canCancel, groupBookings } from '@/lib/booking/group-bookings';
 import { totalHours } from '@/lib/booking/sessions';
 import { StatusBadge } from '@/components/ui/status-badge/StatusBadge';
 import { SessionList, formatEgp, formatHours } from '@/components/booking/session-list';
+import { describeReturn } from '@/components/booking/cancellation-amounts';
 import type { BookingStatus } from '@/lib/db/types';
 import type { Locale } from '@/types/i18n';
 
@@ -45,6 +46,11 @@ export default async function CustomerBookingsPage({
     cancelled_forfeited: t('status.cancelled-forfeited'),
   };
 
+  // A balance booking is only "cancelled": its money went back to the balance, so the
+  // receipt wording about refunds would be false.
+  const cancelledBalance = (booking: CustomerBooking) =>
+    booking.paidFromBalanceEgp !== null && booking.status.startsWith('cancelled');
+
   const cards = (list: CustomerBooking[]) => (
     <ul className="flex flex-col gap-4">
       {list.map((booking) => (
@@ -52,7 +58,11 @@ export default async function CustomerBookingsPage({
           key={booking.id}
           booking={booking}
           locale={safeLocale}
-          statusLabel={statusLabels[booking.status as BookingStatus] ?? booking.status}
+          statusLabel={
+            cancelledBalance(booking)
+              ? t('status.cancelled-balance')
+              : (statusLabels[booking.status as BookingStatus] ?? booking.status)
+          }
         />
       ))}
     </ul>
@@ -200,6 +210,11 @@ function BookingCard({
               {formatEgp(booking.paidFromBalanceEgp ?? booking.depositAmountEgp, locale)}
             </span>
           </p>
+          {booking.balanceCancellation && (
+            <p className="mt-1 text-sm font-medium text-text-primary">
+              {describeReturn(booking.balanceCancellation, locale)}
+            </p>
+          )}
           {unpaid && booking.expiresAtUtc && (
             <p className="mt-1 text-xs font-medium text-warning">{deadlineText(booking.expiresAtUtc, locale)}</p>
           )}

@@ -22,6 +22,7 @@ function booking(id: string, status: string, day: number, over: Partial<Customer
     sessions: [{ startUtc, endUtc }],
     depositAmountEgp: 200,
     paidFromBalanceEgp: null,
+    balanceCancellation: null,
     expiresAtUtc: null,
     lastRejectionReason: null,
     createdAt: startUtc,

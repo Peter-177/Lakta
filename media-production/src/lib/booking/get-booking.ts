@@ -2,7 +2,12 @@ import { findBooking, findStudio } from '@/lib/db/queries';
 import { isUuid } from './validation';
 import { releaseExpiredHolds } from '@/lib/booking/hold-expiry';
 import type { TimeRange } from './sessions';
-import { paidFromBalanceOf, type BookingStatus } from '@/lib/db/types';
+import {
+  cancellationAmountsOf,
+  paidFromBalanceOf,
+  type BookingStatus,
+  type CancellationAmounts,
+} from '@/lib/db/types';
 
 export type { BookingStatus };
 
@@ -17,6 +22,8 @@ export interface BookingForCheckout {
   depositAmountEgp: number;
   /** Null for a booking paid by receipt. */
   paidFromBalanceEgp: number | null;
+  /** Set once a balance booking is cancelled. */
+  balanceCancellation: CancellationAmounts | null;
   expiresAtUtc: string | null;
   referenceCode: string | null;
   rejectionCount: number;
@@ -54,6 +61,7 @@ export async function getBooking(bookingId: string): Promise<GetBookingResult> {
         sessions: booking.sessions,
         depositAmountEgp: booking.deposit_amount_egp,
         paidFromBalanceEgp: paidFromBalanceOf(booking),
+        balanceCancellation: cancellationAmountsOf(booking),
         expiresAtUtc: booking.expires_at,
         referenceCode: booking.reference_code,
         rejectionCount: booking.rejection_count,

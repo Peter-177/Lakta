@@ -36,17 +36,32 @@ export function formatCount(count: number, locale: Locale): string {
   return count.toLocaleString(locale === 'ar' ? 'ar-EG' : 'en-US');
 }
 
+/**
+ * A cancelled balance booking gets one label. "Refundable" would invite an InstaPay
+ * refund of money that is already back in the customer's balance.
+ */
+const CANCELLED_BALANCE: Record<Locale, string> = {
+  ar: 'ملغى، حجز رصيد',
+  en: 'Cancelled, paid from balance',
+};
+
 export function BookingStatusBadge({
   status,
   locale,
   size = 'sm',
+  paidFromBalance = false,
 }: {
   status: string;
   locale: Locale;
   size?: 'sm' | 'md';
+  paidFromBalance?: boolean;
 }) {
   const known = status as BookingStatus;
-  return <StatusBadge status={known} label={STATUS_LABELS[known]?.[locale] ?? status} size={size} />;
+  const label =
+    paidFromBalance && status.startsWith('cancelled')
+      ? CANCELLED_BALANCE[locale]
+      : (STATUS_LABELS[known]?.[locale] ?? status);
+  return <StatusBadge status={known} label={label} size={size} />;
 }
 
 /** Presentation only. Every admin page performs its own server-side admin check. */
@@ -176,7 +191,11 @@ export function BookingRow({
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2 sm:flex-col sm:items-end">
-          <BookingStatusBadge status={status} locale={locale} />
+          <BookingStatusBadge
+            status={status}
+            locale={locale}
+            paidFromBalance={paidFromBalanceEgp !== null}
+          />
           {note}
         </div>
       </Link>

@@ -84,7 +84,12 @@ export default async function AdminBookingDetailPage({
   return (
     <AdminShell locale={safeLocale} active="queue" title={booking.customerName ?? (isAr ? 'بدون اسم' : 'No name')}>
       <div className="-mt-3 flex flex-wrap items-center gap-3">
-        <BookingStatusBadge status={booking.status} locale={safeLocale} size="md" />
+        <BookingStatusBadge
+          status={booking.status}
+          locale={safeLocale}
+          size="md"
+          paidFromBalance={fromBalance !== null}
+        />
         <span className="font-mono text-sm text-text-secondary" dir="ltr">{reference}</span>
         <Link href={`/${locale}/admin`} className="ms-auto text-sm text-accent-violet hover:underline">
           {isAr ? 'العودة إلى القائمة' : 'Back to queue'}
@@ -138,6 +143,24 @@ export default async function AdminBookingDetailPage({
                 </div>
               )}
             </dl>
+
+            {booking.balanceCancellation && (
+              <div className="mt-3 rounded-xl border border-warning/40 bg-warning/10 p-3 text-sm">
+                <p className="text-text-primary">
+                  {isAr ? 'رجع لرصيد العميل' : 'Returned to the customer’s balance'}:{' '}
+                  <strong>{formatMoney(booking.balanceCancellation.returnedEgp, safeLocale)}</strong>
+                </p>
+                <p className="text-text-primary">
+                  {isAr ? 'اتخصم للاستوديو' : 'Kept by the studio'}:{' '}
+                  <strong>{formatMoney(booking.balanceCancellation.keptEgp, safeLocale)}</strong>
+                </p>
+                <p className="mt-1 font-semibold text-warning">
+                  {isAr
+                    ? 'متحولش حاجة بإنستاباي للإلغاء ده.'
+                    : 'Do not send anything by InstaPay for this cancellation.'}
+                </p>
+              </div>
+            )}
 
             {booking.lastRejectionReason && (
               <div className="mt-3 rounded-xl border border-error/30 bg-error/10 p-3">

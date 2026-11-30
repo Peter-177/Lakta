@@ -4,7 +4,6 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getBooking } from '@/lib/booking/get-booking';
 import { getCustomerBookings } from '@/lib/booking/get-customer-bookings';
-import { getCancellationPreview } from '@/lib/booking/get-cancellation-preview';
 import { cancelBooking } from '@/lib/booking/cancel-booking';
 import { getAdminBookingDetail } from '@/lib/admin/get-admin-booking-detail';
 import { getAdminBookings } from '@/lib/admin/get-admin-bookings';
@@ -97,25 +96,42 @@ describe('reading how a booking was paid', () => {
   });
 });
 
-describe('cancelling a booking paid from the balance, before Phase 7', () => {
-  // The old cancel screen would promise an InstaPay refund that the database refuses.
-  it('shows no refund outcome', async () => {
-    expect(await getCancellationPreview({ bookingId: balanceId })).toEqual({
-      ok: false,
-      error: 'BALANCE_CANCEL_UNAVAILABLE',
-    });
-    expect(await getCancellationPreview({ bookingId: receiptId })).toMatchObject({ ok: true });
+describe('reading what a cancellation returned and kept', () => {
+  const amountsRead = async () => {
+    const mine = await getBooking(balanceId);
+    if (!mine.ok) throw new Error(mine.error);
+    const list = await getCustomerBookings('user_a');
+    asAdmin();
+    const detail = await getAdminBookingDetail({ bookingId: balanceId });
+    const rows = await getAdminBookings({});
+    if (!detail.ok || !rows.ok) throw new Error('admin read failed');
+    asCustomer();
+    return [
+      mine.booking.balanceCancellation,
+      list.find((b) => b.id === balanceId)!.balanceCancellation,
+      detail.booking.balanceCancellation,
+      rows.bookings.find((b) => b.id === balanceId)!.balanceCancellation,
+    ];
+  };
+
+  it('is empty before one, and the same on every screen after it', async () => {
+    expect(await amountsRead()).toEqual([null, null, null, null]);
+
+    expect(await cancelBooking({ bookingId: balanceId, acceptedReturnEgp: 600 })).toMatchObject({ ok: true });
+
+    const amounts = { returnedEgp: 600, keptEgp: 0 };
+    expect(await amountsRead()).toEqual([amounts, amounts, amounts, amounts]);
   });
 
-  it('still hides another customer’s booking', async () => {
-    Object.assign(clerk, { userId: 'user_b' });
-    expect(await getCancellationPreview({ bookingId: balanceId })).toEqual({
-      ok: false,
-      error: 'NOT_AUTHORIZED',
+  it('is empty for a cancelled receipt booking', async () => {
+    await cancelBooking({ bookingId: receiptId, acceptedOutcome: 'refundable', instapayDestination: '01012345678' });
+    expect(await getBooking(receiptId)).toMatchObject({
+      booking: { status: 'cancelled_refundable', balanceCancellation: null },
     });
   });
 
-  it('is refused by the database, and nothing changes', async () => {
+  // The receipt path would create an InstaPay refund for money that belongs in the balance.
+  it('never happens through the receipt path', async () => {
     const result = await cancelBooking({
       bookingId: balanceId,
       acceptedOutcome: 'refundable',
