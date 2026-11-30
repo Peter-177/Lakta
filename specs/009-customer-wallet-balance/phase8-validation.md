@@ -77,6 +77,7 @@ The studio sends the money first and records it afterwards (FR-023). Nothing hol
 
 ## Small findings left open
 
+- The new list shows only customers with money. After everything is paid back to a customer who never booked, their history can be reached only by typing the address (FR-024 says any customer).
 - "Recorded by another admin" shows the account id, not a name.
 - In the locked state, "Reload the history" refreshes the list but the form stays locked until the whole page is reloaded (the message says so).
 - The list header takes the name from approved requests and the customer page from the latest request, so they could differ if the account name changed between two requests.
