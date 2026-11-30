@@ -2,7 +2,7 @@
 
 import { auth } from '@clerk/nextjs/server';
 import { revalidatePath } from 'next/cache';
-import { findBooking } from '@/lib/db/queries';
+import { findBooking, hasBookingEmailRecord } from '@/lib/db/queries';
 import { cancellationAmountsOf, type CancellationAmounts } from '@/lib/db/types';
 import { queueBookingNotification } from '@/lib/email/notify-booking';
 import { callBookingFunction } from './rpc';
@@ -61,13 +61,13 @@ export type CancelBookingResult =
       actualAmounts?: CancellationAmounts;
     };
 
+const cancellationEmail = (outcome: CancellationAcceptedOutcome) =>
+  outcome === 'refundable' ? 'customer_cancelled_refundable' : 'customer_cancelled_forfeited';
+
 /** An email problem never undoes or fails the cancellation (006 FR-010). */
 async function queueCancellationEmail(bookingId: string, outcome: CancellationAcceptedOutcome) {
   try {
-    await queueBookingNotification(
-      bookingId,
-      outcome === 'refundable' ? 'customer_cancelled_refundable' : 'customer_cancelled_forfeited',
-    );
+    await queueBookingNotification(bookingId, cancellationEmail(outcome));
   } catch (err) {
     console.error('[cancelBooking] notification failed:', err);
   }
@@ -93,6 +93,20 @@ async function savedCancellation(
   }
 }
 
+/**
+ * After a lost answer, an earlier request may be the one that cancelled and already wrote
+ * the email: a second copy could read as a second return. When the records cannot be
+ * read, a second copy is still better than none.
+ */
+async function emailAlreadyWritten(bookingId: string, outcome: CancellationAcceptedOutcome) {
+  try {
+    return await hasBookingEmailRecord(bookingId, cancellationEmail(outcome));
+  } catch (err) {
+    console.error('[cancelBooking] could not check the email records:', err);
+    return false;
+  }
+}
+
 /** Cancels a booking paid from the balance. The money returns inside the same change. */
 async function cancelBalanceBooking(
   customerId: string,
@@ -115,6 +129,7 @@ async function cancelBalanceBooking(
   );
 
   let amounts: CancellationAmounts;
+  const answerLost = !result.ok;
   if (result.ok) {
     amounts = { returnedEgp: result.returned_egp, keptEgp: result.kept_egp };
   } else {
@@ -137,7 +152,9 @@ async function cancelBalanceBooking(
 
   // Nothing is kept only inside the free window: outside it the deposit part stays (FR-020).
   const outcome = amounts.keptEgp === 0 ? 'refundable' : 'forfeited';
-  await queueCancellationEmail(bookingId, outcome);
+  if (!answerLost || !(await emailAlreadyWritten(bookingId, outcome))) {
+    await queueCancellationEmail(bookingId, outcome);
+  }
   revalidatePath('/[locale]/bookings', 'page');
   revalidatePath('/[locale]/wallet', 'page');
   // The hours are free again.

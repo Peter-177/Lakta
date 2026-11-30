@@ -306,6 +306,47 @@ describe('a lost answer while cancelling a balance booking', () => {
     expect(await counts()).toEqual({ returns: 1, refunds: 0 });
   });
 
+  /** What sending an email leaves behind. */
+  const recordEmail = (bookingId: string, type: string) =>
+    app.db.query(
+      `INSERT INTO notification_logs (booking_id, notification_type, recipient_email, subject, customer_locale,
+         status, attempt_number, first_attempt_at, is_retry_eligible)
+       VALUES ($1, $2, 'customer@example.com', 'Subject', 'en', 'sent', 1, now(), false)`,
+      [bookingId, type],
+    );
+
+  // The answer lost here belongs to a second request: the first one already wrote the email.
+  it('sends no second email when this cancellation already has one', async () => {
+    const id = await balanceBooking();
+    await cancelBooking({ bookingId: id, acceptedReturnEgp: 600 });
+    await recordEmail(id, 'customer_cancelled_refundable');
+    vi.mocked(queueBookingNotification).mockReset();
+    app.fake.failNext('rpc:booking_cancel_balance');
+
+    expect(await cancelBooking({ bookingId: id, acceptedReturnEgp: 600 })).toMatchObject({ ok: true });
+    expect(emails()).toEqual([]);
+  });
+
+  it('is not misled by another email about the booking', async () => {
+    const id = await balanceBooking();
+    await recordEmail(id, 'customer_confirmed');
+    app.fake.failNext('rpc:booking_cancel_balance', { after: true });
+
+    expect(await cancelBooking({ bookingId: id, acceptedReturnEgp: 600 })).toMatchObject({ ok: true });
+    expect(emails()).toEqual([[id, 'customer_cancelled_refundable']]);
+  });
+
+  // A second copy is better than none.
+  it('sends the email when the email records cannot be read', async () => {
+    const id = await balanceBooking();
+    await recordEmail(id, 'customer_cancelled_refundable');
+    app.fake.failNext('rpc:booking_cancel_balance', { after: true });
+    app.fake.failNext('select:notification_logs');
+
+    expect(await cancelBooking({ bookingId: id, acceptedReturnEgp: 600 })).toMatchObject({ ok: true });
+    expect(emails()).toEqual([[id, 'customer_cancelled_refundable']]);
+  });
+
   it('stays unknown when nothing was saved', async () => {
     const id = await balanceBooking();
     app.fake.failNext('rpc:booking_cancel_balance');

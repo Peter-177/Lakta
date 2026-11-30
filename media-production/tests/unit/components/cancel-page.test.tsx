@@ -240,7 +240,9 @@ describe('Cancel booking page, balance booking', () => {
     ['SESSION_STARTED', 'The session has already started and cannot be cancelled.', false],
     ['BOOKING_NOT_CONFIRMED', 'It may already be cancelled.', true],
     ['INTERNAL', 'We could not tell whether the booking was cancelled.', true],
-    ['NOT_AUTHORIZED', 'The booking could not be cancelled.', false],
+    ['NOT_AUTHORIZED', 'The booking could not be cancelled.', true],
+    ['BOOKING_NOT_FOUND', 'The booking could not be cancelled.', true],
+    ['NOT_AUTHENTICATED', 'You are signed out. Sign in again to cancel.', true],
   ] as const)('explains %s', async (error, message, checkBookings) => {
     const user = userEvent.setup();
     seed(fromBalance('in-time'));

@@ -8,6 +8,7 @@
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import type { TimeRange } from '@/lib/booking/sessions';
 import type { WalletEntry, WalletTopup } from '@/lib/wallet/types';
+import type { BookingNotificationType } from '@/types/notifications';
 import { isUuid } from '@/lib/booking/validation';
 import type {
   AuditEntry,
@@ -395,6 +396,21 @@ export async function findTopUpEntry(topupId: string): Promise<WalletEntry | nul
     .maybeSingle();
   const row = checked('reading a top-up entry', response as unknown as Response<WalletEntry>).data;
   return row ? { ...row, created_at: iso(row.created_at) } : null;
+}
+
+/** Whether an email of this type was already written for a booking, sent or not. */
+export async function hasBookingEmailRecord(
+  bookingId: string,
+  type: BookingNotificationType,
+): Promise<boolean> {
+  const response = await createSupabaseServerClient()
+    .from('notification_logs')
+    .select('id')
+    .eq('booking_id', bookingId)
+    .eq('notification_type', type)
+    .range(0, 0);
+  const rows = checked('reading the email records', response as Response<{ id: string }[]>).data;
+  return (rows ?? []).length > 0;
 }
 
 /**

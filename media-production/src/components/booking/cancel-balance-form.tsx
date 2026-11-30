@@ -11,7 +11,7 @@ import { formatEgp } from './session-list';
 
 interface Problem {
   text: string;
-  /** The booking may already be cancelled: send the customer to look. */
+  /** Offers My Bookings, where the customer sees the booking as it is now. */
   checkBookings?: boolean;
 }
 
@@ -71,8 +71,19 @@ export function CancelBalanceForm({
         };
       case 'INTERNAL':
         return unknown;
+      case 'NOT_AUTHENTICATED':
+        return {
+          text: isAr
+            ? 'خرجت من حسابك. سجّل دخولك تاني علشان تلغي.'
+            : 'You are signed out. Sign in again to cancel.',
+          // My Bookings sends a signed-out visitor to sign in first.
+          checkBookings: true,
+        };
       default:
-        return { text: isAr ? 'مقدرناش نلغي الحجز.' : 'The booking could not be cancelled.' };
+        return {
+          text: isAr ? 'مقدرناش نلغي الحجز.' : 'The booking could not be cancelled.',
+          checkBookings: true,
+        };
     }
   };
 
