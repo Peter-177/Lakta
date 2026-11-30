@@ -398,6 +398,44 @@ export async function findTopUpEntry(topupId: string): Promise<WalletEntry | nul
   return row ? { ...row, created_at: iso(row.created_at) } : null;
 }
 
+/** The history entry one pay-back request made, or null (009). */
+export async function findEntryByRequestId(requestId: string): Promise<WalletEntry | null> {
+  const response = await createSupabaseServerClient()
+    .from('wallet_entries')
+    .select(ENTRY_COLUMNS)
+    .eq('request_id', requestId)
+    .maybeSingle();
+  const row = checked('reading a payment back', response as unknown as Response<WalletEntry>).data;
+  return row ? { ...row, created_at: iso(row.created_at) } : null;
+}
+
+/** Every customer whose balance is above zero. */
+export async function listWalletsWithMoney(): Promise<{ customer_id: string; balance_egp: number }[]> {
+  return readAll('listing balances', (from, to) =>
+    createSupabaseServerClient()
+      .from('wallets')
+      .select('customer_id, balance_egp', { count: 'exact' })
+      .gt('balance_egp', 0)
+      .order('customer_id')
+      .range(from, to),
+  );
+}
+
+export type TopupContact = Pick<WalletTopup, 'customer_id' | 'customer_name' | 'customer_email'>;
+
+/** The name and email on every approved request, newest request first. */
+export async function listApprovedTopupContacts(): Promise<TopupContact[]> {
+  return readAll('listing customer names', (from, to) =>
+    createSupabaseServerClient()
+      .from('wallet_topups')
+      .select('customer_id, customer_name, customer_email', { count: 'exact' })
+      .eq('status', 'approved')
+      .order('created_at', { ascending: false })
+      .order('id')
+      .range(from, to),
+  );
+}
+
 /** Whether an email of this type was already written for a booking, sent or not. */
 export async function hasBookingEmailRecord(
   bookingId: string,

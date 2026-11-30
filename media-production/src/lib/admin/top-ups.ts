@@ -9,8 +9,8 @@ import { callBookingFunction } from '@/lib/booking/rpc';
 import { isUuid } from '@/lib/booking/validation';
 import { findTopUpEntry, findTopupById, listPendingTopups } from '@/lib/db/queries';
 import { queueTopUpNotification } from '@/lib/email/notify-wallet';
-import { normalizeDigits } from '@/lib/i18n/normalize-digits';
 import { wholePounds } from '@/lib/wallet/amount';
+import { comparableReference } from '@/lib/wallet/comparable-reference';
 import type { WalletTopup } from '@/lib/wallet/types';
 import { createTopUpReceiptLink } from './proof-link';
 
@@ -83,13 +83,6 @@ async function afterDecision(
   revalidatePath('/[locale]/wallet', 'page');
 }
 
-/** As the database compares references, near enough. A miss only means "unknown". */
-const comparable = (reference: string) =>
-  normalizeDigits(reference)
-    .replace(/[​-‏‪-‮⁠-⁩﻿]/g, '')
-    .trim()
-    .toLowerCase();
-
 /**
  * After a lost answer: the request, if it now holds exactly the decision that was
  * sent. Null when it does not, or cannot be read: the outcome then stays unknown.
@@ -151,7 +144,7 @@ export async function approveTopUp(input: {
           t.status === 'approved' &&
           t.decided_by === admin.userId &&
           t.received_amount_egp === amount &&
-          comparable(t.transfer_reference ?? '') === comparable(reference),
+          comparableReference(t.transfer_reference ?? '') === comparableReference(reference),
       ));
     const balance = saved ? await balanceAfterApproval(input.topUpId) : null;
     if (balance === null) return { ok: false, error: result.error as TopUpDecisionError };

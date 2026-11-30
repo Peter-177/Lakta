@@ -60,6 +60,15 @@ export interface BookingFunctionArgs {
     p_reference: string;
   };
   wallet_topup_reject: { p_topup_id: string; p_admin_id: string; p_reason: string };
+  wallet_pay_back: {
+    p_customer_id: string;
+    p_admin_id: string;
+    p_amount: number;
+    p_reference: string;
+    p_reason: string;
+    /** The same id again, with the same amount and reference, records nothing more. */
+    p_request_id: string;
+  };
   wallet_topup_request: {
     p_customer_id: string;
     p_customer_name: string | null;
