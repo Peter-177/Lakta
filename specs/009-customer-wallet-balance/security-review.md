@@ -80,7 +80,7 @@ Top-up approval without a typed amount, and migration 013, were checked by Claud
 
 - Run migration 013 (H1). First save the present function, which also shows that it matches 009:
   `SELECT pg_get_functiondef('booking_create(uuid,text,timestamptz[],text,text,text,text)'::regprocedure);`
-  Compare the saved text with `booking_create` in `supabase/migrations/009_hourly_multi_session.sql`. **If anything but spacing differs, stop: do not run 013, and keep the saved text to look at.** The remote history does not match the files (T014), and 013 would overwrite a change made only there.
+  Compare the **body** with `booking_create` in `supabase/migrations/009_hourly_multi_session.sql`: in the saved text, what is between the two `$function$` marks; in 009, what is between the two `$$` marks of that function. The lines above the body are always printed in another form. **If the bodies differ in anything but spacing, stop: do not run 013, and keep the saved text to look at.** The remote history does not match the files (T014), and 013 would overwrite a change made only there.
   If it matches, run `supabase/migrations/013_one_open_order.sql` in the SQL Editor. `supabase/rollbacks/013_one_open_order_rollback.sql` undoes it. Do not run `supabase db push` (T014).
 - Decide L1.
 - Run the Supabase security advisors (T044).

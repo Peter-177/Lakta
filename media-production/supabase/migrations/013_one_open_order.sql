@@ -16,9 +16,12 @@
 -- No row changes. BEFORE running it:
 --   1. Save the present function. This is the backup.
 --      SELECT pg_get_functiondef('booking_create(uuid,text,timestamptz[],text,text,text,text)'::regprocedure);
---   2. Compare it with booking_create in 009_hourly_multi_session.sql. If anything but
---      spacing differs, STOP and do not run this file: the remote history does not match
---      the files (T014), and running it would overwrite a change made only there.
+--   2. Compare the BODY with booking_create in 009_hourly_multi_session.sql: in the saved
+--      text, what is between the two $function$ marks; in 009, what is between the two
+--      dollar-quote marks of that function. The lines above the body are always printed
+--      in another form. If the bodies differ in anything but spacing, STOP and do not
+--      run this file: the remote history does not match the files (T014), and running
+--      it would overwrite a change made only there.
 
 BEGIN;
 
