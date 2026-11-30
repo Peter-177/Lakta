@@ -94,6 +94,9 @@ describe('queries: top-up requests', () => {
 
   it('queues the waiting requests, oldest first', async () => {
     const a = await requestTopup(app, 'user_a');
+    // The test database's clock can give two requests the same time, and a tie is
+    // ordered by random id. Let the clock move.
+    await new Promise((resolve) => setTimeout(resolve, 10));
     const b = await requestTopup(app, 'user_b');
     const done = await requestTopup(app, 'user_c');
     await approveTopup(app, done.topup_id, 100);
