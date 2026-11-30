@@ -103,8 +103,7 @@ describe('loadNotifiableBooking', () => {
 });
 
 describe('a rate-limited email about a top-up', () => {
-  // No code can rebuild it until the top-up emails exist (US1, US2), so it must stay.
-  it('is left waiting, and does not stop the booking retries', async () => {
+  it('that no longer matches its request is dropped, and the booking retries go on', async () => {
     const { topup_id } = await requestTopup(app, 'customer-1');
     mockFetch.mockResolvedValueOnce(limited());
     await sendRecordedEmail({
@@ -114,10 +113,10 @@ describe('a rate-limited email about a top-up', () => {
     await firstAttemptIsLimited();
     later(5);
 
-    expect(await retryDueNotifications()).toEqual({ ok: true, summary: { attempted: 1, skipped: 0 } });
+    expect(await retryDueNotifications()).toEqual({ ok: true, summary: { attempted: 1, skipped: 1 } });
 
-    const waiting = (await logs()).filter((row) => row.topup_id === topup_id);
-    expect(waiting).toMatchObject([{ status: 'failed', is_retry_eligible: true }]);
+    const dropped = (await logs()).filter((row) => row.topup_id === topup_id);
+    expect(dropped).toMatchObject([{ status: 'failed', is_retry_eligible: false }]);
   });
 });
 

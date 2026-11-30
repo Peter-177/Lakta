@@ -1,4 +1,8 @@
-import type { BookingNotificationType, NotificationPayload } from '@/types/notifications';
+import type {
+  BookingNotificationType,
+  NotificationPayload,
+  TopupNotificationType,
+} from '@/types/notifications';
 import { findTopupById, listDueNotifications } from '@/lib/db/queries';
 import { buildTopUpEmail } from './notify-wallet';
 import type { NotificationLog } from '@/lib/db/types';
@@ -85,13 +89,13 @@ async function payloadForRetry(row: BookingEmailLog): Promise<NotificationPayloa
   return { ...payload, customerLocale: row.customer_locale };
 }
 
-/** The admin hears about a request only while it is still waiting. */
+/** Rebuilt only while it is still true: waiting, approved or rejected. */
 async function topUpForRetry(row: NotificationLog): Promise<Resend | null> {
   if (tooLate(row, Date.now()) || !row.topup_id) return null;
   const topup = await findTopupById(row.topup_id);
-  if (!topup || topup.status !== 'pending') return null;
-  const email = buildTopUpEmail(topup, 'admin_topup_requested');
-  return (attempt) => sendRecordedEmail({ ...email, customerLocale: row.customer_locale }, attempt);
+  // A record without a booking is about a top-up, so its type is one of those (012).
+  const email = topup && (await buildTopUpEmail(topup, row.notification_type as TopupNotificationType));
+  return email ? (attempt) => sendRecordedEmail(email, attempt) : null;
 }
 
 async function bookingForRetry(row: BookingEmailLog): Promise<Resend | null> {
@@ -107,8 +111,6 @@ export async function retryDueNotifications(): Promise<
     const summary: RetrySummary = { attempted: 0, skipped: 0 };
 
     for (const row of due) {
-      // The customer's top-up emails stay waiting until the code that rebuilds them exists (US2).
-      if (!isBookingEmail(row) && row.notification_type !== 'admin_topup_requested') continue;
       // Built before the claim, so a read error leaves the row waiting for the next run.
       const resend = await (isBookingEmail(row) ? bookingForRetry(row) : topUpForRetry(row));
       if (!(await claim(row.id))) continue;

@@ -357,6 +357,17 @@ export async function listWalletEntries(customerId: string): Promise<WalletEntry
   return rows.map((row) => ({ ...row, created_at: iso(row.created_at) }));
 }
 
+/** The history entry that added an approved request's money, or null. */
+export async function findTopUpEntry(topupId: string): Promise<WalletEntry | null> {
+  const response = await createSupabaseServerClient()
+    .from('wallet_entries')
+    .select(ENTRY_COLUMNS)
+    .eq('topup_id', topupId)
+    .maybeSingle();
+  const row = checked('reading a top-up entry', response as unknown as Response<WalletEntry>).data;
+  return row ? { ...row, created_at: iso(row.created_at) } : null;
+}
+
 const toTopup = (row: WalletTopup): WalletTopup => ({
   ...row,
   created_at: iso(row.created_at),

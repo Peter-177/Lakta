@@ -1,5 +1,5 @@
 import { formatCairoTime } from '@/lib/i18n/format-cairo-time';
-import { describeSession } from '@/components/booking/session-list';
+import { describeSession, formatEgp } from '@/components/booking/session-list';
 import type { NotificationPayload } from '@/types/notifications';
 
 /** Customer and admin text is always rendered as plain text (006 FR-009). */
@@ -63,6 +63,57 @@ export function renderTopUpRequestedEmail(request: {
         paragraph(`Amount the customer says they sent: <strong>${amount}</strong>`),
         paragraph('Check that the money arrived before you add it to the balance.'),
         link(`${appUrl()}/en/admin/top-ups`, 'Review top-ups'),
+      ].join('\n'),
+    ),
+  };
+}
+
+/** In the customer's language. The studio's transfer reference is never included. */
+export function renderTopUpApprovedEmail(decision: {
+  locale: Locale;
+  addedEgp: number;
+  declaredEgp: number;
+  balanceEgp: number;
+}): RenderedEmail {
+  const { locale } = decision;
+  const isAr = locale === 'ar';
+  const money = (amount: number) => escapeHtml(formatEgp(amount, locale));
+  return {
+    subject: isAr ? 'اتضاف رصيد لحسابك — لقطة للإنتاج الإعلامي' : 'Money added to your balance — Lakta Media',
+    html: layout(
+      locale,
+      [
+        paragraph(isAr ? 'طلب شحن رصيدك اتقبل.' : 'Your top-up was approved.'),
+        paragraph(`${isAr ? 'اتضاف' : 'Added'}: <strong>${money(decision.addedEgp)}</strong>`),
+        paragraph(`${isAr ? 'رصيدك دلوقتي' : 'New balance'}: <strong>${money(decision.balanceEgp)}</strong>`),
+        decision.addedEgp === decision.declaredEgp
+          ? ''
+          : paragraph(
+              isAr
+                ? `إنت كتبت ${money(decision.declaredEgp)}. الاستوديو بيضيف المبلغ اللي وصل فعلاً بس.`
+                : `You wrote ${money(decision.declaredEgp)}. The studio adds only the amount that actually arrived.`,
+            ),
+        link(`${appUrl()}/${locale}/wallet`, isAr ? 'عرض رصيدي' : 'View my balance'),
+      ].join('\n'),
+    ),
+  };
+}
+
+export function renderTopUpRejectedEmail(decision: { locale: Locale; reason: string }): RenderedEmail {
+  const { locale } = decision;
+  const isAr = locale === 'ar';
+  return {
+    subject: isAr ? 'طلب شحن الرصيد اترفض' : 'Your top-up was not accepted',
+    html: layout(
+      locale,
+      [
+        paragraph(
+          isAr
+            ? 'مقدرناش نقبل طلب شحن رصيدك، ورصيدك ماتغيرش.'
+            : 'We could not accept your top-up, and your balance has not changed.',
+        ),
+        paragraph(`${isAr ? 'السبب' : 'Reason'}: <span dir="auto">${multiline(decision.reason)}</span>`),
+        link(`${appUrl()}/${locale}/wallet`, isAr ? 'ابعت طلب جديد' : 'Send a new request'),
       ].join('\n'),
     ),
   };
