@@ -2,13 +2,14 @@
 
 Studio booking site, Arabic (RTL) and English. App in `media-production/` (Next.js 16, Clerk, Supabase, Resend). Specs in `specs/`.
 
-**Last updated**: 2026-11-26. This file can be behind: check `git log` before relying on it. Update it at the end of each block of work.
+**Last updated**: 2026-11-30. This file can be behind: check `git log` before relying on it. Update it at the end of each block of work.
 
 ## ملخص بالعربي
 
 - الموقع شغال على Supabase (حجز، إيصال، أدمن، إلغاء، استرداد، إيميلات)، واتجرب من المتصفح.
-- رصيد العميل: الجزء اللي في القاعدة خلص على الجهاز، **ولسه مش على Supabase**، ولسه مفيش شاشات.
-- **وقفنا عند:** صاحب المشروع يشغّل `011` وبعدين `012` في Supabase SQL Editor (T044).
+- رصيد العميل: القاعدة وشاشات طلب الشحن خلصوا على الجهاز. **القاعدة لسه مش على Supabase**، ولسه مفيش شاشة أدمن للموافقة، ولا دفع من الرصيد.
+- الرصيد مقفول إلا لو `WALLET_ENABLED=true` (مفعّل على جهاز التطوير بس).
+- **وقفنا عند:** صاحب المشروع يشغّل `011` وبعدين `012` في Supabase SQL Editor (T044). وبعدها شاشة الأدمن (المرحلة 4).
 
 ## Where work stopped
 
@@ -17,7 +18,9 @@ Checked read only on 2026-11-26: **neither is applied yet.**
 
 After the owner says it is done: verify read only (function rights, row level security, security advisors), try the new functions through the real API, record it in `stage2-validation.md`, mark T044.
 
-**Then, only after asking:** Phase 3, the customer top-up screens (T047 to T052).
+Checked again over the API on 2026-11-30: still not applied. Until then the wallet pages show "balance not available".
+
+**Then, only after asking:** Phase 4, the admin reviews a top-up (T053 to T057). Live trial of Quickstart 1 and 2 also waits for T044.
 
 ## Done
 
@@ -28,14 +31,17 @@ After the owner says it is done: verify read only (function rights, row level se
 | 009 Stage 1: app moved from a local JSON file to Supabase (T001 to T013, T015 to T030) | Tried end to end in a browser: `stage1-validation.md` |
 | UI gaps from that run: cancel link (T070), refund recording screen, cancel page wording | Fixed and tried in a browser |
 | 009 Stage 2: wallet core, migrations 011 and 012, wallet reads (T031 to T043, T045, T046) | Local only: 543 tests and 31 concurrency tests passed. `stage2-validation.md` |
+| 009 Phase 3: customer asks to top up, "My Balance", studio email (T047 to T052), then 2 fixes from a code review | 629 tests, 31 concurrency tests, type check, lint, build passed. Not tried with data in a browser (needs T044) |
 
-**45 of 81 tasks** are done in `specs/009-customer-wallet-balance/tasks.md`. Remote database: migrations 001 to 010.
+**51 of 81 tasks** are done in `specs/009-customer-wallet-balance/tasks.md`. Remote database: migrations 001 to 010.
 
 ## Open
 
 | Item | Who |
 |---|---|
 | T044 (above) | Owner |
+| Small review findings left open in Phase 3: old approval or rejection box has no date; a refused second request gives no message; a receipt file can be left unused in storage after a lost reply; menu labels are not in the message files; no fallback text for an unknown form error; admin email has no date; booking payment page not re-checked in a browser | Later |
+| `graphify-out/` has not read the documents changed on 2026-11-30 (`/graphify . --update`, costs tokens) | Optional |
 | T014: remote migration history does not match the files. **Do not run `supabase db push`.** | Owner |
 | **Replace the Supabase secret key and the Resend key**: both were sent in a chat. Before any real data. | Owner |
 | Confirm the studio's InstaPay number receives transfers (the `name@instapay` address is empty on purpose) | Owner |

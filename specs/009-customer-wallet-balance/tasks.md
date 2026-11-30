@@ -107,14 +107,16 @@ Rules: [data-model.md](./data-model.md) and [contracts/database-functions.md](./
 
 **Independent test**: Quickstart 1 and 2.
 
-- [ ] T047 [P] [US1] Write failing tests in `media-production/tests/unit/wallet/submit-top-up.test.ts` (signed out, bad amount, bad file, waiting request, file removed after a refusal, admin email) and `tests/unit/components/top-up-page.test.tsx` (terms shown before the transfer details, both languages)
-- [ ] T048 [US1] Implement `submitTopUp` in `media-production/src/lib/wallet/submit-top-up.ts` (receipt under `topups/`, research R8) and the waiting or latest request in `src/lib/wallet/get-my-wallet.ts`
-- [ ] T049 [US1] Build `media-production/src/app/[locale]/wallet/top-up/page.tsx` and `src/components/wallet/top-up-form.tsx` using the existing receipt uploader, InstaPay card and message files in `media-production/messages/`
-- [ ] T050 [US1] Build the first version of `media-production/src/app/[locale]/wallet/page.tsx` (balance, top-up button, waiting or rejected request with its reason)
-- [ ] T051 [P] [US1] Add the `admin_topup_requested` email to `media-production/src/lib/email/templates.ts` and its sender in `src/lib/email/notify-wallet.ts`, with tests that it holds no receipt or receipt link; make the retry job rebuild and resend it
-- [ ] T052 [US1] Add "My Balance" for signed-in users to `media-production/src/components/ui/navbar/Navbar.tsx` and `src/app/[locale]/page.tsx`, and update `tests/unit/components/home-page.test.tsx`
+- [X] T047 [P] [US1] Write failing tests in `media-production/tests/unit/wallet/submit-top-up.test.ts` (signed out, bad amount, bad file, waiting request, file removed after a refusal, admin email) and `tests/unit/components/top-up-page.test.tsx` (terms shown before the transfer details, both languages)
+- [X] T048 [US1] Implement `submitTopUp` in `media-production/src/lib/wallet/submit-top-up.ts` (receipt under `topups/`, research R8) and the waiting or latest request in `src/lib/wallet/get-my-wallet.ts`
+- [X] T049 [US1] Build `media-production/src/app/[locale]/wallet/top-up/page.tsx` and `src/components/wallet/top-up-form.tsx` using the existing receipt uploader, InstaPay card and message files in `media-production/messages/`
+- [X] T050 [US1] Build the first version of `media-production/src/app/[locale]/wallet/page.tsx` (balance, top-up button, waiting or rejected request with its reason)
+- [X] T051 [P] [US1] Add the `admin_topup_requested` email to `media-production/src/lib/email/templates.ts` and its sender in `src/lib/email/notify-wallet.ts`, with tests that it holds no receipt or receipt link; make the retry job rebuild and resend it
+- [X] T052 [US1] Add "My Balance" for signed-in users to `media-production/src/components/ui/navbar/Navbar.tsx` and `src/app/[locale]/page.tsx`, and update `tests/unit/components/home-page.test.tsx`
 
 **Checkpoint**: Quickstart 1 and 2 pass.
+
+**State (2026-11-30)**: Quickstart 1 and 2 are covered by automated tests only. A live run waits for T044. The wallet is closed unless `WALLET_ENABLED=true`.
 
 ---
 
@@ -201,7 +203,7 @@ Rules: [data-model.md](./data-model.md) and [contracts/database-functions.md](./
 - [ ] T076 Run every scenario of [quickstart.md](./quickstart.md) on the Supabase project, including 12 and 13, and record results in `specs/009-customer-wallet-balance/release-validation.md`
 - [ ] T077 Run a security review of all changes (access rules, direct database access, file links, repeats, secrets), fix findings, and record them in `specs/009-customer-wallet-balance/security-review.md`
 - [ ] T078 **(owner)** Get the legal and accounting answer about holding customer money, and write it in `specs/009-customer-wallet-balance/release-validation.md`
-- [ ] T079 **(owner)** Verify the email sending domain, set the production email variables, remove `EMAIL_OVERRIDE_RECIPIENT` there, replace the Resend key, and schedule the expiry and retry jobs (`media-production/vercel.json` or the chosen host)
+- [ ] T079 **(owner)** Verify the email sending domain, set the production email variables, remove `EMAIL_OVERRIDE_RECIPIENT` there, replace the Resend key, set `WALLET_ENABLED=true` only after every other release task has passed, and schedule the expiry and retry jobs (`media-production/vercel.json` or the chosen host)
 - [ ] T080 [P] Add the amendment for wallet payment to `specs/002-booking-payment-lifecycle/spec.md` and `specs/005-cancellation-refund-policy/spec.md`
 - [ ] T081 [P] Fill or remove the outdated and placeholder files in `media-production/src/content/studio/` (the old payment instructions name another account, deposit and hold time)
 
