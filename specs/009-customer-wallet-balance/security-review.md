@@ -67,6 +67,8 @@ Top-up approval without a typed amount, and migration 013, were checked by Claud
 
 A third change came after that: the lost-answer fix (`af2d5e4`) in confirming, rejecting and cancelling a receipt booking (features 004 and 005). The independent review must cover it too. Claude checked it with tests, including removing each match condition one at a time to see a test fail; that is not a review (`concurrency-edge-cases.md`, Gap 3).
 
+A fourth change: migration 014 (`0d4bdde`), which moves the expiry of overdue holds below the locks in `booking_create` and `booking_pay_with_balance`, and checks the start time again in `booking_create`. The independent review must cover it too. It has not run on Supabase (`concurrency-edge-cases.md`, Gaps 1 and 2).
+
 ## Small points, left as they are
 
 | Point | Why left |
@@ -84,6 +86,7 @@ A third change came after that: the lost-answer fix (`af2d5e4`) in confirming, r
   `SELECT pg_get_functiondef('booking_create(uuid,text,timestamptz[],text,text,text,text)'::regprocedure);`
   Compare the **body** with `booking_create` in `supabase/migrations/009_hourly_multi_session.sql`: in the saved text, what is between the two `$function$` marks; in 009, what is between the two `$$` marks of that function. The lines above the body are always printed in another form. **If the bodies differ in anything but spacing, stop: do not run 013, and keep the saved text to look at.** The remote history does not match the files (T014), and 013 would overwrite a change made only there.
   If it matches, run `supabase/migrations/013_one_open_order.sql` in the SQL Editor. `supabase/rollbacks/013_one_open_order_rollback.sql` undoes it. Do not run `supabase db push` (T014).
+- Then run migration 014 (`concurrency-edge-cases.md`, "Running 013 and 014"). Once 014 is applied, run its rollback before the 013 rollback.
 - Decide L1.
 - Run the Supabase security advisors (T044).
 - In Clerk, sign-up is open to anyone and **bot protection is off** on the development instance. Turn it on for production: free accounts multiply H1.

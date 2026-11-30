@@ -2,9 +2,9 @@
 
 **Date**: 2026-11-30. AI-authored (Claude Code). No person has reviewed it.
 
-**Short answer**: two customers asking for the same hours cannot both get them. Three gaps were proven, none of which books an hour twice or loses balance money. **Gap 3 is fixed** (`af2d5e4`, approved by the owner later the same day). Gaps 1 and 2 are not: each fix touches booking logic and waits for approval.
+**Short answer**: two customers asking for the same hours cannot both get them. Three gaps were proven, none of which books an hour twice or loses balance money. The owner then approved each fix, later the same day. **Gap 3 is fixed** (`af2d5e4`, app code). **Gaps 1 and 2 are fixed in the code** (migration 014, `0d4bdde`) **and stay open on Supabase until the owner runs 013 and then 014.**
 
-**Where it ran**: a temporary local PostgreSQL 19.0 and an in-process test database, both built from the migration files, **with 013 applied**. Nothing ran on Supabase, which is recorded as having 001 to 012 only.
+**Where it ran**: a temporary local PostgreSQL 19.0 and an in-process test database, both built from the migration files. The gaps were found with migrations up to 013; their fixes were tested with 014 too. Neither 013 nor 014 has run on Supabase, which is recorded as having 001 to 012 only.
 
 **Load assumed**: one studio and few customers. Making bookings of one studio wait for each other is acceptable.
 
@@ -46,7 +46,7 @@ A second email is not written when one is already logged. For a rejection, only 
 
 **Proof**: `tests/unit/booking/lost-answers.test.ts` (25 tests). Before the fix, the 9 tests that need the new behaviour failed. Afterwards, each of the 11 match and send-once conditions was removed from the code one at a time, and a test failed every time. The two new read shapes were also tried on the development database, read only, with an id that does not exist. No lost answer was produced on Supabase, and nothing was tried in a browser. No independent review.
 
-### Gap 1 (Low): "deadlock detected" around an overdue hold
+### Gap 1 (Low), fixed in 014: "deadlock detected" around an overdue hold
 
 A deadlock is two transactions waiting for each other; PostgreSQL stops one with an error (SQLSTATE `40P01`).
 
@@ -55,17 +55,28 @@ A deadlock is two transactions waiting for each other; PostgreSQL stops one with
 - **Without forcing**, 1000 free races on such a hold: 998 normal, **2 deadlocks**. In one the other side booked. In the other **neither booked**: one side got the error and the other was told the hours were taken. The likely reason, not checked: the stopped side was the one expiring the hold, so the expiry was undone.
 - **What the customer sees** (from the code, not seen in a browser): InstaPay shows the general error; paying from the balance says the result is unknown and links to "My Bookings". No data or balance was wrong in any run.
 - **Why it is rare in real use**: the calendar expires overdue holds **before** it reads them (`lib/slots/get-availability.ts`), and the scheduled job (migration 008, if it runs) does so every minute. To ask for such hours, a customer's screen must be older than the hold itself, about 12 hours. The 1000 races above built that state directly; they do not say how often customers reach it.
-- **Proof**: `tests/concurrency/edge-cases.test.ts`, "KNOWN GAP".
-- **Smallest fix (not tried)**: in both functions, move `PERFORM booking_expire_overdue();` below the two advisory locks, so no reservation holds a changed row while it waits for a lock. New migration with a rollback, built on the 013 text of `booking_create`.
+- **Fix (migration 014)**: in both functions `PERFORM booking_expire_overdue();` now comes after the two advisory locks, so no reservation holds a changed row while it waits for a lock. In `booking_create` it stays above the check for an open order: below it, a customer whose own hold ran out could be refused (tried: a test failed).
+- **Proof**: `tests/concurrency/edge-cases.test.ts`, "two customers booking the hours of an overdue hold". Before 014, six of these tests failed: the four forced pairs deadlocked, and in two more a reservation waiting for the studio lock held an unsaved change to the old hold. With 014 they pass. The 1000 free races, repeated with 014: all 1000 normal, no broken data. Because the deadlock was rare, the forced tests are the stronger proof.
+- **Limit**: the expiry covers every studio, while the lock covers one. With a second studio, two reservations in different studios could meet this deadlock again. There is one studio.
 
-### Gap 2 (Low): InstaPay can reserve an hour that started while the request waited
+### Gap 2 (Low), fixed in 014: InstaPay could reserve an hour that started while the request waited
 
 - **Cause**: `booking_create` checks the start time before it waits for its locks, with `now()`, which stays at the time the transaction began. `booking_pay_with_balance` checks again after the locks with `clock_timestamp()`.
 - **Reproduce**: the database clock cannot be moved, so on the temporary server both functions were changed to read the time from a table. The InstaPay request passed its check, waited, the hour "started", and it was reserved. Paying from the balance was refused. **This proves where the check is, not how often a real wait crosses the hour.**
 - **How likely**: the request must arrive just before the hour and wait past it. Waits are normally milliseconds.
-- **Smallest fix (not tried)**: after the locks in `booking_create`, refuse with `SLOT_IN_PAST` when the first start is not after `clock_timestamp()`, as migration 011 does. It can share the migration of Gap 1.
+- **Fix (migration 014)**: after the locks, `booking_create` refuses with `SLOT_IN_PAST` when the first start is not after `clock_timestamp()`, as migration 011 does. The test that reserved the started hour failed before 014 and passes with it.
+- **Not changed**: `booking_reject` also compares the session start with `now()` after waiting for a row lock. It was not tested and is not part of 014.
 
-**Order of migrations for Gaps 1 and 2**: a new migration would rewrite `booking_create` from the 013 text, so running it also applies the 013 rule. Run 013 first, with the backup and comparison in `security-review.md`, and have the new file's header say it depends on 013.
+### Running 013 and 014 on Supabase (owner)
+
+`supabase/migrations/014_reservation_races.sql` rewrites `booking_create` from the 013 text and `booking_pay_with_balance` from the 011 text. It first compares a fingerprint of both functions on the database (spacing ignored) and **stops, changing nothing, unless both are exactly those**: 013 was not run, 014 already is, or the database differs from the files (T014). Tests cover the three cases. The app works with or without 013 and 014.
+
+1. Run **013** as `security-review.md`, "Before release", says: back up, compare the body, then run.
+2. Back up both functions with the two `SELECT` lines at the top of 014, and keep the output.
+3. Run all of the 014 file in the SQL Editor. If it says "Stopped, nothing changed", run nothing else and keep the message.
+4. To check: run `supabase/checks/compare_definitions.sql`. After 013 and 014, the `body=` values are `3bca8a8f6581d609933e88c8ae38c40d` for `booking_create` and `821b0b033af6aa5f03e07e300fd99a56` for `booking_pay_with_balance`.
+
+**To undo**: `supabase/rollbacks/014_reservation_races_rollback.sql`. To undo 013 too, run the 014 rollback first: the 013 rollback puts back the `booking_create` of 009 and would remove part of 014 without saying so. Do not use `supabase db push` (T014).
 
 ## Who writes bookings, sessions and balance
 
@@ -74,8 +85,8 @@ Locks are listed in the order they are taken. "Row" means `FOR UPDATE`.
 | # | Operation | Who | Locks, in order |
 |---|---|---|---|
 | W1 | `booking_expire_overdue` (job, page reads, and inside W2 and W3) | System | Overdue booking rows, skipping locked ones; then their sessions by trigger |
-| W2 | `booking_create` | Customer | **W1** → customer → studio → new rows (indexes and the overlap rule can wait) |
-| W3 | `booking_pay_with_balance` | Customer | **W1** → customer → studio → price row (shared) → wallet row → new rows |
+| W2 | `booking_create` | Customer | Customer → studio → **W1** → new rows (indexes and the overlap rule can wait). Before 014, W1 came first |
+| W3 | `booking_pay_with_balance` | Customer | Customer → studio → **W1** → price row (shared) → wallet row → new rows. Before 014, W1 came first |
 | W4 | `booking_submit_proof` | Customer | Booking row → its sessions |
 | W5 | `booking_confirm` | Admin | Booking row → its sessions |
 | W6 | `booking_reject` | Admin | Booking row → its sessions |
@@ -102,8 +113,9 @@ Test files: **O** `booking-overlap.test.ts`, **W** `wallet.test.ts`, **E** `edge
 | W3 + W3, same balance, too little for both | One paid; the other: not enough balance | W |
 | W3 + W3, same request sent twice | Same answer twice, one payment | W |
 | W3 + W3, one request id, two customers | One pays; the other: request already used | E |
-| W2/W3 + W2/W3 over an overdue hold | Both answered, one booking | E: **Gap 1** |
-| W2 or W3 waiting across the hour's start | Refused: hour in the past | E: **Gap 2** for W2 |
+| W2/W3 + W2/W3 over an overdue hold | Both answered, one booking | E (Gap 1, with 014) |
+| W2 or W3 waiting for the studio lock while a hold is overdue | It holds no unsaved change to that hold | E (with 014) |
+| W2 or W3 waiting across the hour's start | Refused: hour in the past | E (Gap 2, with 014) |
 | W2 + W4 of the same customer's first order | New order refused before and after the upload (013) | O |
 | W3 + the studio's price changing | Refused: price changed; nothing taken | E |
 | W2 + W4, W5 or W6 on the booking holding the hours | The newcomer: slot taken. No database error in 100 free races each | E |
@@ -141,9 +153,18 @@ After every race in O, W and E, `tests/helpers/db-invariants.ts` checks: no over
 
 ## Mutation check: is each guard proven by a test?
 
-`scripts/mutation-check.ts` removes one guard from the temporary server and runs the race tests until one fails. Two test groups are left out of this check, because they use a booking lock to force the order: removing that lock would fail them without showing any harm. With a guard removed, a call that no longer waits goes on, so the test judges what it did.
+`scripts/mutation-check.ts` removes one guard from the temporary server and runs the race tests until one fails. Two test groups are left out of the check of the older guards, because they use a booking lock to force the order: removing that lock would fail them without showing any harm. With a guard removed, a call that no longer waits goes on, so the test judges what it did.
 
-**21 of 30 guards: a test fails without them. 9: no test noticed.** The full run (with nothing removed, all passed) gave 18 and 12. Three of the 12 were locks with a job no test checked: both locks of the balance cancellation, and the wallet lock of the entry trigger. A forced-order test was added for each (the last also showed a missing pair, W11 with W3), and those three guards were run again. A test for a missing pair (the scheduled job and a reservation) was added at the same time. The other 27 guards were not run again after these four tests were added; the 9 that no test noticed come from the full run.
+**Latest full run, with migration 014 and all the tests: 24 of 33 guards make a test fail when removed; 9 do not.** With nothing removed, every test passed.
+
+- **30 older guards: 21 caught, 9 not.** An earlier full run gave 18 and 12. Three of the 12 were locks with a job no test checked: both locks of the balance cancellation, and the wallet lock of the entry trigger. A forced-order test was added for each (the last also showed a missing pair, W11 with W3).
+- **3 guards of 014: all caught**, by the two groups left out above, whose locks these changes do not touch:
+
+| Change taken back | What happened |
+|---|---|
+| `booking_create`: expiry above the locks again | Deadlock |
+| Payment: expiry above the locks again | Deadlock |
+| `booking_create`: no second check of the start | The started hour was reserved |
 
 **Without the guard, a call gave a wrong answer or wrong data (9):**
 
@@ -183,6 +204,8 @@ The tests are built from the files, and the remote migration history does not ma
 
 1. In the Supabase SQL Editor, run all of `media-production/supabase/checks/compare_definitions.sql`. It only reads.
 2. Export the result, or copy the `line` column, and compare it with `supabase/checks/expected_001_012.txt` (159 lines).
+
+That list is for 001 to 012. After 013 and 014, only the two function lines named in "Running 013 and 014" differ from it (checked on the in-process database).
 
 A different `body=` value, a missing line, or `anon=true` is a real difference. The expected file came from PostgreSQL 19; another version may write a constraint or an index in other words with the same meaning. The scheduled job (008) is not in this list.
 
