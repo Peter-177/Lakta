@@ -22,10 +22,12 @@ If the database saves a change and its answer never reaches the app:
 
 - **Worst case**: the rejection. The customer is not told to upload again; if they do not open their bookings page, the 12-hour hold ends and they lose the hours after sending a deposit.
 - The retry job cannot help: it resends only emails that were written to the log.
-- Already handled elsewhere: paying from the balance (request id), cancelling a balance booking, both top-up decisions, uploading a receipt, and reserving by InstaPay (the second try shows the saved order).
+- **Handled elsewhere**, read in the code: paying from the balance (finds the saved booking by its request id and writes the email), cancelling a balance booking, both top-up decisions, asking for a top-up and uploading a receipt (each reads what was saved), and reserving by InstaPay (the second try shows the saved order). Recording money paid back reads the saved entry; it and recording a refund send no email, so none is lost (a second try on a refund says it is already recorded).
+- **The limit of that handling**: if the follow-up read fails too, the result stays unknown. For a balance payment, only sending the same request again then writes the email; opening "My Bookings" does not.
 - **How likely**: it needs a network or gateway failure after the save. Not measured.
 - **Proof**: `tests/unit/booking/lost-answers.test.ts`. With the wanted result expected instead, the three tests failed.
 - **Smallest fix (not tried)**: app code only. When the answer is `INTERNAL`, read the saved state, as `savedDecision` (`lib/admin/top-ups.ts`) and `savedCancellation` (`lib/booking/cancel-booking.ts`) do.
+- **Approval needed**: confirming, rejecting and cancelling a receipt booking come from features 004 and 005. The Principle I exception in force covers feature 009 only, so this fix needs a new one.
 
 ### Gap 1 (Low): "deadlock detected" around an overdue hold
 
@@ -45,6 +47,8 @@ A deadlock is two transactions waiting for each other; PostgreSQL stops one with
 - **Reproduce**: the database clock cannot be moved, so on the temporary server both functions were changed to read the time from a table. The InstaPay request passed its check, waited, the hour "started", and it was reserved. Paying from the balance was refused. **This proves where the check is, not how often a real wait crosses the hour.**
 - **How likely**: the request must arrive just before the hour and wait past it. Waits are normally milliseconds.
 - **Smallest fix (not tried)**: after the locks in `booking_create`, refuse with `SLOT_IN_PAST` when the first start is not after `clock_timestamp()`, as migration 011 does. It can share the migration of Gap 1.
+
+**Order of migrations for Gaps 1 and 2**: a new migration would rewrite `booking_create` from the 013 text, so running it also applies the 013 rule. Run 013 first, with the backup and comparison in `security-review.md`, and have the new file's header say it depends on 013.
 
 ## Who writes bookings, sessions and balance
 
@@ -122,7 +126,7 @@ After every race in O, W and E, `tests/helpers/db-invariants.ts` checks: no over
 
 `scripts/mutation-check.ts` removes one guard from the temporary server and runs the race tests until one fails. Two test groups are left out of this check, because they use a booking lock to force the order: removing that lock would fail them without showing any harm. With a guard removed, a call that no longer waits goes on, so the test judges what it did.
 
-**21 of 30 guards: a test fails without them. 9: no test noticed.** The full run (with nothing removed, all passed) gave 18 and 12. Three of the 12 were locks with a job no test checked: both locks of the balance cancellation, and the wallet lock of the entry trigger. A forced-order test was added for each (the last also showed a missing pair, W11 with W3), and those three guards were run again.
+**21 of 30 guards: a test fails without them. 9: no test noticed.** The full run (with nothing removed, all passed) gave 18 and 12. Three of the 12 were locks with a job no test checked: both locks of the balance cancellation, and the wallet lock of the entry trigger. A forced-order test was added for each (the last also showed a missing pair, W11 with W3), and those three guards were run again. A test for a missing pair (the scheduled job and a reservation) was added at the same time. The other 27 guards were not run again after these four tests were added; the 9 that no test noticed come from the full run.
 
 **Without the guard, a call gave a wrong answer or wrong data (9):**
 
