@@ -209,13 +209,15 @@ Rules: [data-model.md](./data-model.md) and [contracts/database-functions.md](./
 
 ## Phase 9: Release Checks and Polish (plan Stage 6)
 
-- [ ] T075 [P] Add the new screens to `media-production/tests/unit/components/accessibility.test.tsx` and run `npm run i18n:check`
+- [X] T075 [P] Add the new screens to `media-production/tests/unit/components/accessibility.test.tsx` and run `npm run i18n:check`
 - [ ] T076 Run every scenario of [quickstart.md](./quickstart.md) on the Supabase project, including 12 and 13, and record results in `specs/009-customer-wallet-balance/release-validation.md`
 - [ ] T077 Run a security review of all changes (access rules, direct database access, file links, repeats, secrets), fix findings, and record them in `specs/009-customer-wallet-balance/security-review.md`
 - [ ] T078 **(owner)** Get the legal and accounting answer about holding customer money, and write it in `specs/009-customer-wallet-balance/release-validation.md`
 - [ ] T079 **(owner)** Verify the email sending domain, set the production email variables, remove `EMAIL_OVERRIDE_RECIPIENT` there, replace the Resend key, set `WALLET_ENABLED=true` only after every other release task has passed, and schedule the expiry and retry jobs (`media-production/vercel.json` or the chosen host)
-- [ ] T080 [P] Add the amendment for wallet payment to `specs/002-booking-payment-lifecycle/spec.md` and `specs/005-cancellation-refund-policy/spec.md`
-- [ ] T081 [P] Fill or remove the outdated and placeholder files in `media-production/src/content/studio/` (the old payment instructions name another account, deposit and hold time)
+- [X] T080 [P] Add the amendment for wallet payment to `specs/002-booking-payment-lifecycle/spec.md` and `specs/005-cancellation-refund-policy/spec.md`
+- [X] T081 [P] Fill or remove the outdated and placeholder files in `media-production/src/content/studio/` (the old payment instructions name another account, deposit and hold time)
+
+**State (2026-11-30)**: T075, T080 and T081 are done. T076: only scenario 12 ran by Claude ([release-validation.md](./release-validation.md)). T077: reviewed, with one High finding open ([security-review.md](./security-review.md)). T078 and T079 are the owner's.
 
 ---
 

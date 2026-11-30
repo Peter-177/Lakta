@@ -9,11 +9,15 @@ Studio booking site, Arabic (RTL) and English. App in `media-production/` (Next.
 - الموقع شغال على Supabase (حجز، إيصال، أدمن، إلغاء، استرداد، إيميلات)، واتجرب من المتصفح.
 - رصيد العميل: طلب الشحن من جوه صفحة "رصيدي"، وشاشة الأدمن للموافقة أو الرفض، خلصوا. `011` و`012` **اتشغّلوا على Supabase** واتأكدنا من صلاحياتهم. والدفع من الرصيد (المرحلة 5) اتكتب واتجرب بالاختبارات، **بس لسه مفيش أي دفع حقيقي على Supabase**. وسجل حركة الرصيد في صفحة "رصيدي" (المرحلة 6) خلص، ولسه ماتشافش في صفحة العميل بحركة حقيقية. وإلغاء حجز الرصيد (المرحلة 7) خلص: المبلغ بيرجع للرصيد على طول، ولسه ماتجربش على Supabase لأن مفيش حجز رصيد هناك. وصفحة الأدمن لرصيد العميل وتسجيل الفلوس الراجعة (المرحلة 8) خلصت، ولسه ماتسجلش أي مبلغ راجع بجد. **وفيه أول شحن حقيقي:** طلب 600 جنيه اتبعت واتوافق عليه على Supabase يوم 2026-11-30 (مش من تجربة Claude).
 - الرصيد مقفول إلا لو `WALLET_ENABLED=true` (مفعّل على جهاز التطوير بس).
-- **وقفنا عند:** الـ6 user stories خلصت. الباقي المرحلة 9 (مراجعة الإصدار والأمان). والدفع والإلغاء والرفض وتسجيل مبلغ راجع لسه ماتجربوش بجد على Supabase.
+- **وقفنا عند:** المرحلة 9 مش مقفولة. مراجعة الأمان لقت **ثغرة عالية**: عميل يقدر يحجز ساعات كتير من غير ما يدفع (برفع أي صورة كإيصال)، ومحتاجة قرار صاحب المشروع. والدفع والإلغاء والرفض وتسجيل مبلغ راجع لسه ماتجربوش بجد على Supabase.
 
 ## Where work stopped
 
-**All six user stories are built** (Phases 3 to 8). **Next, only when asked:** Phase 9, release checks (T075 to T081).
+**All six user stories are built** (Phases 3 to 8). **Phase 9 (release checks) is not closed.**
+
+**Waiting for the owner: how to close the High security finding H1** (`security-review.md`): one customer can hold any number of studio hours at no cost, because an order with any picture as its receipt never expires and does not stop the next one. Recommended: one unpaid or under-review order per customer (a new migration the owner runs). **It blocks release.**
+
+Done in Phase 9: T075, T080, T081. Open: T076 (only quickstart 12 run by Claude), T077 (H1), T078 and T079 (owner): `release-validation.md`.
 
 **First real wallet use (2026-11-30, not run by Claude):** one top-up of 600 was sent and approved on the development database; read only afterwards: one history entry, balance 600, both emails recorded as sent. **Not run there yet:** reject, pay from the balance, cancel, pay back (Quickstart 4 to 11). Claude still needs the owner's permission before running any of them: every wallet row is permanent (the database refuses to remove it, rollback 011 then refuses too, and clearing means the owner switching those triggers off in the SQL Editor).
 
@@ -25,6 +29,7 @@ Phases 5 to 8 are finished in code (`phase5-validation.md` to `phase8-validation
 
 | Work | State |
 |---|---|
+| 009 Phase 9, in part: accessibility checks on the wallet screens and a message check that reads every level (T075); security review with 1 header fix (T077, not closed); amendments to 002 and 005 (T080); 4 unused studio files removed (T081); quickstart 12 | 995 tests, 31 concurrency tests, type check, build passed. `security-review.md`, `release-validation.md` |
 | 009 Phase 8: the admin's customer balance page and recording money paid back (T072 to T074); a list of customers with money; 4 fixes from review and the browser | 978 tests, 31 concurrency tests, type check, build passed. The page looked at with the real 600 balance, read only, posts blocked. **No payment back has been recorded**: `phase8-validation.md` |
 | 009 Phase 7: cancel a balance booking (T067 to T069, T071); receipt wording removed from cancelled balance bookings; 2 fixes from review | 894 tests, 31 concurrency tests, type check, build passed. The amounts function checked read only on Supabase; the screen looked at with made-up markup only. **No real cancellation has run**: `phase7-validation.md` |
 | 009 Phase 6: balance history on "My Balance" (T064 to T066); 1 older flaky test fixed | 818 tests, 31 concurrency tests, type check, build passed. Empty history checked read only in a browser; four made-up entries looked at in the browser only. `phase6-validation.md` |
@@ -37,12 +42,16 @@ Phases 5 to 8 are finished in code (`phase5-validation.md` to `phase8-validation
 | 009 Phase 4: admin approves or rejects a top-up, private receipt link, customer emails (T053 to T057); the top-up form moved inside "My Balance" (owner request); 1 fix from review (a lost answer left the customer without an email) | 700 tests, 31 concurrency tests, type check, lint, build passed. The screens load on the real database (read only: `stage2-validation.md`). One real request and approval ran there later on 2026-11-30 (above) |
 | 009 Phase 3: customer asks to top up, "My Balance", studio email (T047 to T052), then 2 fixes from a code review | 629 tests, 31 concurrency tests, type check, lint, build passed. Not tried with data in a browser (needs T044) |
 
-**72 of 81 tasks** are done in `specs/009-customer-wallet-balance/tasks.md`. Remote database: migrations 001 to 012.
+**75 of 81 tasks** are done in `specs/009-customer-wallet-balance/tasks.md`. Remote database: migrations 001 to 012.
 
 ## Open
 
 | Item | Who |
 |---|---|
+| **H1 (High, blocks release):** studio hours can be held without paying (`security-review.md`) | Owner decides |
+| L1: an admin can approve or pay back their own balance; refuse it, or accept it | Owner decides |
+| Turn on bot protection in Clerk for production (off on development; sign-up is open) | Owner |
+| Write the studio directions and preparation guidelines (`media-production/src/content/studio/`); emails say "contact the studio" until then | Owner |
 | T044: security advisors (above) | Owner |
 | Decide: should a very large approval, far above what the customer wrote, be blocked or confirmed twice? Today only the confirmation step and its warning protect against an extra zero | Owner |
 | Small review findings left open in Phase 7: listed at the end of `phase7-validation.md` | Later |
@@ -62,7 +71,7 @@ Phases 5 to 8 are finished in code (`phase5-validation.md` to `phase8-validation
 | Clear the test data before real customers: 5 bookings and their receipts (counted 2026-11-30), and the 600 top-up, whose rows are permanent | Before release |
 | Delete the unused `media-production/src/components/ui/week-table-calendar.tsx` (a removal by Claude was blocked) | Owner |
 | Not tried: sign-in and sign-up screens, most pages on phones, browsers other than Chromium | Before release |
-| Phase 9 (T075 to T081): release checks, security review, legal question about holding customer money, verified email domain, scheduled jobs | Later |
+| T078 and T079: legal question about holding customer money, verified email domain, production settings, the email retry job (hold expiry already runs in the database, migration 008) | Owner |
 
 **Real customers use the wallet only after Phase 9.**
 
@@ -82,5 +91,6 @@ From `media-production/`, in PowerShell (Vitest can fail from Git Bash): `npm ru
 
 - `specs/009-customer-wallet-balance/tasks.md`: the task list and its rules.
 - `specs/009-customer-wallet-balance/research.md`: decisions and remote checks.
+- `specs/009-customer-wallet-balance/security-review.md` and `release-validation.md`: open findings and what has run.
 - `specs/009-customer-wallet-balance/phase8-validation.md`, `phase7-validation.md`, `phase6-validation.md`, `phase5-validation.md` and `stage2-validation.md`: what is proven and what is not.
 - `media-production/CLAUDE.md`: how the code is organised.
