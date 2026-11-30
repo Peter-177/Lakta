@@ -24,7 +24,16 @@ In each phase the new tests were run first and failed before the code existed.
 - **Before T044** (`db/before-wallet-migrations.test.ts`): with 011 and 012 rolled back, the studio and bookings are still read, and booking emails and their retries are still recorded.
 - **Rollbacks**: 011 and 012 apply, roll back and apply again. 011 refuses while 012 is applied or while the wallet holds anything. Apart from one added refusal, `booking_cancel` in 011 is the text of 007.
 
-## Not done
+## Applied to Supabase, 2026-11-30
+
+The owner ran 011 and 012. Claude checked through the API, without changing any row (calls that are refused before any write, reads, and updates that match nothing): 27 of 27 checks passed.
+
+- With the server key, `wallet_topup_request`, `wallet_topup_approve`, `wallet_topup_reject`, `booking_pay_with_balance`, `booking_cancel_balance`, `wallet_pay_back` and `booking_cancel` accept the argument names and answer with their own refusal. `booking_balance_cancellation` returns everything at the deadline moment.
+- The public key is refused (`42501`) on those 7 functions and on reading the 3 wallet tables; it reads no studio row.
+- The server key reads the 3 wallet tables and is refused (`42501`) on updating them. All 3 had 0 rows. The hourly price is 200. Email records have `topup_id`.
+- **Not checked**: the security advisors and function bodies (the Supabase MCP tool needs signing in), and no successful money action has run on Supabase.
+
+## Not done when this stage was written
 
 - **T044**: 011 and 012 are not on Supabase. Nothing in this stage was tried there. The new functions have not been called through the real API.
 - No screen or server action uses the wallet yet (Phase 3 onwards).

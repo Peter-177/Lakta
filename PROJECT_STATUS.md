@@ -7,20 +7,17 @@ Studio booking site, Arabic (RTL) and English. App in `media-production/` (Next.
 ## ملخص بالعربي
 
 - الموقع شغال على Supabase (حجز، إيصال، أدمن، إلغاء، استرداد، إيميلات)، واتجرب من المتصفح.
-- رصيد العميل: القاعدة وشاشات طلب الشحن خلصوا على الجهاز. **القاعدة لسه مش على Supabase**، ولسه مفيش شاشة أدمن للموافقة، ولا دفع من الرصيد.
+- رصيد العميل: طلب الشحن من جوه صفحة "رصيدي"، وشاشة الأدمن للموافقة أو الرفض، خلصوا. `011` و`012` **اتشغّلوا على Supabase** واتأكدنا من صلاحياتهم. **لسه مفيش دفع من الرصيد**.
 - الرصيد مقفول إلا لو `WALLET_ENABLED=true` (مفعّل على جهاز التطوير بس).
-- **وقفنا عند:** صاحب المشروع يشغّل `011` وبعدين `012` في Supabase SQL Editor (T044). وبعدها شاشة الأدمن (المرحلة 4).
+- **وقفنا عند:** تجربة الشحن والموافقة بجد على Supabase، ومحتاجة موافقة صاحب المشروع، لأن سجلات الرصيد مابتتمسحش من الموقع.
 
 ## Where work stopped
 
-**Waiting for the owner: T044.** Run `media-production/supabase/migrations/011_wallet.sql`, then `012_wallet_notifications.sql`, in the Supabase SQL Editor of the development project. If 011 fails, do not run 012.
-Checked read only on 2026-11-26: **neither is applied yet.**
+**Waiting for the owner: permission to try the wallet on the development database** (Quickstart 1 to 4: request, approve, reject). Any top-up row is permanent: the database refuses to remove requests and history entries, and rollback 011 then refuses too. Clearing them later means the owner switching those triggers off in the SQL Editor.
 
-After the owner says it is done: verify read only (function rights, row level security, security advisors), try the new functions through the real API, record it in `stage2-validation.md`, mark T044.
+011 and 012 are applied (2026-11-30) and passed 27 API checks: `stage2-validation.md`. **Still to do for T044**: recheck the Supabase security advisors (dashboard, or sign the Supabase tool in with `/mcp`).
 
-Checked again over the API on 2026-11-30: still not applied. Until then the wallet pages show "balance not available".
-
-**Then, only after asking:** Phase 4, the admin reviews a top-up (T053 to T057). Live trial of Quickstart 1 and 2 also waits for T044.
+**Then, only after asking:** Phase 5, booking paid from the balance (T058 to T063).
 
 ## Done
 
@@ -31,15 +28,18 @@ Checked again over the API on 2026-11-30: still not applied. Until then the wall
 | 009 Stage 1: app moved from a local JSON file to Supabase (T001 to T013, T015 to T030) | Tried end to end in a browser: `stage1-validation.md` |
 | UI gaps from that run: cancel link (T070), refund recording screen, cancel page wording | Fixed and tried in a browser |
 | 009 Stage 2: wallet core, migrations 011 and 012, wallet reads (T031 to T043, T045, T046) | Local only: 543 tests and 31 concurrency tests passed. `stage2-validation.md` |
+| 009 Phase 4: admin approves or rejects a top-up, private receipt link, customer emails (T053 to T057); the top-up form moved inside "My Balance" (owner request); 1 fix from review (a lost answer left the customer without an email) | 700 tests, 31 concurrency tests, type check, lint, build passed. Not tried with data in a browser |
 | 009 Phase 3: customer asks to top up, "My Balance", studio email (T047 to T052), then 2 fixes from a code review | 629 tests, 31 concurrency tests, type check, lint, build passed. Not tried with data in a browser (needs T044) |
 
-**51 of 81 tasks** are done in `specs/009-customer-wallet-balance/tasks.md`. Remote database: migrations 001 to 010.
+**56 of 81 tasks** are done in `specs/009-customer-wallet-balance/tasks.md`. Remote database: migrations 001 to 012.
 
 ## Open
 
 | Item | Who |
 |---|---|
-| T044 (above) | Owner |
+| T044: security advisors (above) | Owner |
+| Decide: should a very large approval, far above what the customer wrote, be blocked or confirmed twice? Today only the confirmation step and its warning protect against an extra zero | Owner |
+| Small review findings left open in Phase 4: receipt links stop after 15 minutes on an open admin page with no hint; the Arabic rejection subject has no studio name; the admin does not see the new balance after approving; admin menu labels are not in the message files; an unknown retry type is dropped without a log line; the confirm step has no guard test for a missing amount (not reachable today) | Later |
 | Small review findings left open in Phase 3: old approval or rejection box has no date; a refused second request gives no message; a receipt file can be left unused in storage after a lost reply; menu labels are not in the message files; no fallback text for an unknown form error; admin email has no date; booking payment page not re-checked in a browser | Later |
 | `graphify-out/` has not read the documents changed on 2026-11-30 (`/graphify . --update`, costs tokens) | Optional |
 | T014: remote migration history does not match the files. **Do not run `supabase db push`.** | Owner |

@@ -93,7 +93,7 @@ Rules: [data-model.md](./data-model.md) and [contracts/database-functions.md](./
 - [X] T041 Write `media-production/tests/concurrency/wallet.test.ts` with every race in [quickstart.md](./quickstart.md) "Concurrency", each run many times, ending with the balance-equals-history check
 - [X] T042 Write failing tests in `media-production/tests/integration/email/wallet-notifications-schema.test.ts`, then create `media-production/supabase/migrations/012_wallet_notifications.sql` with `data-model.md` `notification_logs.booking_id` (now optional), `notification_logs.topup_id` and the three new types
 - [X] T043 [P] Create `media-production/supabase/rollbacks/012_wallet_notifications_rollback.sql`
-- [ ] T044 **(owner)** Run `011_wallet.sql` and then `012_wallet_notifications.sql` in the SQL Editor; then check row level security and the security advisors again
+- [ ] T044 **(owner)** Run `011_wallet.sql` and then `012_wallet_notifications.sql` in the SQL Editor; then check row level security and the security advisors again (applied by the owner and checked through the API on 2026-11-30; the security advisors are still to be rechecked)
 - [X] T045 Add wallet types in `media-production/src/lib/wallet/types.ts` and wallet reads in `media-production/src/lib/db/queries.ts`, and add the three new email types to `media-production/src/types/notifications.ts` and the email record code in `src/lib/email/send-notification.ts` (a record belongs to a booking or a top-up)
 - [X] T046 Run `npx vitest run` and `npm run test:db` in `media-production/` and record the results in `specs/009-customer-wallet-balance/stage2-validation.md`
 
@@ -126,13 +126,15 @@ Rules: [data-model.md](./data-model.md) and [contracts/database-functions.md](./
 
 **Independent test**: Quickstart 3 and 4.
 
-- [ ] T053 [P] [US2] Write failing tests in `media-production/tests/unit/admin/top-up-review.test.ts`: non-admin refused for every action and receipt link, received amount differs from stated, used reference, already decided, blank reason, email failure changes nothing
-- [ ] T054 [US2] Implement `getTopUpQueue` (oldest first, signed receipt link), `approveTopUp` and `rejectTopUp` in `media-production/src/lib/admin/top-ups.ts`
-- [ ] T055 [US2] Build `media-production/src/app/[locale]/admin/top-ups/page.tsx` and `src/components/admin/top-up-actions.tsx` with the receipt viewer, a deliberate confirmation showing the amount to add, and both languages
-- [ ] T056 [P] [US2] Add the `customer_topup_approved` and `customer_topup_rejected` emails to `media-production/src/lib/email/templates.ts` and `notify-wallet.ts`, with tests in the customer's language; make the retry job rebuild and resend them
-- [ ] T057 [US2] Add the admin link to "Top-ups" in `media-production/src/app/[locale]/page.tsx` and `src/components/admin/admin-ui.tsx`
+- [X] T053 [P] [US2] Write failing tests in `media-production/tests/unit/admin/top-up-review.test.ts`: non-admin refused for every action and receipt link, received amount differs from stated, used reference, already decided, blank reason, email failure changes nothing
+- [X] T054 [US2] Implement `getTopUpQueue` (oldest first, signed receipt link), `approveTopUp` and `rejectTopUp` in `media-production/src/lib/admin/top-ups.ts`
+- [X] T055 [US2] Build `media-production/src/app/[locale]/admin/top-ups/page.tsx` and `src/components/admin/top-up-actions.tsx` with the receipt viewer, a deliberate confirmation showing the amount to add, and both languages
+- [X] T056 [P] [US2] Add the `customer_topup_approved` and `customer_topup_rejected` emails to `media-production/src/lib/email/templates.ts` and `notify-wallet.ts`, with tests in the customer's language; make the retry job rebuild and resend them
+- [X] T057 [US2] Add the admin link to "Top-ups" in `media-production/src/app/[locale]/page.tsx` and `src/components/admin/admin-ui.tsx`
 
 **Checkpoint**: Quickstart 3 and 4 pass.
+
+**State (2026-11-30)**: Quickstart 3 and 4 are covered by automated tests only. They have not been run on the Supabase project.
 
 ---
 
