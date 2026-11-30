@@ -5,7 +5,7 @@ import { useId, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ProofUploader } from '@/components/ui/proof-uploader/ProofUploader';
 import { submitTopUp, type SubmitTopUpError } from '@/lib/wallet/submit-top-up';
-import { normalizeDigits } from '@/lib/i18n/normalize-digits';
+import { wholePounds } from '@/lib/wallet/amount';
 
 export interface TopUpFormLabels {
   amountLabel: string;
@@ -57,8 +57,8 @@ export function TopUpForm({ locale, labels }: { locale: 'ar' | 'en'; labels: Top
   const send = async (file: File) => {
     setUploadError(null);
     // The server checks again. This only saves a wasted upload.
-    const digits = normalizeDigits(amount).trim();
-    if (!/^\d{1,7}$/.test(digits) || Number(digits) < 1) {
+    const pounds = wholePounds(amount);
+    if (pounds === null) {
       setUploadError(labels.invalidAmount);
       return;
     }
@@ -66,7 +66,7 @@ export function TopUpForm({ locale, labels }: { locale: 'ar' | 'en'; labels: Top
     setIsUploading(true);
     try {
       const formData = new FormData();
-      formData.append('amount', digits);
+      formData.append('amount', String(pounds));
       formData.append('locale', locale);
       formData.append('file', file);
       const result = await submitTopUp(formData);

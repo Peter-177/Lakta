@@ -33,6 +33,13 @@ export interface BookingFunctionArgs {
   };
   refund_complete: { p_refund_id: string; p_admin_id: string; p_reference: string };
   /** Migration 011. */
+  wallet_topup_approve: {
+    p_topup_id: string;
+    p_admin_id: string;
+    p_received_amount: number;
+    p_reference: string;
+  };
+  wallet_topup_reject: { p_topup_id: string; p_admin_id: string; p_reason: string };
   wallet_topup_request: {
     p_customer_id: string;
     p_customer_name: string | null;

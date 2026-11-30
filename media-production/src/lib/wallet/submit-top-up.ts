@@ -9,8 +9,8 @@ import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { callBookingFunction } from '@/lib/booking/rpc';
 import { inspectProofFile, MAX_PROOF_BYTES } from '@/lib/booking/proof-file';
 import { PROOF_BUCKET } from '@/lib/booking/proof-id';
-import { normalizeDigits } from '@/lib/i18n/normalize-digits';
 import { queueTopUpNotification } from '@/lib/email/notify-wallet';
+import { wholePounds } from './amount';
 import { walletEnabled } from './enabled';
 
 export type SubmitTopUpError =
@@ -25,15 +25,6 @@ export type SubmitTopUpError =
   | 'INTERNAL';
 
 export type SubmitTopUpResult = { ok: true } | { ok: false; error: SubmitTopUpError };
-
-/** Whole pounds, 1 to 9,999,999, typed with Western or Arabic digits. */
-function wholePounds(value: FormDataEntryValue | null): number | null {
-  if (typeof value !== 'string') return null;
-  const digits = normalizeDigits(value).trim();
-  if (!/^\d{1,7}$/.test(digits)) return null;
-  const amount = Number(digits);
-  return amount >= 1 ? amount : null;
-}
 
 /** Whether the request with this receipt was saved. Null when that cannot be read. */
 async function savedRequest(storagePath: string) {
