@@ -3,9 +3,16 @@ import { join } from 'path';
 
 const root = join(process.cwd(), 'messages');
 
+/** Every message, by its full path: a key can be missing at any depth. */
+function paths(node: object, prefix = ''): string[] {
+  return Object.entries(node).flatMap(([key, value]) =>
+    value && typeof value === 'object' ? paths(value, `${prefix}${key}.`) : [`${prefix}${key}`],
+  );
+}
+
 function loadKeys(locale: string): Set<string> {
   const raw = readFileSync(join(root, `${locale}.json`), 'utf-8');
-  return new Set(Object.keys(JSON.parse(raw)));
+  return new Set(paths(JSON.parse(raw)));
 }
 
 const arKeys = loadKeys('ar');
