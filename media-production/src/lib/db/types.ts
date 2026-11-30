@@ -61,6 +61,10 @@ export interface Booking {
   updated_at: string;
 }
 
+/** What was taken from the balance, or null for a booking paid by receipt (009). */
+export const paidFromBalanceOf = (booking: Booking): number | null =>
+  booking.payment_method === 'balance' ? booking.total_paid_egp : null;
+
 export interface PaymentProof {
   id: string;
   booking_id: string;

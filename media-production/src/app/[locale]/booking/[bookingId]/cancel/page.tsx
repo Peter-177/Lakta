@@ -30,6 +30,10 @@ export default async function CancelBookingPage({
       NOT_AUTHORIZED: { ar: 'غير مصرح لك', en: 'Not authorized' },
       NOT_CONFIRMED: { ar: 'لا يمكن إلغاء هذا الحجز في وضعه الحالي', en: 'Booking cannot be cancelled in its current state' },
       SESSION_STARTED: { ar: 'لا يمكن إلغاء حجز بعد بدء الجلسة', en: 'Cannot cancel a booking after the session has started' },
+      BALANCE_CANCEL_UNAVAILABLE: {
+        ar: 'إلغاء حجز مدفوع من الرصيد من الموقع لسه مش متاح. تواصل مع الاستوديو.',
+        en: 'Cancelling a booking paid from your balance is not available on the site yet. Contact the studio.',
+      },
       INTERNAL: { ar: 'خطأ داخلي', en: 'Internal error' },
     };
     const msg = errorMessages[result.error] ?? { ar: result.error, en: result.error };

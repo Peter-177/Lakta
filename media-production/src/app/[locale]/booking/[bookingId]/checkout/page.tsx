@@ -55,7 +55,14 @@ export default async function CheckoutPage({
 
   // Payment instructions are only for a booking that is still waiting to be paid.
   if (booking.status !== 'awaiting_payment' || !booking.expiresAtUtc) {
-    return <SettledBooking locale={safeLocale} status={booking.status} summary={<BookingSummary booking={booking} locale={safeLocale} />} />;
+    return (
+      <SettledBooking
+        locale={safeLocale}
+        status={booking.status}
+        paidFromBalanceEgp={booking.paidFromBalanceEgp}
+        summary={<BookingSummary booking={booking} locale={safeLocale} />}
+      />
+    );
   }
 
   // Never substitute a made-up account: money would go to the wrong place.
@@ -121,14 +128,23 @@ function Notice({ locale, message }: { locale: 'ar' | 'en'; message: string }) {
 function SettledBooking({
   locale,
   status,
+  paidFromBalanceEgp,
   summary,
 }: {
   locale: 'ar' | 'en';
   status: BookingStatus;
+  paidFromBalanceEgp: number | null;
   summary: React.ReactNode;
 }) {
   const isAr = locale === 'ar';
   const isConfirmed = status === 'confirmed';
+  const paid = paidFromBalanceEgp === null ? null : formatEgp(paidFromBalanceEgp, locale);
+  const thanks =
+    paid === null
+      ? isAr ? 'تم استلام العربون. نشوفك في الاستوديو.' : 'We received your deposit. See you at the studio.'
+      : isAr
+        ? `اتدفع ${paid} من رصيدك. نشوفك في الاستوديو.`
+        : `You paid ${paid} from your balance. See you at the studio.`;
   const title = isConfirmed
     ? isAr ? 'حجزك مؤكد' : 'Your booking is confirmed'
     : status.startsWith('cancelled')
@@ -144,9 +160,7 @@ function SettledBooking({
       >
         <h1 className="text-2xl font-bold text-text-primary">{title}</h1>
         {isConfirmed && (
-          <p className="mt-2 text-sm text-text-secondary">
-            {isAr ? 'تم استلام العربون. نشوفك في الاستوديو.' : 'We received your deposit. See you at the studio.'}
-          </p>
+          <p className="mt-2 text-sm text-text-secondary">{thanks}</p>
         )}
       </div>
       {summary}

@@ -129,6 +129,7 @@ export function BookingRow({
   customerName,
   sessions,
   depositAmountEgp,
+  paidFromBalanceEgp = null,
   note,
 }: {
   locale: Locale;
@@ -138,6 +139,8 @@ export function BookingRow({
   customerName: string | null;
   sessions: TimeRange[];
   depositAmountEgp: number;
+  /** Set for a booking paid from the balance. The review queue holds receipts only. */
+  paidFromBalanceEgp?: number | null;
   note?: React.ReactNode;
 }) {
   const isAr = locale === 'ar';
@@ -166,7 +169,10 @@ export function BookingRow({
                 {isAr ? `مواعيد أخرى: ${formatCount(more, locale)} · ` : `+${more} more · `}
               </span>
             )}
-            {formatHours(totalHours(sessions), locale)} · {formatMoney(depositAmountEgp, locale)}
+            {formatHours(totalHours(sessions), locale)} ·{' '}
+            {paidFromBalanceEgp !== null
+              ? `${isAr ? 'من الرصيد' : 'Paid from balance'} ${formatMoney(paidFromBalanceEgp, locale)}`
+              : `${isAr ? 'العربون' : 'Deposit'} ${formatMoney(depositAmountEgp, locale)}`}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2 sm:flex-col sm:items-end">

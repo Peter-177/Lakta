@@ -192,8 +192,13 @@ function BookingCard({
       <div className="flex flex-col gap-3 border-t border-border-subtle pt-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <p className="text-sm text-text-secondary">
-            {formatHours(totalHours(booking.sessions), locale)} · {isAr ? 'العربون' : 'Deposit'}{' '}
-            <span className="font-bold text-text-primary">{formatEgp(booking.depositAmountEgp, locale)}</span>
+            {formatHours(totalHours(booking.sessions), locale)} ·{' '}
+            {booking.paidFromBalanceEgp !== null
+              ? isAr ? 'اتدفع من رصيدك' : 'Paid from your balance'
+              : isAr ? 'العربون' : 'Deposit'}{' '}
+            <span className="font-bold text-text-primary">
+              {formatEgp(booking.paidFromBalanceEgp ?? booking.depositAmountEgp, locale)}
+            </span>
           </p>
           {unpaid && booking.expiresAtUtc && (
             <p className="mt-1 text-xs font-medium text-warning">{deadlineText(booking.expiresAtUtc, locale)}</p>

@@ -65,20 +65,24 @@ export default async function AdminDashboardPage({
   const cards = [
     {
       label: isAr ? 'إيصالات تنتظر المراجعة' : 'Pending proofs',
-      hint: isAr ? 'تحتاج قرارك' : 'Need your decision',
+      hint: isAr ? 'إيصالات إنستاباي محتاجة قرارك' : 'InstaPay receipts that need your decision',
       count: stats?.proof_uploaded,
       href: `/${locale}/admin`,
       accent: (stats?.proof_uploaded ?? 0) > 0 ? 'text-warning' : 'text-text-primary',
     },
     {
       label: isAr ? 'جلسات اليوم' : "Today's sessions",
-      hint: isAr ? 'مؤكدة في يوم العمل الحالي' : 'Confirmed for the current operating day',
+      hint: isAr
+        ? 'مؤكدة في يوم العمل الحالي، من حجوزات الإيصال والرصيد'
+        : 'Confirmed for the current operating day, receipt and balance bookings',
       count: stats?.todaysSessions,
       accent: 'text-text-primary',
     },
     {
       label: isAr ? 'المؤكد هذا الأسبوع' : 'Confirmed this week',
-      hint: isAr ? 'من السبت إلى الجمعة' : 'Saturday to Friday',
+      hint: isAr
+        ? 'من السبت إلى الجمعة، من حجوزات الإيصال والرصيد'
+        : 'Saturday to Friday, receipt and balance bookings',
       count: stats?.confirmedThisWeek,
       accent: 'text-success',
     },
@@ -187,6 +191,7 @@ export default async function AdminDashboardPage({
                   customerName={booking.customerName}
                   sessions={booking.sessions}
                   depositAmountEgp={booking.depositAmountEgp}
+                  paidFromBalanceEgp={booking.paidFromBalanceEgp}
                 />
               ))}
             </ul>

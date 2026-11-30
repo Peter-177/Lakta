@@ -25,6 +25,8 @@ export type CancelBookingError =
   | 'OUTCOME_CHANGED'
   | 'INSTAPAY_DESTINATION_REQUIRED'
   | 'INVALID_INSTAPAY_DESTINATION'
+  /** Paid from the balance: this path refunds receipts only. */
+  | 'NOT_RECEIPT_BOOKING'
   | 'INTERNAL';
 
 export type CancelBookingResult =

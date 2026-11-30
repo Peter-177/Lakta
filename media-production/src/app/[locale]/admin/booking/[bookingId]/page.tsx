@@ -59,6 +59,8 @@ export default async function AdminBookingDetailPage({
     .join(isAr ? '، ' : ', ');
   const duration = formatHours(totalHours(booking.sessions), safeLocale);
   const deposit = formatMoney(booking.depositAmountEgp, safeLocale);
+  const fromBalance =
+    booking.paidFromBalanceEgp === null ? null : formatMoney(booking.paidFromBalanceEgp, safeLocale);
   const currentProof = booking.proofHistory.find((p) => p.isCurrent);
   const earlierProofs = booking.proofHistory.filter((p) => !p.isCurrent);
 
@@ -70,6 +72,7 @@ export default async function AdminBookingDetailPage({
     proof_uploaded: isAr ? 'رفع إيصال' : 'Receipt uploaded',
     cancelled: isAr ? 'إلغاء العميل للحجز' : 'Cancelled by the customer',
     refund_completed: isAr ? 'تسجيل الاسترداد' : 'Refund recorded',
+    paid_from_balance: isAr ? 'دفع من الرصيد وتأكيد الحجز' : 'Paid from balance, booking confirmed',
   };
   const emptyProofMessage =
     booking.status === 'awaiting_payment'
@@ -99,8 +102,12 @@ export default async function AdminBookingDetailPage({
 
             <dl className="mt-4 divide-y divide-border-subtle border-t border-border-subtle text-sm">
               <div className="flex justify-between gap-3 py-2.5">
-                <dt className="text-text-muted">{isAr ? 'العربون المطلوب' : 'Deposit due'}</dt>
-                <dd className="font-bold text-success">{deposit}</dd>
+                <dt className="text-text-muted">
+                  {fromBalance !== null
+                    ? isAr ? 'مدفوع من الرصيد' : 'Paid from balance'
+                    : isAr ? 'العربون المطلوب' : 'Deposit due'}
+                </dt>
+                <dd className="font-bold text-success">{fromBalance ?? deposit}</dd>
               </div>
               {booking.customerPhone && (
                 <div className="flex justify-between gap-3 py-2.5">
@@ -168,34 +175,44 @@ export default async function AdminBookingDetailPage({
         </aside>
 
         <div className="flex min-w-0 flex-col gap-5 lg:order-1">
-          <section className={cardClass}>
-            <div className="mb-3 flex items-center justify-between gap-3">
-              <h2 className="text-base font-bold text-text-primary">{isAr ? 'إيصال الدفع' : 'Payment receipt'}</h2>
-              {currentProof && (
-                <a href={currentProof.viewUrl} target="_blank" rel="noreferrer" className="text-sm text-accent-violet hover:underline">
-                  {isAr ? 'فتح بالحجم الكامل' : 'Open full size'}
-                </a>
-              )}
-            </div>
-            {currentProof ? (
-              <>
-                {/* A private, short-lived link: next/image must not fetch or cache it. */}
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={currentProof.viewUrl}
-                  alt={isAr ? 'صورة إيصال الدفع' : 'Payment receipt image'}
-                  className="max-h-[36rem] w-full rounded-xl border border-border-subtle bg-bg-base object-contain"
-                />
-                <p className="mt-2 text-xs text-text-muted">
-                  {isAr ? 'رُفع' : 'Uploaded'} {formatStamp(currentProof.uploadedAt, safeLocale)}
-                </p>
-              </>
-            ) : (
-              <p className="rounded-xl border border-dashed border-border-default px-4 py-12 text-center text-sm text-text-muted">
-                {emptyProofMessage}
+          {fromBalance !== null ? (
+            <section className={cardClass}>
+              <p className="text-sm text-text-secondary">
+                {isAr
+                  ? 'اتدفع كامل من رصيد العميل واتأكد على طول. مفيش إيصال للحجز ده.'
+                  : 'Paid in full from the customer’s balance and confirmed at once. No receipt for this booking.'}
               </p>
-            )}
-          </section>
+            </section>
+          ) : (
+            <section className={cardClass}>
+              <div className="mb-3 flex items-center justify-between gap-3">
+                <h2 className="text-base font-bold text-text-primary">{isAr ? 'إيصال الدفع' : 'Payment receipt'}</h2>
+                {currentProof && (
+                  <a href={currentProof.viewUrl} target="_blank" rel="noreferrer" className="text-sm text-accent-violet hover:underline">
+                    {isAr ? 'فتح بالحجم الكامل' : 'Open full size'}
+                  </a>
+                )}
+              </div>
+              {currentProof ? (
+                <>
+                  {/* A private, short-lived link: next/image must not fetch or cache it. */}
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={currentProof.viewUrl}
+                    alt={isAr ? 'صورة إيصال الدفع' : 'Payment receipt image'}
+                    className="max-h-[36rem] w-full rounded-xl border border-border-subtle bg-bg-base object-contain"
+                  />
+                  <p className="mt-2 text-xs text-text-muted">
+                    {isAr ? 'رُفع' : 'Uploaded'} {formatStamp(currentProof.uploadedAt, safeLocale)}
+                  </p>
+                </>
+              ) : (
+                <p className="rounded-xl border border-dashed border-border-default px-4 py-12 text-center text-sm text-text-muted">
+                  {emptyProofMessage}
+                </p>
+              )}
+            </section>
+          )}
 
           {earlierProofs.length > 0 && (
             <section className={cardClass}>
@@ -221,7 +238,7 @@ export default async function AdminBookingDetailPage({
                   <li key={entry.id} className="relative">
                     <span
                       aria-hidden="true"
-                      className={`absolute -start-[1.3rem] top-1.5 h-2 w-2 rounded-full ${entry.action === 'confirmed' ? 'bg-success' : entry.action === 'rejected' || entry.action === 'cancelled' ? 'bg-error' : 'bg-neutral-500'}`}
+                      className={`absolute -start-[1.3rem] top-1.5 h-2 w-2 rounded-full ${entry.action === 'confirmed' || entry.action === 'paid_from_balance' ? 'bg-success' : entry.action === 'rejected' || entry.action === 'cancelled' ? 'bg-error' : 'bg-neutral-500'}`}
                     />
                     <p className="text-sm font-semibold text-text-primary">{actionLabels[entry.action] ?? entry.action}</p>
                     <p className="text-xs text-text-muted">{formatStamp(entry.createdAt, safeLocale)}</p>

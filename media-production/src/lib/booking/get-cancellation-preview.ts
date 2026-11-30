@@ -16,7 +16,17 @@ export interface CancellationPreview {
 
 export type GetCancellationPreviewResult =
   | { ok: true; preview: CancellationPreview }
-  | { ok: false; error: 'NOT_AUTHORIZED' | 'NOT_FOUND' | 'NOT_CONFIRMED' | 'SESSION_STARTED' | 'INTERNAL' };
+  | {
+      ok: false;
+      error:
+        | 'NOT_AUTHORIZED'
+        | 'NOT_FOUND'
+        | 'NOT_CONFIRMED'
+        | 'SESSION_STARTED'
+        /** Paid from the balance: the site cannot cancel it before Phase 7 (009). */
+        | 'BALANCE_CANCEL_UNAVAILABLE'
+        | 'INTERNAL';
+    };
 
 export async function getCancellationPreview(input: {
   bookingId: string;
@@ -49,6 +59,11 @@ export async function getCancellationPreview(input: {
   const now = new Date();
   if (new Date(booking.slot_start_utc) <= now) {
     return { ok: false, error: 'SESSION_STARTED' };
+  }
+
+  // The preview below promises an InstaPay refund, which a balance booking never gets.
+  if (booking.payment_method === 'balance') {
+    return { ok: false, error: 'BALANCE_CANCEL_UNAVAILABLE' };
   }
 
   const isRefundable =

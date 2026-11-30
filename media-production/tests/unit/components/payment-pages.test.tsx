@@ -37,6 +37,7 @@ function seed(over: Partial<BookingForCheckout> = {}) {
       slotEndUtc: '2030-12-07T09:00:00.000Z',
       sessions: [{ startUtc: '2030-12-07T06:00:00.000Z', endUtc: '2030-12-07T09:00:00.000Z' }],
       depositAmountEgp: 300,
+      paidFromBalanceEgp: null,
       expiresAtUtc: new Date(Date.now() + 12 * 3_600_000).toISOString(),
       referenceCode: 'LK-ABC123',
       rejectionCount: 0,

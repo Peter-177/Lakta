@@ -54,8 +54,14 @@ export function BookingSummary({ booking, locale }: { booking: BookingForCheckou
           <dd className="font-semibold text-text-primary">{formatHours(totalHours(booking.sessions), locale)}</dd>
         </div>
         <div className="flex justify-between gap-3 pt-2.5">
-          <dt className="text-text-muted">{isAr ? 'العربون' : 'Deposit'}</dt>
-          <dd className="font-bold text-success">{formatEgp(booking.depositAmountEgp, locale)}</dd>
+          <dt className="text-text-muted">
+            {booking.paidFromBalanceEgp !== null
+              ? isAr ? 'اتدفع من رصيدك' : 'Paid from your balance'
+              : isAr ? 'العربون' : 'Deposit'}
+          </dt>
+          <dd className="font-bold text-success">
+            {formatEgp(booking.paidFromBalanceEgp ?? booking.depositAmountEgp, locale)}
+          </dd>
         </div>
       </dl>
     </section>
