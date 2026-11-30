@@ -119,6 +119,70 @@ export function renderTopUpRejectedEmail(decision: { locale: Locale; reason: str
   };
 }
 
+const section = (locale: Locale, title: string, text: string | null | undefined) =>
+  `<h3>${title}</h3>${paragraph(
+    text
+      ? multiline(text)
+      : locale === 'ar'
+        ? 'يرجى التواصل مع الاستوديو للحصول على التفاصيل.'
+        : 'Please contact the studio for details.',
+  )}`;
+
+/** A booking paid from the balance: the full price was taken, and cancelling returns money to it. */
+function balanceConfirmation(
+  payload: NotificationPayload,
+  paid: NonNullable<NotificationPayload['balancePayment']>,
+  parts: {
+    locale: Locale;
+    referenceLine: string;
+    sessionLine: string;
+    bookingUrl: string;
+    when: (utc: string) => string;
+  },
+): RenderedEmail {
+  const { locale } = parts;
+  const isAr = locale === 'ar';
+  const money = (amount: number) => escapeHtml(formatEgp(amount, locale));
+  // A late cancellation keeps the deposit part, 100 EGP per hour (009 FR-020).
+  const kept = payload.depositAmountEgp ?? 0;
+  const total = money(paid.totalPaidEgp);
+  const back = money(paid.totalPaidEgp - kept);
+  const deadline = payload.freeCancellationDeadlineUtc;
+  const terms = deadline
+    ? [
+        isAr
+          ? `لو لغيت لحد المهلة، الـ${total} كلها ترجع لرصيدك. بعد المهلة بيتخصم ${money(kept)} ويرجع ${back} لرصيدك.`
+          : `If you cancel by the deadline, the full ${total} returns to your balance. After the deadline ${money(kept)} is kept and ${back} returns to your balance.`,
+        `${isAr ? 'استرداد كامل لو لغيت قبل' : 'Full return if you cancel by'}: ${parts.when(deadline)}`,
+      ]
+    : [
+        isAr
+          ? `مفيش فترة إلغاء مجاني: لو لغيت بيتخصم ${money(kept)} ويرجع ${back} لرصيدك.`
+          : `No free cancellation window: a cancellation keeps ${money(kept)} and returns ${back} to your balance.`,
+      ];
+
+  return {
+    subject: isAr ? 'تم تأكيد حجزك — لقطة للإنتاج الإعلامي' : 'Booking Confirmed — Lakta Media',
+    html: layout(
+      locale,
+      [
+        paragraph(isAr ? 'تم تأكيد حجزك.' : 'Your booking is confirmed.'),
+        parts.referenceLine,
+        parts.sessionLine,
+        paragraph(`${isAr ? 'اتدفع من رصيدك' : 'Paid from your balance'}: <strong>${total}</strong>`),
+        paragraph(
+          `${isAr ? 'رصيدك بعد الدفع' : 'Balance after this payment'}: <strong>${money(paid.balanceAfterEgp)}</strong>`,
+        ),
+        section(locale, isAr ? 'الموقع والاتجاهات' : 'Location and directions', payload.studioDirections),
+        section(locale, isAr ? 'إرشادات التحضير' : 'Preparation guidelines', payload.preparationGuidelines),
+        `<h3>${isAr ? 'سياسة الإلغاء' : 'Cancellation policy'}</h3>`,
+        ...terms.map(paragraph),
+        link(parts.bookingUrl, isAr ? 'عرض الحجز' : 'View booking'),
+      ].join('\n'),
+    ),
+  };
+}
+
 export function renderEmail(payload: NotificationPayload): RenderedEmail {
   // The studio admin email is always English.
   const locale: Locale =
@@ -162,21 +226,17 @@ export function renderEmail(payload: NotificationPayload): RenderedEmail {
       };
 
     case 'customer_confirmed': {
+      if (payload.balancePayment) {
+        return balanceConfirmation(payload, payload.balancePayment, {
+          locale, referenceLine, sessionLine, bookingUrl, when,
+        });
+      }
       const deadline = payload.freeCancellationDeadlineUtc;
       const deadlineText = deadline
         ? `${isAr ? 'يمكنك الإلغاء مع استرداد العربون حتى' : 'Free cancellation until'}: ${when(deadline)}`
         : isAr
           ? 'لا توجد فترة إلغاء مجاني لهذا الحجز؛ العربون غير قابل للاسترداد.'
           : 'No free cancellation window: the deposit for this booking is non-refundable.';
-      const section = (title: string, text: string | null | undefined) =>
-        `<h3>${title}</h3>${paragraph(
-          text
-            ? multiline(text)
-            : isAr
-              ? 'يرجى التواصل مع الاستوديو للحصول على التفاصيل.'
-              : 'Please contact the studio for details.',
-        )}`;
-
       return {
         subject: isAr ? 'تم تأكيد حجزك — لقطة للإنتاج الإعلامي' : 'Booking Confirmed — Lakta Media',
         html: layout(
@@ -186,8 +246,8 @@ export function renderEmail(payload: NotificationPayload): RenderedEmail {
             referenceLine,
             sessionLine,
             paragraph(`${isAr ? 'العربون' : 'Deposit'}: ${money}`),
-            section(isAr ? 'الموقع والاتجاهات' : 'Location and directions', payload.studioDirections),
-            section(isAr ? 'إرشادات التحضير' : 'Preparation guidelines', payload.preparationGuidelines),
+            section(locale, isAr ? 'الموقع والاتجاهات' : 'Location and directions', payload.studioDirections),
+            section(locale, isAr ? 'إرشادات التحضير' : 'Preparation guidelines', payload.preparationGuidelines),
             `<h3>${isAr ? 'سياسة الإلغاء' : 'Cancellation policy'}</h3>`,
             paragraph(
               isAr

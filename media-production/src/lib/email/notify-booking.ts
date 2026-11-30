@@ -1,4 +1,4 @@
-import { findBooking } from '@/lib/db/queries';
+import { findBooking, findBookingPaymentEntry } from '@/lib/db/queries';
 import { readStudioContent } from '@/lib/content/studio-content';
 import type { TimeRange } from '@/lib/booking/sessions';
 import type { BookingNotificationType, NotificationPayload } from '@/types/notifications';
@@ -19,6 +19,8 @@ export interface NotifiableBooking {
   last_rejection_reason: string | null;
   last_rejection_at: string | null;
   expires_at: string | null;
+  payment_method: 'receipt' | 'balance';
+  total_paid_egp: number | null;
 }
 
 export async function loadNotifiableBooking(bookingId: string): Promise<NotifiableBooking | null> {
@@ -40,7 +42,21 @@ export async function loadNotifiableBooking(bookingId: string): Promise<Notifiab
     // Tells a retry whether a newer rejection replaced the one it reports.
     last_rejection_at: b.last_rejection_at,
     expires_at: b.expires_at,
+    payment_method: b.payment_method,
+    total_paid_egp: b.total_paid_egp,
   };
+}
+
+/**
+ * The balance right after this payment, read from its history entry, so an email sent
+ * later still states it. Throws rather than send a confirmation without it.
+ */
+async function balancePaymentOf(booking: NotifiableBooking) {
+  const entry = await findBookingPaymentEntry(booking.id);
+  if (!entry || booking.total_paid_egp === null) {
+    throw new Error(`[email] balance booking ${booking.id} has no payment record`);
+  }
+  return { totalPaidEgp: booking.total_paid_egp, balanceAfterEgp: entry.balance_after_egp };
 }
 
 export async function buildPayload(
@@ -50,6 +66,10 @@ export async function buildPayload(
   const locale = booking.customer_locale === 'en' ? 'en' : 'ar';
   const isConfirmation = type === 'customer_confirmed';
   return {
+    balancePayment:
+      isConfirmation && booking.payment_method === 'balance'
+        ? await balancePaymentOf(booking)
+        : undefined,
     type,
     bookingId: booking.id,
     customerEmail: booking.customer_email ?? '',
