@@ -8,7 +8,24 @@
 - A balance box inside the booking dialog, shown only while `WALLET_ENABLED=true`. With the wallet closed the dialog is unchanged.
 - The confirmation email of a balance booking: amount paid, balance right after the payment, what a cancellation returns.
 - Every screen that shows a booking says how it was paid. A balance booking has no deposit or receipt wording.
-- Until Phase 7 the site cannot cancel a balance booking: no cancel link, and the cancel page, the dialog and the email say so. T069 removes this.
+- Until Phase 7 the site cannot cancel a balance booking: no cancel link, and the cancel page, the dialog and the email say so. T069 removes this. They tell the customer to contact the studio, but the studio has no screen for it either: until Phases 7 and 8, nobody can reverse a balance payment through the site. Only the owner can, by hand in the SQL Editor.
+
+## Decisions made while building
+
+| Decision | Cost if it is wrong |
+|---|---|
+| No cancel link for a balance booking, and the cancel page says it is not available. The old screen would promise an InstaPay refund the database refuses | A customer cannot cancel such a booking on the site yet |
+| Reading the chosen hours and the customer's contact details is shared by both ways of paying (`booking/order-input.ts`) | The receipt flow shares code that wallet work changes |
+| After a lost answer the booking is looked up by request id, and reported as paid only for the same customer, hours and total | "Unknown" is shown where it succeeded |
+| The dialog's "Deposit" and "12 hours" rows stay; the box says "full price" and a divider marks the InstaPay way. With the wallet closed the dialog is unchanged | A customer may read the deposit row as part of paying from the balance |
+| The server sends only the text templates and the browser fills them. No balance is rendered on the server, because the booking page can be cached | Placeholders are filled by the app's own helper, not by next-intl |
+| One field, `paidFromBalanceEgp` (empty for a receipt booking), tells every screen how a booking was paid | A third way of paying would need a new field |
+| Dashboard counts are unchanged; the cards say which bookings they count and list rows label the amount | No money totals are split; the dashboard shows none |
+| Review, set aside: the email is not awaited (older pattern, left for Phase 9) | An email can be lost on a serverless host |
+| Review, set aside: email delivery and look (already an open owner item) | A broken layout is found late |
+| Review, set aside: the quoted price against the database's price (the database checks again) | No money effect |
+| Review, set aside: the tone of the Arabic texts (for the owner to read) | Wording to change |
+| Review, set aside: the new test files were not read line by line by the reviewer. Each was seen failing first; two guards were checked by removing them | A weak test goes unnoticed |
 
 ## Automated checks
 
