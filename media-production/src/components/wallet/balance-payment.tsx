@@ -216,6 +216,8 @@ export function BalancePayment({
                     },
                   )}
                 </p>
+                {/* Remove with Phase 7, when the site can cancel it (T069). */}
+                <p className="text-xs text-text-secondary">{labels['cancel-not-yet']}</p>
                 <p className="text-xs text-text-secondary">{labels['confirmed-now']}</p>
                 <button
                   type="button"

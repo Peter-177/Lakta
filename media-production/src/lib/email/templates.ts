@@ -177,6 +177,12 @@ function balanceConfirmation(
         section(locale, isAr ? 'إرشادات التحضير' : 'Preparation guidelines', payload.preparationGuidelines),
         `<h3>${isAr ? 'سياسة الإلغاء' : 'Cancellation policy'}</h3>`,
         ...terms.map(paragraph),
+        // Remove with Phase 7, when the site can cancel it (T069).
+        paragraph(
+          isAr
+            ? 'لسه مينفعش تلغي حجز الرصيد من الموقع. تواصل مع الاستوديو.'
+            : 'You cannot cancel a balance booking on the site yet. Contact the studio.',
+        ),
         link(parts.bookingUrl, isAr ? 'عرض الحجز' : 'View booking'),
       ].join('\n'),
     ),

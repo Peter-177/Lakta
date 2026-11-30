@@ -117,6 +117,8 @@ describe('paying from the balance in the booking dialog', () => {
     expect(shown()).toContain('confirmed immediately');
     expect(shown()).toContain('Or send the deposit by InstaPay');
     expect(receiptButton().disabled).toBe(false);
+    // The terms must not read as something the site can do today.
+    expect(shown()).toContain('You cannot cancel a balance booking on the site yet. Contact the studio.');
   });
 
   it('says it in Arabic', async () => {
@@ -126,6 +128,7 @@ describe('paying from the balance in the booking dialog', () => {
     expect(shown()).toContain('٤٠٠ ج.م');
     expect(shown()).toContain('٣٠٠ ج.م');
     expect(shown()).toContain('أو حوّل العربون بإنستاباي');
+    expect(shown()).toContain('لسه مينفعش تلغي حجز الرصيد من الموقع. تواصل مع الاستوديو.');
     expect(shown()).not.toMatch(/\{\w+\}/);
   });
 
