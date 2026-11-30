@@ -32,6 +32,14 @@ describe('home page', () => {
     expect(page).not.toContain('/en/admin');
   });
 
+  it('offers "My Balance" to signed-in users only (FR-027)', async () => {
+    expect(await html()).not.toContain('/en/wallet');
+    session.user = {};
+    const page = await html();
+    expect(page).toContain('href="/en/wallet"');
+    expect(page).toContain('My Balance');
+  });
+
   it('shows the admin pages to an admin', async () => {
     session.user = { role: 'admin' };
     const page = await html();

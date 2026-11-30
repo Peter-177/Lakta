@@ -5,11 +5,12 @@ import { requireAdmin } from '@/lib/auth/require-admin';
 
 export const instant = false;
 
-type IconName = 'calendar' | 'list' | 'pin' | 'inbox' | 'chart' | 'refund';
+type IconName = 'calendar' | 'list' | 'wallet' | 'pin' | 'inbox' | 'chart' | 'refund';
 
 const ICON_PATHS: Record<IconName, string> = {
   calendar: 'M8 3v4M16 3v4M4 10h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z',
   list: 'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01',
+  wallet: 'M4 7h14a2 2 0 0 1 2 2v9a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7Zm0 0 11-3v3M16 13.5h.01',
   pin: 'M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.500 7 11 7 11Zm0-8.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5Z',
   inbox: 'M4 13h4l1.500 3h5L16 13h4M5.500 5h13L20 13v6H4v-6L5.500 5Z',
   chart: 'M5 20V10M12 20V4M19 20v-7',
@@ -48,7 +49,7 @@ export default async function HomePage(props: PageProps<'/[locale]'>) {
           </p>
         </section>
 
-        <section className="grid gap-4 sm:grid-cols-3">
+        <section className={`grid gap-4 ${user ? 'sm:grid-cols-2 lg:grid-cols-4' : 'sm:grid-cols-3'}`}>
           <PageCard
             icon="calendar"
             title={isAr ? 'حجز جلسة' : 'Book a Session'}
@@ -63,6 +64,14 @@ export default async function HomePage(props: PageProps<'/[locale]'>) {
             href={`/${locale}/bookings`}
             note={user ? undefined : isAr ? 'يحتاج تسجيل دخول' : 'Sign-in required'}
           />
+          {user && (
+            <PageCard
+              icon="wallet"
+              title={isAr ? 'رصيدي' : 'My Balance'}
+              description={isAr ? 'اشحن رصيدك وتابع طلب الشحن' : 'Add money and follow your request'}
+              href={`/${locale}/wallet`}
+            />
+          )}
           <PageCard
             icon="pin"
             title={isAr ? 'معلومات الاستوديو' : 'Studio Info'}
