@@ -33,6 +33,18 @@ export interface BookingFunctionArgs {
   };
   refund_complete: { p_refund_id: string; p_admin_id: string; p_reference: string };
   /** Migration 011. */
+  booking_pay_with_balance: {
+    p_studio_id: string;
+    p_customer_id: string;
+    p_hour_starts: string[];
+    p_customer_name: string;
+    p_customer_email: string;
+    p_customer_phone: string;
+    p_locale: string;
+    /** What the customer saw. The database refuses if its own total differs. */
+    p_expected_total: number;
+    p_request_id: string;
+  };
   wallet_topup_approve: {
     p_topup_id: string;
     p_admin_id: string;
@@ -55,7 +67,16 @@ export interface BookingFunctionArgs {
 
 export type RpcOutcome<T> =
   | ({ ok: true } & T)
-  | { ok: false; error: string; actual_outcome?: string; existing_booking_id?: string };
+  | {
+      ok: false;
+      error: string;
+      actual_outcome?: string;
+      existing_booking_id?: string;
+      /** From booking_pay_with_balance. */
+      booking_id?: string;
+      total_egp?: number;
+      balance_egp?: number;
+    };
 
 const INTERNAL = { ok: false, error: 'INTERNAL' } as const;
 

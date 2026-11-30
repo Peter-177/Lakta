@@ -139,6 +139,18 @@ export async function findBooking(bookingId: string): Promise<Booking | null> {
   return row ? toBooking(row) : null;
 }
 
+/** The balance booking made by one payment request, or null (009). */
+export async function findBookingByRequestId(requestId: string): Promise<Booking | null> {
+  if (!isUuid(requestId)) return null;
+  const response = await createSupabaseServerClient()
+    .from('bookings')
+    .select(BOOKING_COLUMNS)
+    .eq('client_request_id', requestId)
+    .maybeSingle();
+  const row = checked('reading a booking', response as unknown as Response<BookingRow>).data;
+  return row ? toBooking(row) : null;
+}
+
 export interface BookingFilter {
   customerId?: string;
   statuses?: readonly BookingStatus[];
@@ -365,6 +377,18 @@ export async function findTopUpEntry(topupId: string): Promise<WalletEntry | nul
     .eq('topup_id', topupId)
     .maybeSingle();
   const row = checked('reading a top-up entry', response as unknown as Response<WalletEntry>).data;
+  return row ? { ...row, created_at: iso(row.created_at) } : null;
+}
+
+/** The history entry that paid for a balance booking, or null. */
+export async function findBookingPaymentEntry(bookingId: string): Promise<WalletEntry | null> {
+  const response = await createSupabaseServerClient()
+    .from('wallet_entries')
+    .select(ENTRY_COLUMNS)
+    .eq('booking_id', bookingId)
+    .eq('type', 'booking_payment')
+    .maybeSingle();
+  const row = checked('reading a payment', response as unknown as Response<WalletEntry>).data;
   return row ? { ...row, created_at: iso(row.created_at) } : null;
 }
 

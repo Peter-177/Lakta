@@ -3,8 +3,8 @@
 import { currentUser } from '@clerk/nextjs/server';
 import { revalidatePath } from 'next/cache';
 import { callBookingFunction } from './rpc';
-import { isUuid, normalizePhone } from './validation';
-import { MAX_ORDER_HOURS } from './sessions';
+import { isUuid } from './validation';
+import { contactFor, readHours } from './order-input';
 
 export interface CreateBookingInput {
   studioId: string;
@@ -41,20 +41,11 @@ export async function createBooking(input: CreateBookingInput): Promise<CreateBo
 
   if (!isUuid(input.studioId)) return { ok: false, error: 'STUDIO_NOT_FOUND' };
 
-  const hours: unknown = input.hourStartsUtc;
-  if (!Array.isArray(hours) || hours.length === 0) return { ok: false, error: 'INVALID_SLOT_TIME' };
-  if (hours.length > MAX_ORDER_HOURS) return { ok: false, error: 'TOO_MANY_HOURS' };
-  if (!hours.every((h) => typeof h === 'string' && !Number.isNaN(Date.parse(h)))) {
-    return { ok: false, error: 'INVALID_SLOT_TIME' };
-  }
+  const chosen = readHours(input.hourStartsUtc);
+  if (!chosen.ok) return chosen;
 
-  const phone = normalizePhone(input.phoneNumber || user.primaryPhoneNumber?.phoneNumber || '');
+  const { name, email, phone } = contactFor(user, input.phoneNumber);
   if (!phone) return { ok: false, error: 'MISSING_PHONE' };
-
-  const email =
-    user.primaryEmailAddress?.emailAddress ?? user.emailAddresses[0]?.emailAddress ?? '';
-  // Use first name as requested by the user, fallback to full name or email prefix
-  const name = user.firstName?.trim() || [user.firstName, user.lastName].filter(Boolean).join(' ') || email.split('@')[0] || 'Customer';
 
   const result = await callBookingFunction<{
     booking_id: string;
@@ -63,7 +54,7 @@ export async function createBooking(input: CreateBookingInput): Promise<CreateBo
   }>('booking_create', {
     p_studio_id: input.studioId,
     p_customer_id: user.id,
-    p_hour_starts: (hours as string[]).map((h) => new Date(h).toISOString()),
+    p_hour_starts: chosen.hours,
     p_customer_name: name,
     p_customer_email: email,
     p_customer_phone: phone,
