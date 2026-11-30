@@ -21,8 +21,8 @@ Every server action checks the signed-in user on the server. Admin actions also 
 
 | Route | Content |
 |---|---|
-| `/[locale]/wallet` | Balance, "Top up", waiting request, history with links to bookings |
-| `/[locale]/wallet/top-up` | The balance terms first (FR-011), then amount, InstaPay details and receipt upload |
+| `/[locale]/wallet` | Balance; the waiting or latest decided request; and, with no request waiting, the top-up form: the balance terms first (FR-011), then InstaPay details, amount and receipt upload (owner request, 2026-11-30). History with links to bookings (US5) |
+| `/[locale]/wallet/top-up` | Sends old links to `/[locale]/wallet` |
 | Booking summary dialog (existing) | Price, balance and balance after. "Pay from balance" when it covers the total; otherwise the missing amount, "Top up" and the receipt flow. A note that a waiting top-up holds no hours |
 | `/[locale]/booking/[bookingId]/cancel` (existing) | For balance bookings: returned and kept amounts, no refund fields |
 | `/[locale]/bookings` (existing) | Shows how each booking was paid, and the cancel link |

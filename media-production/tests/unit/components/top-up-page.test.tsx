@@ -1,24 +1,16 @@
 // AI-authored (Claude Code), feature 009.
-/** T047: the top-up screen states its terms before anyone sends money (FR-011). */
+/** T047: the top-up form. The screen around it is tested in wallet-page.test.tsx. */
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import TopUpPage from '@/app/[locale]/wallet/top-up/page';
 import { TopUpForm } from '@/components/wallet/top-up-form';
-import { getMyWallet, type MyWalletResult } from '@/lib/wallet/get-my-wallet';
 import { submitTopUp } from '@/lib/wallet/submit-top-up';
-import { findStudio } from '@/lib/db/queries';
 import { translate } from '../../helpers/messages';
 
-const session = vi.hoisted(() => ({ user: { id: 'customer_1' } as { id: string } | null }));
 const router = vi.hoisted(() => ({ push: vi.fn(), refresh: vi.fn() }));
 
-vi.mock('@/lib/wallet/get-my-wallet', () => ({ getMyWallet: vi.fn() }));
 vi.mock('@/lib/wallet/submit-top-up', () => ({ submitTopUp: vi.fn() }));
-vi.mock('@/lib/db/queries', () => ({ findStudio: vi.fn() }));
-vi.mock('@clerk/nextjs/server', () => ({ currentUser: async () => session.user }));
-vi.mock('next-intl/server', async () => (await import('../../helpers/messages')).nextIntlServerMock);
 vi.mock('next/navigation', () => ({
   useRouter: () => router,
   notFound: () => {
@@ -29,80 +21,21 @@ vi.mock('next/navigation', () => ({
   },
 }));
 
-const ACCOUNT = '01000000000';
-const studio = {
-  id: 's', name: 'Studio', instapay_destination: ACCOUNT,
-  instapay_account_holder: 'Studio Owner', instapay_mobile: null,
-};
-const wallet = (status?: 'pending' | 'rejected' | 'approved'): MyWalletResult => ({
-  ok: true,
-  balanceEgp: 0,
-  latestTopUp: status
-    ? {
-        id: 't1', status, declaredAmountEgp: 600, receivedAmountEgp: null, rejectionReason: null,
-        createdAtUtc: '2030-12-05T10:00:00.000Z', decidedAtUtc: null,
-      }
-    : null,
-});
-
-const html = async (locale: 'ar' | 'en' = 'en') =>
-  renderToStaticMarkup(await TopUpPage({ params: Promise.resolve({ locale }) }));
-
 beforeEach(() => {
   vi.clearAllMocks();
-  session.user = { id: 'customer_1' };
-  vi.mocked(getMyWallet).mockResolvedValue(wallet());
-  vi.mocked(findStudio).mockResolvedValue(studio);
   vi.stubEnv('WALLET_ENABLED', 'true');
 });
 
-describe('top-up page', () => {
-  it.each(['en', 'ar'] as const)('states all the terms before the transfer details (%s)', async (locale) => {
-    const page = await html(locale);
-    const t = translate(locale, 'wallet.topup');
-    const account = page.indexOf(ACCOUNT);
-
-    expect(account).toBeGreaterThan(0);
-    for (const key of ['terms-use', 'terms-payback', 'terms-review']) {
-      const at = page.indexOf(t(key));
-      expect(at, key).toBeGreaterThan(0);
-      expect(at, key).toBeLessThan(account);
-    }
-  });
-
-  it('never shows a made-up account when the studio’s is missing', async () => {
-    vi.mocked(findStudio).mockResolvedValue({ ...studio, instapay_destination: null });
-    const page = await html();
-    expect(page).toContain(translate('en', 'wallet.topup')('no-details'));
-    expect(page).not.toContain('type="file"');
-  });
-
-  it('offers no transfer when the wallet cannot be read', async () => {
-    vi.mocked(getMyWallet).mockResolvedValue({ ok: false, error: 'INTERNAL' });
-    const page = await html();
-    expect(page).toContain(translate('en', 'wallet')('unavailable'));
-    expect(page).not.toContain(ACCOUNT);
+describe('the old top-up address', () => {
+  it.each(['en', 'ar'] as const)('leads to the balance page, where the form now is (%s)', async (locale) => {
+    await expect(TopUpPage({ params: Promise.resolve({ locale }) })).rejects.toThrow(
+      new RegExp(`^REDIRECT /${locale}/wallet$`),
+    );
   });
 
   it('does not exist while the wallet is closed', async () => {
     vi.stubEnv('WALLET_ENABLED', '');
-    await expect(html()).rejects.toThrow('NOT_FOUND');
-    expect(findStudio).not.toHaveBeenCalled();
-  });
-
-  it('shows the waiting request instead of a second form', async () => {
-    vi.mocked(getMyWallet).mockResolvedValue(wallet('pending'));
-    await expect(html()).rejects.toThrow('REDIRECT /en/wallet');
-  });
-
-  it.each(['rejected', 'approved'] as const)('allows a new request after a %s one', async (status) => {
-    vi.mocked(getMyWallet).mockResolvedValue(wallet(status));
-    expect(await html()).toContain(ACCOUNT);
-  });
-
-  it('asks a signed-out visitor to sign in and come back', async () => {
-    session.user = null;
-    await expect(html()).rejects.toThrow('REDIRECT /en/sign-in?redirect_url=/en/wallet/top-up');
+    await expect(TopUpPage({ params: Promise.resolve({ locale: 'en' }) })).rejects.toThrow('NOT_FOUND');
   });
 });
 
