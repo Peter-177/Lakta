@@ -4,12 +4,18 @@ import { getTranslations } from 'next-intl/server';
 import { DateTime } from 'luxon';
 import { getAvailability } from '@/lib/slots/get-availability';
 import { SlotCalendar } from '@/components/ui/slot-calendar';
+import type { BalancePaymentLabels } from '@/components/wallet/balance-payment';
+import { walletEnabled } from '@/lib/wallet/enabled';
 
 const CAIRO_TZ = 'Africa/Cairo';
 
 export async function BookingPageView({ locale, studioId }: { locale: 'ar' | 'en'; studioId: string }) {
   const isAr = locale === 'ar';
   const t = await getTranslations({ locale, namespace: 'booking' });
+  // Only the texts: this page can be cached, so no balance is ever rendered here.
+  const balanceLabels = walletEnabled()
+    ? ((await getTranslations({ locale, namespace: 'wallet' })).raw('pay') as BalancePaymentLabels)
+    : undefined;
 
   // Starts yesterday so its after-midnight slots stay visible. getAvailability caps the range at 30 days.
   const today = DateTime.now().setZone(CAIRO_TZ);
@@ -88,6 +94,7 @@ export async function BookingPageView({ locale, studioId }: { locale: 'ar' | 'en
             locale={locale}
             studioId={studioId}
             signInUrl={`/${locale}/sign-in`}
+            balanceLabels={balanceLabels}
             labels={{
               available: t('slot.available'),
               reserved: t('slot.reserved'),

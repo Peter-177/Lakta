@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { DateTime } from 'luxon';
 import { BookingFlowClient } from '@/components/ui/booking-flow/BookingFlowClient';
+import { BalancePayment, type BalancePaymentLabels } from '@/components/wallet/balance-payment';
 import { WeekRanges, type WeekDay } from '@/components/ui/booking-calendar/week-ranges';
 import { saveSelection, useSavedSelection } from '@/components/ui/booking-calendar/saved-selection';
 import { Chevron, formatDay, roundButton } from '@/components/ui/booking-calendar/calendar-format';
@@ -25,6 +26,8 @@ interface SlotCalendarProps {
   locale: 'ar' | 'en';
   studioId: string;
   signInUrl: string;
+  /** Given only while the wallet is open. The balance itself is read in the browser. */
+  balanceLabels?: BalancePaymentLabels;
   labels: {
     available: string;
     reserved: string;
@@ -72,7 +75,14 @@ function buildWeeks(slots: SlotWindow[]): WeekDay[][] {
   return weeks;
 }
 
-export function SlotCalendar({ slots, locale, studioId, signInUrl, labels }: SlotCalendarProps) {
+export function SlotCalendar({
+  slots,
+  locale,
+  studioId,
+  signInUrl,
+  labels,
+  balanceLabels,
+}: SlotCalendarProps) {
   const isAr = locale === 'ar';
   const router = useRouter();
   const weeks = buildWeeks(slots);
@@ -146,6 +156,14 @@ export function SlotCalendar({ slots, locale, studioId, signInUrl, labels }: Slo
   function closeDialog() {
     setDialogChoice(false);
     if (saved.resume) setPicked(selectedHours);
+  }
+
+  /** Another customer took one of the chosen hours. */
+  function handleConflict() {
+    setPicked([]);
+    setDialogChoice(false);
+    setConflictMessage(labels.conflict);
+    router.refresh();
   }
 
   return (
@@ -296,12 +314,23 @@ export function SlotCalendar({ slots, locale, studioId, signInUrl, labels }: Slo
               onClose={closeDialog}
               onSignIn={() => setPicked(selectedHours, true)}
               onBooked={() => setPicked([])}
-              onConflict={() => {
-                setPicked([]);
-                setDialogChoice(false);
-                setConflictMessage(labels.conflict);
-                router.refresh();
-              }}
+              onConflict={handleConflict}
+              balanceOption={
+                balanceLabels &&
+                ((form) => (
+                  <BalancePayment
+                    {...form}
+                    active={dialogOpen}
+                    studioId={studioId}
+                    hourStartsUtc={selectedHours}
+                    locale={locale}
+                    labels={balanceLabels}
+                    onPaid={() => setPicked([])}
+                    onConflict={handleConflict}
+                    onTopUp={() => setPicked(selectedHours, true)}
+                  />
+                ))
+              }
             />
           </div>
         </div>

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useState, useTransition, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@clerk/nextjs';
 import { createBooking } from '@/lib/booking/create-booking';
@@ -29,6 +29,12 @@ interface BookingFlowClientProps {
   /** Called once the booking is created. */
   onBooked: () => void;
   signInUrl: string;
+  /** The wallet's way of paying (009). It shares the phone field. */
+  balanceOption?: (state: {
+    phone: string;
+    disabled: boolean;
+    onBusyChange: (busy: boolean) => void;
+  }) => ReactNode;
 }
 
 export function BookingFlowClient({
@@ -41,6 +47,7 @@ export function BookingFlowClient({
   onSignIn,
   onBooked,
   signInUrl,
+  balanceOption,
 }: BookingFlowClientProps) {
   const router = useRouter();
   const { isLoaded, isSignedIn } = useAuth();
@@ -48,6 +55,7 @@ export function BookingFlowClient({
   const [error, setError] = useState<string | null>(null);
   const [existingBookingId, setExistingBookingId] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
+  const [balanceBusy, setBalanceBusy] = useState(false);
 
   // Right after returning from sign-in, do not ask to sign in again while Clerk loads.
   if (!isLoaded) {
@@ -169,9 +177,10 @@ export function BookingFlowClient({
             : 'Used for session coordination and InstaPay verification'}
         </span>
       </label>
+      {balanceOption?.({ phone, disabled: isPending, onBusyChange: setBalanceBusy })}
       <button
         type="submit"
-        disabled={isPending}
+        disabled={isPending || balanceBusy}
         className="rounded-xl bg-accent-magenta px-5 py-3 text-sm font-bold text-white shadow-lg shadow-accent-magenta/25 hover:bg-cta-hover active:scale-[0.98] transition-all disabled:opacity-50"
       >
         {isPending ? '…' : labels.phoneSubmit}
