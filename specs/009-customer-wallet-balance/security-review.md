@@ -19,7 +19,7 @@
 - `booking_create` refuses a new order only while the customer has one in `awaiting_payment` (migration 009).
 - Uploading a receipt moves the order to `proof_uploaded`. The file check accepts any real JPEG, PNG or WebP, so a photo of anything passes. Expiry looks at `awaiting_payment` only, so such an order never ends by itself, and its hours stay taken.
 - The customer can then make the next order at once. A rejection sends an order back to payment with a new hold, and the customer can upload again. Each upload also emails the studio and stores up to 10 MB. Free accounts multiply it.
-- **Proven** on the test database: one customer held 6 orders and 60 hours at the same time, all `proof_uploaded`, and the expiry function changed none of them.
+- **Proven** on the test database: one customer held 6 orders and 60 hours at the same time. With every payment deadline moved into the past, the expiry function ended a comparison order that had no receipt and left all 6 `proof_uploaded`, still holding their 60 hours.
 - Without any receipt, a customer can still hold up to 20 hours for 12 hours and book again when the hold ends.
 - This is older than the wallet (features 002 and 009 Stage 1). Paying from the balance is not affected: it costs the full price.
 - **Smallest fix**: in `booking_create`, count `proof_uploaded` with `awaiting_payment`, giving one unpaid or under-review order per customer. It changes a booking rule (today the rule is "one unpaid order"), needs a new migration that the owner runs, and the message and link shown for a refused order need wording for "under review". Limiting repeated rejections, and bot protection at sign-up, would narrow the rest.
