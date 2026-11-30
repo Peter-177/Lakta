@@ -119,6 +119,32 @@ describe('one customer twice at once', () => {
   });
 });
 
+// T077 H1: both states of the first order refuse, so the timing cannot open a gap.
+describe('a new order while the first one is getting its receipt', () => {
+  const upload = (client: Client, id: string) =>
+    call(client, 'booking_submit_proof', {
+      p_booking_id: id, p_customer_id: 'user_a', p_storage_path: `${id}/r.png`,
+      p_file_name: 'r.png', p_mime_type: 'image/png', p_file_size: 10,
+    });
+
+  it('is refused while the upload is not saved yet, and after it', async () => {
+    const { booking_id } = await reserve(first, 'user_a', futureHours(5, 1));
+
+    await first.query('BEGIN');
+    expect((await upload(first, booking_id)).ok).toBe(true);
+    // The second connection still sees the order as waiting for payment.
+    expect(await reserve(second, 'user_a', futureHours(5, 8))).toMatchObject({
+      error: 'EXISTING_PENDING_BOOKING', existing_booking_id: booking_id,
+    });
+    await first.query('COMMIT');
+
+    expect(await reserve(second, 'user_a', futureHours(5, 8))).toMatchObject({
+      error: 'EXISTING_PENDING_BOOKING', existing_booking_id: booking_id,
+    });
+    expect(await count('SELECT count(*)::int AS n FROM bookings')).toBe(1);
+  });
+});
+
 describe('decisions racing each other and expiry', () => {
   const setDeadline = (id: string, secondsAgo: number) =>
     first.query(

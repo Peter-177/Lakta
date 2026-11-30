@@ -3,6 +3,8 @@
  * State-machine tests for the database booking functions (007, and 009 for hourly,
  * multi-session orders). Constitution Principle V. Runs the real migrations on PGlite.
  */
+import { readFileSync } from 'fs';
+import { join } from 'path';
 import { describe, it, expect, beforeAll, beforeEach, afterAll } from 'vitest';
 import { DateTime } from 'luxon';
 import { computeFreeCancellationDeadline } from '@/lib/booking/cancellation-window';
@@ -10,6 +12,9 @@ import {
   createBookingDb, createArgs, dayHours, futureDay, futureHours, reserve, submitProof, STUDIO_ID,
   type BookingDb, type RpcData,
 } from '../../helpers/booking-db';
+
+const migrationFile = (folder: string, file: string) =>
+  readFileSync(join(process.cwd(), 'supabase', folder, file), 'utf-8');
 
 let bdb: BookingDb;
 
@@ -149,6 +154,86 @@ describe('booking_create', () => {
 
   it('lets a customer book again once their earlier booking is confirmed', async () => {
     await confirmed('user_a', 5);
+    expect((await reserve(bdb, 'user_a', futureHours(9))).ok).toBe(true);
+  });
+
+  /** A new order, and its receipt uploaded: it now waits for the admin. */
+  async function underReview(customerId = 'user_a', hours = futureHours(5, 1)) {
+    const created = await reserve(bdb, customerId, hours);
+    const proof = await submitProof(bdb, created.booking_id, customerId);
+    return { id: created.booking_id, proofId: proof.proof_id };
+  }
+
+  // T077 H1, the owner's decision of 2026-11-30: an upload must not free the customer
+  // to take more hours, because an order under review never expires.
+  it('refuses another order while one waits for review, and points at it', async () => {
+    const first = await underReview();
+    expect(await reserve(bdb, 'user_a', futureHours(5, 8))).toEqual({
+      ok: false, error: 'EXISTING_PENDING_BOOKING', existing_booking_id: first.id,
+    });
+    expect((await reserve(bdb, 'user_b', futureHours(5, 8))).ok).toBe(true);
+  });
+
+  it('leaves one customer with one open order, however many receipts they upload', async () => {
+    for (const day of [5, 6, 7, 8, 9, 10]) {
+      const made = await reserve(bdb, 'user_a', futureHours(day, 0, 10));
+      if (made.ok) await submitProof(bdb, made.booking_id, 'user_a');
+    }
+    expect(await bdb.row(
+      `SELECT count(DISTINCT b.id)::int AS orders, count(*)::int AS sessions
+       FROM bookings b JOIN booking_sessions s ON s.booking_id = b.id AND s.is_active`,
+    )).toEqual({ orders: 1, sessions: 1 });
+  });
+
+  it('still refuses after a rejection, which sends the order back to payment', async () => {
+    const first = await underReview();
+    expect((await call('booking_reject', {
+      p_booking_id: first.id, p_admin_id: 'admin_1', p_proof_id: first.proofId, p_reason: 'No transfer',
+    })).ok).toBe(true);
+    expect(await reserve(bdb, 'user_a', futureHours(5, 8))).toMatchObject({
+      error: 'EXISTING_PENDING_BOOKING', existing_booking_id: first.id,
+    });
+  });
+
+  it('lets the customer book again once a rejected order runs out of time', async () => {
+    const first = await underReview();
+    await call('booking_reject', {
+      p_booking_id: first.id, p_admin_id: 'admin_1', p_proof_id: first.proofId, p_reason: 'No transfer',
+    });
+    await setDeadline(first.id, 120);
+    expect((await reserve(bdb, 'user_a', futureHours(5, 8))).ok).toBe(true);
+  });
+
+  /** Moves an order's first start and last end, as time passing would. */
+  const moveTimes = (id: string, start: string, end: string) =>
+    bdb.db.query(
+      `UPDATE bookings SET slot_start_utc = now() + $2::interval, slot_end_utc = now() + $3::interval WHERE id = $1`,
+      [id, start, end],
+    );
+
+  // After a session starts an order cannot be rejected, and an order under review never
+  // expires: counting it for ever could lock a customer out for good.
+  it('stops counting an order under review once all its times are over', async () => {
+    const first = await underReview();
+    await moveTimes(first.id, '-3 hours', '-1 hour');
+    expect(await call('booking_reject', {
+      p_booking_id: first.id, p_admin_id: 'admin_1', p_proof_id: first.proofId, p_reason: 'late',
+    })).toMatchObject({ error: 'SESSION_ALREADY_STARTED' });
+
+    expect((await reserve(bdb, 'user_a', futureHours(9))).ok).toBe(true);
+  });
+
+  it('still counts an order under review that has a later time ahead', async () => {
+    const first = await underReview();
+    await moveTimes(first.id, '-3 hours', '5 days');
+    expect(await reserve(bdb, 'user_a', futureHours(9))).toMatchObject({
+      error: 'EXISTING_PENDING_BOOKING', existing_booking_id: first.id,
+    });
+  });
+
+  it('lets the customer book again after cancelling a confirmed booking', async () => {
+    const id = await confirmed('user_a', 5);
+    await cancel(id, 'refundable');
     expect((await reserve(bdb, 'user_a', futureHours(9))).ok).toBe(true);
   });
 
@@ -355,9 +440,15 @@ describe('booking_confirm and booking_reject', () => {
     expect(proofs.rows.filter((p) => p.is_current)).toHaveLength(1);
   });
 
-  it('can reject even when the customer has since reserved another slot', async () => {
+  // Since 013 a customer cannot get two open orders, but ones made before it can exist.
+  it('can reject even when the customer has another open order from before 013', async () => {
     const { id, proofId } = await awaitingReview();
-    expect((await reserve(bdb, 'user_a', futureHours(9))).ok).toBe(true);
+    await bdb.db.exec(migrationFile('rollbacks', '013_one_open_order_rollback.sql'));
+    try {
+      expect((await reserve(bdb, 'user_a', futureHours(9))).ok).toBe(true);
+    } finally {
+      await bdb.db.exec(migrationFile('migrations', '013_one_open_order.sql'));
+    }
     expect((await call('booking_reject', {
       p_booking_id: id, p_admin_id: 'admin_1', p_proof_id: proofId, p_reason: 'Unreadable',
     })).ok).toBe(true);
