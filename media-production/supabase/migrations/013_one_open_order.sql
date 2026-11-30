@@ -13,9 +13,12 @@
 -- booking_create is the function of 009 with that one condition changed. Paying from
 -- the balance (011) takes the full price and is not limited by this.
 --
--- No row changes. Before running it, save the present function (this also shows that
--- it matches 009):
---   SELECT pg_get_functiondef('booking_create(uuid,text,timestamptz[],text,text,text,text)'::regprocedure);
+-- No row changes. BEFORE running it:
+--   1. Save the present function. This is the backup.
+--      SELECT pg_get_functiondef('booking_create(uuid,text,timestamptz[],text,text,text,text)'::regprocedure);
+--   2. Compare it with booking_create in 009_hourly_multi_session.sql. If anything but
+--      spacing differs, STOP and do not run this file: the remote history does not match
+--      the files (T014), and running it would overwrite a change made only there.
 
 BEGIN;
 

@@ -61,6 +61,10 @@ No write and no database function was tried with the public key. That functions 
 
 The reviewer did not read the markup of the client components beyond their data, `get-admin-*.ts` beyond guards and queries, the message files or the tests.
 
+## The later changes of 2026-11-30
+
+Top-up approval without a typed amount, and migration 013, were checked by Claude with the `ponytail-review` method (its own review, **not independent**): the only caller of `wallet_topup_approve` takes the amount from the stored request, which cannot change; `booking_create` is the only thing that creates an open order; an order whose times are all over cannot be rejected back to payment; nothing changes an order's end time after it is made. No finding. On the development database that day (read only) no order was open, so 013 affects nobody there today. The release security review (T077) is still to cover both changes independently.
+
 ## Small points, left as they are
 
 | Point | Why left |
@@ -76,7 +80,8 @@ The reviewer did not read the markup of the client components beyond their data,
 
 - Run migration 013 (H1). First save the present function, which also shows that it matches 009:
   `SELECT pg_get_functiondef('booking_create(uuid,text,timestamptz[],text,text,text,text)'::regprocedure);`
-  Then run `supabase/migrations/013_one_open_order.sql` in the SQL Editor. `supabase/rollbacks/013_one_open_order_rollback.sql` undoes it. Do not run `supabase db push` (T014).
+  Compare the saved text with `booking_create` in `supabase/migrations/009_hourly_multi_session.sql`. **If anything but spacing differs, stop: do not run 013, and keep the saved text to look at.** The remote history does not match the files (T014), and 013 would overwrite a change made only there.
+  If it matches, run `supabase/migrations/013_one_open_order.sql` in the SQL Editor. `supabase/rollbacks/013_one_open_order_rollback.sql` undoes it. Do not run `supabase db push` (T014).
 - Decide L1.
 - Run the Supabase security advisors (T044).
 - In Clerk, sign-up is open to anyone and **bot protection is off** on the development instance. Turn it on for production: free accounts multiply H1.

@@ -49,7 +49,7 @@
       "placeholder": "01xxxxxxxxx",
       "submit": "Continue to book",
       "conflict": "This slot was just reserved by another customer. Please select another time.",
-      "existing": "You already have a booking waiting for payment or review. You can book by InstaPay again after it is confirmed.",
+      "existing": "You already have a booking waiting for payment or review. You can book by InstaPay again once it is confirmed or has ended.",
       "view-existing": "View existing booking",
       "error-generic": "Something went wrong. Please try again."
     },
