@@ -443,11 +443,14 @@ describe('booking_confirm and booking_reject', () => {
   // Since 013 a customer cannot get two open orders, but ones made before it can exist.
   it('can reject even when the customer has another open order from before 013', async () => {
     const { id, proofId } = await awaitingReview();
+    // 014 builds on 013: it comes off first and goes on last.
+    await bdb.db.exec(migrationFile('rollbacks', '014_reservation_races_rollback.sql'));
     await bdb.db.exec(migrationFile('rollbacks', '013_one_open_order_rollback.sql'));
     try {
       expect((await reserve(bdb, 'user_a', futureHours(9))).ok).toBe(true);
     } finally {
       await bdb.db.exec(migrationFile('migrations', '013_one_open_order.sql'));
+      await bdb.db.exec(migrationFile('migrations', '014_reservation_races.sql'));
     }
     expect((await call('booking_reject', {
       p_booking_id: id, p_admin_id: 'admin_1', p_proof_id: proofId, p_reason: 'Unreadable',

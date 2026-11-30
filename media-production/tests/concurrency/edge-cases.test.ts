@@ -122,9 +122,9 @@ const outcome = (pending: Promise<Answer>): Promise<Outcome> =>
 // ---------------------------------------------------------------------------
 
 /**
- * `gate` holds user_a's customer lock, so the first reservation stops right after
- * booking_expire_overdue(), with the old hold changed but not saved. The second then
- * runs as far as it can, and the gate opens.
+ * `gate` holds user_a's customer lock, so the first reservation stops at it. The second
+ * then runs as far as it can: to its end, or (before migration 014) until it waits for
+ * the first. Then the gate opens.
  */
 async function crossOverOverdueHold(
   sideA: () => Promise<Answer>,
@@ -135,44 +135,63 @@ async function crossOverOverdueHold(
   const a = outcome(sideA());
   await server.waitUntilBlocked(first);
   const b = outcome(sideB());
-  await server.waitUntilBlocked(second);
+  // The detector gives up after a while; that is not a failure here.
+  await Promise.race([b, server.waitUntilBlocked(second).catch(() => {})]);
   await gate.query('COMMIT');
   return Promise.all([a, b]);
 }
 
 const ways = { instapay: reserve, balance: pay } as const;
 
-// KNOWN GAP 1 (concurrency-edge-cases.md). booking_expire_overdue() changes the old hold
-// before the reservation takes its locks, so two reservations can wait for each other.
-// Wanted: both get an answer. These tests record what happens today; a fix turns them red.
+// Gap 1 (concurrency-edge-cases.md), fixed by migration 014: a reservation expires
+// overdue holds only after it has its locks, so none waits while holding a changed row.
 describe('two customers booking the hours of an overdue hold', () => {
   it.each([
     ['instapay', 'instapay'],
     ['balance', 'instapay'],
     ['instapay', 'balance'],
     ['balance', 'balance'],
-  ] as const)('KNOWN GAP: %s against %s stops one with "deadlock detected"', async (wayA, wayB) => {
+  ] as const)('%s against %s: both get an answer, one booking', async (wayA, wayB) => {
     await addMoney('user_a');
     await addMoney('user_b');
     await overdueHold('user_c', futureHours());
 
-    const results = await crossOverOverdueHold(
+    const [a, b] = await crossOverOverdueHold(
       () => ways[wayA](first, 'user_a', futureHours()),
       () => ways[wayB](second, 'user_b', futureHours()),
     );
 
-    // PostgreSQL does not promise which one it stops.
-    expect(results.filter((r) => 'sqlState' in r)).toEqual([{ sqlState: '40P01' }]);
-    const answered = results.find((r) => !('sqlState' in r)) as Answer;
-    expect(answered.ok || answered.error === 'SLOT_CONFLICT').toBe(true);
+    // The one that did not have to wait gets the hours.
+    expect(b).toMatchObject({ ok: true });
+    expect(a).toMatchObject({ ok: false, error: 'SLOT_CONFLICT' });
     expect(
       await number("SELECT count(*)::int AS n FROM bookings WHERE status IN ('awaiting_payment', 'confirmed')"),
-    ).toBeLessThanOrEqual(1);
+    ).toBe(1);
   });
 
-  // Free races deadlock only now and then (2 in 1000 when measured), so a deadlock is
-  // allowed here while the gap is open. Any other error, or broken data, is not.
-  it(`without any forced order, in ${ROUNDS} races: no other error and no broken data`, async () => {
+  it.each(['instapay', 'balance'] as const)(
+    '%s waiting for the studio holds no unsaved change',
+    async (way) => {
+      await addMoney('user_a');
+      const old = await overdueHold('user_c', futureHours());
+      await gate.query('BEGIN');
+      await gate.query('SELECT pg_advisory_xact_lock(hashtextextended($1, 1))', [STUDIO_ID]);
+      const pending = ways[way](second, 'user_a', futureHours());
+      try {
+        await server.waitUntilBlocked(second);
+        // NOWAIT fails at once if another transaction has changed or locked the row.
+        await expect(
+          owner.query('SELECT 1 FROM bookings WHERE id = $1 FOR UPDATE NOWAIT', [old]),
+        ).resolves.toMatchObject({ rowCount: 1 });
+      } finally {
+        await gate.query('COMMIT');
+        await pending;
+      }
+      expect(await pending).toMatchObject({ ok: true });
+    },
+  );
+
+  it(`without any forced order, in ${ROUNDS} races: no database error`, async () => {
     const errors: string[] = [];
     for (let round = 0; round < ROUNDS; round++) {
       await owner.query(RESET_SQL);
@@ -182,9 +201,10 @@ describe('two customers booking the hours of an overdue hold', () => {
         outcome(reserve(second, 'user_b', futureHours())),
       ]);
       for (const r of results) if ('sqlState' in r) errors.push(r.sqlState);
+      expect(results.filter((r) => 'ok' in r && r.ok), `round ${round}`).toHaveLength(1);
       await noProblems();
     }
-    expect(errors.filter((code) => code !== '40P01')).toEqual([]);
+    expect(errors).toEqual([]);
   });
 });
 
@@ -495,6 +515,7 @@ describe('an hour that starts while the request waits', () => {
       GRANT SELECT ON test_clock TO service_role;`);
     await readTimeFromTable('booking_create(uuid,text,timestamptz[],text,text,text,text)', [
       ['IF v_hour <= now() THEN', 'IF v_hour <= test_now() THEN'],
+      ['v_starts[1] <= clock_timestamp()', 'v_starts[1] <= test_now()'],
     ]);
     await readTimeFromTable('booking_pay_with_balance(uuid,text,timestamptz[],text,text,text,text,integer,uuid)', [
       ['IF v_hour <= now() THEN', 'IF v_hour <= test_now() THEN'],
@@ -530,11 +551,11 @@ describe('an hour that starts while the request waits', () => {
     });
   });
 
-  // KNOWN GAP 2: booking_create checks the start only before it waits. Wanted:
-  // SLOT_IN_PAST, as above.
-  it('KNOWN GAP: an InstaPay reservation takes the hour that has started', async () => {
+  // Gap 2, fixed by migration 014.
+  it('an InstaPay reservation is refused too', async () => {
     expect(await startsDuringTheWait(() => reserve(second, 'user_b', futureHours()))).toMatchObject({
-      ok: true,
+      error: 'SLOT_IN_PAST',
     });
+    expect(await number('SELECT count(*)::int AS n FROM bookings')).toBe(0);
   });
 });

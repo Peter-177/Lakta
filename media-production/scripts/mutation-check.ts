@@ -38,7 +38,19 @@ const studioLock = 'PERFORM pg_advisory_xact_lock(hashtextextended(p_studio_id::
 const bookingRow = 'SELECT * INTO v_booking FROM bookings WHERE id = p_booking_id';
 const walletRow = 'SELECT balance_egp INTO v_balance FROM wallets WHERE customer_id = p_customer_id';
 
-const MUTATIONS: [string, string][] = [
+const EXPIRY = 'PERFORM booking_expire_overdue();';
+
+/** Puts the expiry back above the locks, as it was before migration 014. */
+const expiryFirst = (signature: string) =>
+  edit(signature, EXPIRY, '') + edit(signature, customerLock, `${EXPIRY}\n  ${customerLock}`);
+
+/** The groups that force an order with a booking lock, and test migration 014. */
+const GATED = '(overdue hold|starts while the request waits)';
+// These two groups use a booking lock as the way to force an order, so removing that
+// lock would fail them without showing any harm.
+const NOT_GATED = `^(?!.*${GATED})`;
+
+const MUTATIONS: [name: string, sql: string, tests?: string][] = [
   ['overlap constraint', 'ALTER TABLE booking_sessions DROP CONSTRAINT booking_sessions_no_overlap;'],
   ['create: customer lock', edit(CREATE, customerLock, '')],
   ['create: studio lock', edit(CREATE, studioLock, '')],
@@ -96,20 +108,25 @@ const MUTATIONS: [string, string][] = [
   ['index: one entry per booking and type', 'DROP INDEX idx_one_entry_per_booking_and_type;'],
   ['index: one pending refund', 'DROP INDEX idx_one_pending_refund_per_booking;'],
   ['index: one unpaid order per customer', 'DROP INDEX idx_one_active_booking_per_customer;'],
+  ['create: expiry above the locks', expiryFirst(CREATE), GATED],
+  ['pay: expiry above the locks', expiryFirst(PAY), GATED],
+  [
+    'create: started-hour check removed',
+    edit(CREATE, 'IF v_starts[1] <= clock_timestamp() THEN', 'IF false AND v_starts[1] <= clock_timestamp() THEN'),
+    GATED,
+  ],
 ];
 
 const folder = mkdtempSync(join(tmpdir(), 'pg-mutation-'));
 
 /** Runs the race tests, stopping at the first failure. */
-function runTests(mutationFile?: string) {
+function runTests(mutationFile?: string, tests?: string) {
   const result = spawnSync(
     process.execPath,
     [
       join('node_modules', 'vitest', 'vitest.mjs'), 'run', '--config', 'vitest.concurrency.config.ts',
       'booking-overlap', 'wallet', 'edge-cases', '--bail=1',
-      // These two groups use a booking lock as the way to force an order, so removing
-      // that lock fails them without showing any harm.
-      '--testNamePattern', '^(?!.*(overdue hold|starts while the request waits))',
+      ...(tests ? ['--testNamePattern', tests] : []),
     ],
     {
       encoding: 'utf-8',
@@ -136,10 +153,10 @@ try {
     if (!control.passed) throw new Error(`The tests fail with nothing removed:\n${control.output.slice(-3000)}`);
     console.log('control (nothing removed): all tests pass');
   }
-  for (const [name, sql] of chosen) {
+  for (const [name, sql, tests] of chosen) {
     const file = join(folder, 'mutation.sql');
     writeFileSync(file, sql);
-    const run = runTests(file);
+    const run = runTests(file, tests ?? NOT_GATED);
     if (run.output.includes('MUTATION_NOT_APPLIED')) {
       broken = true;
       console.log(`NOT APPLIED  ${name}: ${run.output.match(/MUTATION_NOT_APPLIED:.*/)?.[0]}`);
