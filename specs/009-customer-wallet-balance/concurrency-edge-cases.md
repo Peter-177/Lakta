@@ -71,10 +71,23 @@ A deadlock is two transactions waiting for each other; PostgreSQL stops one with
 
 `supabase/migrations/014_reservation_races.sql` rewrites `booking_create` from the 013 text and `booking_pay_with_balance` from the 011 text. It first compares a fingerprint of both functions on the database (spacing ignored) and **stops, changing nothing, unless both are exactly those**: 013 was not run, 014 already is, or the database differs from the files (T014). Tests cover the three cases. The app works with or without 013 and 014.
 
-1. Run **013** as `security-review.md`, "Before release", says: back up, compare the body, then run.
-2. Back up both functions with the two `SELECT` lines at the top of 014, and keep the output.
-3. Run all of the 014 file in the SQL Editor. If it says "Stopped, nothing changed", run nothing else and keep the message.
-4. To check: run `supabase/checks/compare_definitions.sql`. After 013 and 014, the `body=` values are `3bca8a8f6581d609933e88c8ae38c40d` for `booking_create` and `821b0b033af6aa5f03e07e300fd99a56` for `booking_pay_with_balance`.
+All steps are in the SQL Editor. This query only reads, and returns one fingerprint for each of the two functions:
+
+```sql
+SELECT proname, md5(regexp_replace(prosrc, '\s+', '', 'g')) AS body
+FROM pg_proc
+WHERE pronamespace = 'public'::regnamespace
+  AND proname IN ('booking_create', 'booking_pay_with_balance')
+ORDER BY proname;
+```
+
+1. Run the query. **Go on only if it shows** `3c9b0df53f4274c0830ef27ed31dc970` for `booking_create` and `cdbf8c9976909f0c3dc0eeb167e11a7c` for `booking_pay_with_balance` (the functions of 009 and 011). If either differs, run nothing and keep the output. This replaces comparing the text of `booking_create` by eye before 013.
+2. Back up both functions with the two `SELECT pg_get_functiondef` lines at the top of 014, and keep the output.
+3. Run all of the 013 file.
+4. Run all of the 014 file. If it says "Stopped, nothing changed", run nothing else and keep the message.
+5. Run the query again. It should show `3bca8a8f6581d609933e88c8ae38c40d` for `booking_create` and `821b0b033af6aa5f03e07e300fd99a56` for `booking_pay_with_balance`.
+
+The values were checked on the in-process database at 012, 013 and 014. `supabase/checks/compare_definitions.sql` compares everything else.
 
 **To undo**: `supabase/rollbacks/014_reservation_races_rollback.sql`. To undo 013 too, run the 014 rollback first: the 013 rollback puts back the `booking_create` of 009 and would remove part of 014 without saying so. Do not use `supabase db push` (T014).
 
