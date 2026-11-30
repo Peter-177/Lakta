@@ -165,5 +165,37 @@
       "booking-status-changed": "Booking status has been updated",
       "language-changed": "Language has been changed"
     }
+  },
+  "wallet": {
+    "title": "My Balance",
+    "balance-label": "Your balance",
+    "intro": "Add money by InstaPay and keep it for your next bookings.",
+    "top-up": "Top up your balance",
+    "unavailable": "Your balance is not available right now. Please try again later.",
+    "pending-title": "Your top-up is waiting for review",
+    "pending-body": "You said you sent {amount} on {date}. Your balance changes after the studio checks that the money arrived.",
+    "rejected-title": "Your last top-up was rejected",
+    "rejected-reason": "Reason",
+    "top-up-again": "Send a new request",
+    "topup": {
+      "title": "Top up your balance",
+      "terms-title": "Before you send any money",
+      "terms-use": "The balance is used to pay for studio bookings.",
+      "terms-payback": "Money you have not used comes back only if you ask the studio. You cannot withdraw it on the site.",
+      "terms-review": "Your balance goes up only after the studio sees that your transfer arrived, by the amount that arrived.",
+      "instapay-heading": "Send the money by InstaPay",
+      "step-send": "Send any whole amount from your InstaPay app.",
+      "step-screenshot": "Take a screenshot of the success screen.",
+      "step-upload": "Write the amount below and upload the image.",
+      "amount-label": "Amount you sent (EGP)",
+      "amount-hint": "Whole pounds only, without fractions.",
+      "upload-title": "Upload your transfer receipt",
+      "no-details": "Payment details are not available right now. Contact the studio before sending any money.",
+      "back": "Back to My Balance",
+      "error-amount": "Write the amount in whole pounds, 1 or more.",
+      "error-sign-in": "Sign in again.",
+      "error-storage": "We could not save the image. Please try again.",
+      "error-internal": "We could not confirm your request. Open My Balance to check before you send it again."
+    }
   }
 }

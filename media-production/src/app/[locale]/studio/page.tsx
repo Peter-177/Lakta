@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
+import { DEFAULT_STUDIO_ID } from '@/lib/studio-id';
 
-const DEFAULT_STUDIO_ID = '00000000-0000-0000-0000-000000000001';
 
 export const instant = false;
 

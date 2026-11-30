@@ -1,9 +1,9 @@
 import { connection } from 'next/server';
 import { BookingPageView } from '@/components/booking/booking-page-view';
+import { DEFAULT_STUDIO_ID } from '@/lib/studio-id';
 
 export const instant = false;
 
-const DEFAULT_STUDIO_ID = '00000000-0000-0000-0000-000000000001';
 
 export default async function BookSessionPage(props: {
   params: Promise<{ locale: string }>;
