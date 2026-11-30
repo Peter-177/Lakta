@@ -14,7 +14,7 @@ type Key =
   | 'confirm-balance' | 'confirm-after' | 'confirm-reference' | 'confirm-reason' | 'irreversible'
   | 'confirm' | 'back' | 'working' | 'done' | 'again' | 'retry' | 'reload' | 'error-amount'
   | 'error-over' | 'error-reference' | 'error-reference-used' | 'error-reason' | 'error-used'
-  | 'error-not-authorized' | 'error-refused' | 'error-unknown';
+  | 'error-not-authorized' | 'error-refused' | 'error-unknown' | 'balance-changed';
 
 export type PayBackLabels = Record<Key, string>;
 
@@ -72,12 +72,14 @@ const card = 'flex flex-col gap-4 rounded-2xl border border-border-default bg-bg
 export function PayBackForm({
   customerId,
   customerName,
+  customerEmail,
   balanceEgp,
   locale,
   labels,
 }: {
   customerId: string;
   customerName: string;
+  customerEmail: string | null;
   balanceEgp: number;
   locale: 'ar' | 'en';
   labels: PayBackLabels;
@@ -179,8 +181,21 @@ export function PayBackForm({
   if (step.name === 'confirm' || step.name === 'unknown') {
     const { confirmed } = step;
     const locked = step.name === 'unknown';
+    // The page was read again while this was open. A locked summary keeps its first figures.
+    const outdated = !locked && !busy && balanceEgp !== confirmed.balanceBefore;
     const rows: [string, React.ReactNode][] = [
-      [labels['confirm-customer'], <bdi key="c">{customerName}</bdi>],
+      [
+        labels['confirm-customer'],
+        <span key="c" className="block">
+          <bdi>{customerName}</bdi>
+          {/* A request keeps the first name only: the email tells two customers apart. */}
+          {customerEmail && (
+            <bdi dir="ltr" className="block break-all text-xs text-text-secondary">
+              {customerEmail}
+            </bdi>
+          )}
+        </span>,
+      ],
       [labels['confirm-amount'], <strong key="a" className="text-lg">{money(confirmed.amount)}</strong>],
       [labels['confirm-balance'], money(confirmed.balanceBefore)],
       [labels['confirm-after'], money(confirmed.balanceBefore - confirmed.amount)],
@@ -223,9 +238,15 @@ export function PayBackForm({
           </>
         ) : (
           <div className="flex flex-wrap gap-3">
-            <button type="button" className={primary} disabled={busy} onClick={() => void send(confirmed, false)}>
-              {busy ? labels.working : fill(labels.confirm, { amount: money(confirmed.amount) })}
-            </button>
+            {outdated ? (
+              <p role="alert" className="w-full text-sm font-semibold text-error">
+                {fill(labels['balance-changed'], { balance: money(balanceEgp) })}
+              </p>
+            ) : (
+              <button type="button" className={primary} disabled={busy} onClick={() => void send(confirmed, false)}>
+                {busy ? labels.working : fill(labels.confirm, { amount: money(confirmed.amount) })}
+              </button>
+            )}
             <button type="button" className={secondary} disabled={busy} onClick={() => setStep({ name: 'form' })}>
               {labels.back}
             </button>

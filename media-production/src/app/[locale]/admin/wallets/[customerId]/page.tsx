@@ -59,6 +59,7 @@ export default async function AdminCustomerWalletPage({
               key={wallet.customerId}
               customerId={wallet.customerId}
               customerName={name}
+              customerEmail={wallet.customerEmail}
               balanceEgp={wallet.balanceEgp}
               locale={safeLocale}
               // As written: the form puts the amounts into these texts itself.

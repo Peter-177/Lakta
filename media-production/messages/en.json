@@ -291,7 +291,7 @@
     "title": "Customer balance",
     "back-to-top-ups": "Back to top-ups",
     "load-error": "Could not load this balance. Refresh the page.",
-    "none": "This address has no balance: no money was ever requested from it. Check that you opened the right customer.",
+    "none": "This customer has no balance here: they never asked to add money. If you typed the address, check it.",
     "no-name": "No name",
     "balance": "Balance now",
     "history-heading": "History",
@@ -329,7 +329,7 @@
       "confirm": "I sent {amount}: record it",
       "back": "Back",
       "working": "Recording...",
-      "done": "Recorded: {amount} paid back. The balance is now {balance}.",
+      "done": "Recorded: {amount} paid back. Balance after it: {balance}.",
       "again": "Record another payment back",
       "retry": "Try again with the same details",
       "reload": "Reload the history",
@@ -341,7 +341,8 @@
       "error-used": "This request was already used. Nothing new was recorded. Check the history.",
       "error-not-authorized": "You are not signed in as an admin. Sign in again.",
       "error-refused": "Nothing was recorded.",
-      "error-unknown": "We could not tell whether it was recorded. Do not send the money again. Try again with the same details (it cannot be recorded twice), or reload the history and look for the reference. To change anything, reload the whole page first."
+      "error-unknown": "We could not tell whether it was recorded. Do not send the money again. Try again with the same details (it cannot be recorded twice), or reload the history and look for the reference. To change anything, reload the whole page first.",
+      "balance-changed": "The balance changed to {balance}. Go back and check."
     }
   }
 }

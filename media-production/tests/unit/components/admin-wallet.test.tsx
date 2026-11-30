@@ -156,7 +156,7 @@ describe('recording a payment back', () => {
 
   const open = (balanceEgp = 700, locale: Locale = 'en') =>
     render(
-      <PayBackForm customerId="user_a" customerName="Mona Adel" balanceEgp={balanceEgp} locale={locale} labels={labels(locale)} />,
+      <PayBackForm customerId="user_a" customerName="Mona Adel" customerEmail="mona@example.com" balanceEgp={balanceEgp} locale={locale} labels={labels(locale)} />,
     );
   const shown = () => document.body.textContent!;
   const answers = (result: PayBackResult) => vi.mocked(payBackBalance).mockResolvedValueOnce(result);
@@ -185,7 +185,8 @@ describe('recording a payment back', () => {
 
     expect(payBackBalance).not.toHaveBeenCalled();
     const summary = screen.getByRole('group', { name: 'Check before recording' }).textContent!;
-    for (const part of ['Mona Adel', 'Amount paid back500 EGP', 'Balance now700 EGP', 'Balance after200 EGP', 'OUT-1', 'Asked for it']) {
+    // The studio keeps the first name only on a request: the email tells two customers apart.
+    for (const part of ['Mona Adel', 'mona@example.com', 'Amount paid back500 EGP', 'Balance now700 EGP', 'Balance after200 EGP', 'OUT-1', 'Asked for it']) {
       expect(summary).toContain(part);
     }
     expect(summary).toContain('The customer will read');
@@ -206,8 +207,25 @@ describe('recording a payment back', () => {
       { customerId: 'user_a', amount: '500', reference: 'OUT-1', reason: 'Asked for it', requestId: expect.stringMatching(UUID) },
     ]);
     finish({ ok: true, balanceEgp: 200 });
-    expect((await screen.findByRole('status')).textContent).toContain('Recorded: 500 EGP paid back. The balance is now 200 EGP.');
+    // The balance after this entry: a repeated request answers with it, however old.
+    expect((await screen.findByRole('status')).textContent).toContain('Recorded: 500 EGP paid back. Balance after it: 200 EGP.');
     expect(router.refresh).toHaveBeenCalled();
+  });
+
+  // For example the customer booked while the admin was checking.
+  it('will not record figures that are no longer true', async () => {
+    const view = open();
+    const user = await fill();
+
+    view.rerender(
+      <PayBackForm customerId="user_a" customerName="Mona Adel" customerEmail="mona@example.com" balanceEgp={300} locale="en" labels={labels('en')} />,
+    );
+
+    expect(screen.getByRole('alert').textContent).toContain('The balance changed to 300 EGP. Go back and check.');
+    expect(noButton(confirmName)).toBeNull();
+    await user.click(button('Back'));
+    expect((screen.getByLabelText(/transfer reference/) as HTMLInputElement).value).toBe('OUT-1');
+    expect(payBackBalance).not.toHaveBeenCalled();
   });
 
   it('keeps the success message when the reloaded balance is zero', async () => {
@@ -218,7 +236,7 @@ describe('recording a payment back', () => {
     await screen.findByRole('status');
 
     view.rerender(
-      <PayBackForm customerId="user_a" customerName="Mona Adel" balanceEgp={0} locale="en" labels={labels('en')} />,
+      <PayBackForm customerId="user_a" customerName="Mona Adel" customerEmail="mona@example.com" balanceEgp={0} locale="en" labels={labels('en')} />,
     );
     expect(screen.getByRole('status').textContent).toContain('Recorded: 500 EGP');
   });
@@ -300,7 +318,7 @@ describe('recording a payment back', () => {
     await screen.findByRole('alert');
 
     view.rerender(
-      <PayBackForm customerId="user_a" customerName="Mona Adel" balanceEgp={200} locale="en" labels={labels('en')} />,
+      <PayBackForm customerId="user_a" customerName="Mona Adel" customerEmail="mona@example.com" balanceEgp={200} locale="en" labels={labels('en')} />,
     );
     expect(shown()).toContain('Balance after200 EGP');
     expect(shown()).toContain('Balance now700 EGP');
