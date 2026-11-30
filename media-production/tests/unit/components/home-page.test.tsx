@@ -50,7 +50,7 @@ describe('home page', () => {
   it('shows the admin pages to an admin', async () => {
     session.user = { role: 'admin' };
     const page = await html();
-    for (const href of ['/en/admin', '/en/admin/dashboard', '/en/admin/refunds']) {
+    for (const href of ['/en/admin', '/en/admin/top-ups', '/en/admin/dashboard', '/en/admin/refunds']) {
       expect(page).toContain(`href="${href}"`);
     }
   });

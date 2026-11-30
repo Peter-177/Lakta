@@ -86,12 +86,18 @@ export default async function HomePage(props: PageProps<'/[locale]'>) {
         {isAdmin && (
           <section className="flex flex-col gap-3">
             <h2 className="text-lg font-bold text-text-primary">{isAr ? 'الإدارة' : 'Admin'}</h2>
-            <div className="grid gap-4 sm:grid-cols-3">
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <PageCard
                 icon="inbox"
                 title={isAr ? 'قائمة المراجعة' : 'Review queue'}
                 description={isAr ? 'إيصالات منتظرة قرارك' : 'Receipts waiting for your decision'}
                 href={`/${locale}/admin`}
+              />
+              <PageCard
+                icon="wallet"
+                title={isAr ? 'طلبات الشحن' : 'Top-ups'}
+                description={isAr ? 'طلبات رصيد منتظرة قرارك' : 'Balance requests waiting for your decision'}
+                href={`/${locale}/admin/top-ups`}
               />
               <PageCard
                 icon="chart"
