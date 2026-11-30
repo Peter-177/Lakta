@@ -91,9 +91,9 @@ describe('TopUpActions', () => {
   const t = translate('en', 'topUpAdmin');
   const labels = Object.fromEntries(
     [
-      'approve', 'reject', 'received-label', 'received-hint', 'reference-label', 'continue', 'back',
-      'confirm-title', 'confirm-amount', 'confirm-customer', 'confirm-reference', 'differs', 'irreversible',
-      'confirm', 'reason-label', 'reject-confirm', 'working', 'refresh', 'declared', 'error-amount',
+      'approve', 'reject', 'reference-label', 'continue', 'back',
+      'confirm-title', 'confirm-amount', 'confirm-customer', 'confirm-reference', 'check-arrived', 'irreversible',
+      'confirm', 'reason-label', 'reject-confirm', 'working', 'refresh', 'declared',
       'error-reference-required', 'error-reference-used', 'error-decided', 'error-not-found',
       'error-reason', 'error-not-authorized', 'error-unknown',
     ].map((key) => [key, t(key)]),
@@ -104,78 +104,68 @@ describe('TopUpActions', () => {
   const click = (user: ReturnType<typeof userEvent.setup>, name: string) =>
     user.click(screen.getByRole('button', { name }));
 
-  async function fill(amount: string, reference: string) {
+  async function fill(reference: string) {
     const user = userEvent.setup();
     open();
     await click(user, labels.approve);
-    if (amount) await user.type(screen.getByLabelText(labels['received-label']), amount);
     if (reference) await user.type(screen.getByLabelText(labels['reference-label']), reference);
     await click(user, labels.continue);
     return user;
   }
 
-  // The admin must look at their own InstaPay account, not copy the customer's number.
-  it('never fills the received amount from what the customer wrote', async () => {
+  // The owner's decision of 2026-11-30: the request's own amount is added.
+  it('asks for the transfer reference only, and shows the amount that will be added', async () => {
     const user = userEvent.setup();
     open();
     await click(user, labels.approve);
-    expect(screen.getByLabelText(labels['received-label'])).toHaveValue('');
+
+    expect(screen.getAllByRole('textbox')).toEqual([screen.getByLabelText(labels['reference-label'])]);
     expect(screen.getByText(/600 EGP/)).toBeInTheDocument();
   });
 
-  it.each([
-    ['', 'TRX-1', 'error-amount'],
-    ['0', 'TRX-1', 'error-amount'],
-    ['10.5', 'TRX-1', 'error-amount'],
-    ['600', '', 'error-reference-required'],
-    ['600', '   ', 'error-reference-required'],
-  ] as const)('does not reach the confirmation with amount %j and reference %j', async (amount, reference, error) => {
-    await fill(amount, reference);
-    expect(screen.getByRole('alert')).toHaveTextContent(labels[error]);
+  it.each(['', '   '])('does not reach the confirmation with reference %j', async (reference) => {
+    await fill(reference);
+    expect(screen.getByRole('alert')).toHaveTextContent(labels['error-reference-required']);
     expect(screen.queryByRole('button', { name: labels.confirm })).not.toBeInTheDocument();
     expect(approveTopUp).not.toHaveBeenCalled();
   });
 
-  it('shows what will be added, to whom, and that it cannot be undone, before adding', async () => {
-    await fill('600', 'TRX-1');
+  // The admin no longer types what arrived, so the screen has to send them to look.
+  it('shows what will be added, to whom, and tells the admin to check it arrived', async () => {
+    await fill('TRX-1');
 
     const box = screen.getByRole('group', { name: labels['confirm-title'] });
     expect(box).toHaveTextContent('600 EGP');
     expect(box).toHaveTextContent('Mona Adel');
     expect(box).toHaveTextContent('TRX-1');
+    expect(box).toHaveTextContent(
+      'Check that exactly this amount arrived in your InstaPay account. If a different amount arrived, do not add it: reject the request.',
+    );
     expect(box).toHaveTextContent(labels.irreversible);
-    expect(box).not.toHaveTextContent(labels.differs);
     expect(approveTopUp).not.toHaveBeenCalled();
   });
 
-  it('warns when the amount is not what the customer wrote', async () => {
-    await fill('400', 'TRX-1');
-    expect(screen.getByRole('group', { name: labels['confirm-title'] })).toHaveTextContent(
-      new RegExp(`${labels.differs}.*600 EGP`),
-    );
-  });
-
-  it('adds the confirmed values once, then reloads the queue', async () => {
-    vi.mocked(approveTopUp).mockResolvedValue({ ok: true, balanceEgp: 400 });
-    const user = await fill('٤٠٠', ' TRX-9 ');
+  it('adds once, sending no amount, then reloads the queue', async () => {
+    vi.mocked(approveTopUp).mockResolvedValue({ ok: true, balanceEgp: 600 });
+    const user = await fill(' TRX-9 ');
 
     await click(user, labels.confirm);
 
-    expect(approveTopUp).toHaveBeenCalledExactlyOnceWith({ topUpId: 't1', receivedAmount: '400', reference: 'TRX-9' });
+    expect(approveTopUp).toHaveBeenCalledExactlyOnceWith({ topUpId: 't1', reference: 'TRX-9' });
     expect(router.refresh).toHaveBeenCalled();
     expect(screen.getByRole('button', { name: labels.working })).toBeDisabled();
   });
 
   it('goes back from the confirmation without adding', async () => {
-    const user = await fill('600', 'TRX-1');
+    const user = await fill('TRX-1');
     await click(user, labels.back);
-    expect(screen.getByLabelText(labels['received-label'])).toHaveValue('600');
+    expect(screen.getByLabelText(labels['reference-label'])).toHaveValue('TRX-1');
     expect(approveTopUp).not.toHaveBeenCalled();
   });
 
   it('returns to the form when the reference was used before', async () => {
     vi.mocked(approveTopUp).mockResolvedValue({ ok: false, error: 'REFERENCE_USED' });
-    const user = await fill('600', 'TRX-1');
+    const user = await fill('TRX-1');
     await click(user, labels.confirm);
 
     expect(screen.getByRole('alert')).toHaveTextContent(labels['error-reference-used']);
@@ -189,7 +179,7 @@ describe('TopUpActions', () => {
     ['INTERNAL', 'error-unknown'],
   ] as const)('explains %s and offers a refresh', async (error, label) => {
     vi.mocked(approveTopUp).mockResolvedValue({ ok: false, error });
-    const user = await fill('600', 'TRX-1');
+    const user = await fill('TRX-1');
     await click(user, labels.confirm);
 
     expect(screen.getByRole('alert')).toHaveTextContent(labels[label]);
@@ -199,7 +189,7 @@ describe('TopUpActions', () => {
 
   it('says the result is unknown when the request fails', async () => {
     vi.mocked(approveTopUp).mockRejectedValue(new Error('network'));
-    const user = await fill('600', 'TRX-1');
+    const user = await fill('TRX-1');
     await click(user, labels.confirm);
     expect(screen.getByRole('alert')).toHaveTextContent(labels['error-unknown']);
   });

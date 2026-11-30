@@ -34,7 +34,6 @@ async function render(topup: WalletTopup, type: TopupNotificationType): Promise<
         ? renderTopUpApprovedEmail({
             locale,
             addedEgp: entry.amount_egp,
-            declaredEgp: topup.declared_amount_egp,
             balanceEgp: entry.balance_after_egp,
           })
         : null;

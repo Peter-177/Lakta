@@ -134,6 +134,8 @@ Rules: [data-model.md](./data-model.md) and [contracts/database-functions.md](./
 
 **Checkpoint**: Quickstart 3 and 4 pass.
 
+**Changed on 2026-11-30 (owner)**: the admin no longer types the received amount; approval adds the amount on the request (FR-008). T053 to T055 describe the earlier screen.
+
 **State (2026-11-30)**: Quickstart 3 and 4 are covered by automated tests. One real approval (Quickstart 3) ran later on the Supabase project, not by Claude; Quickstart 4 has not: [phase8-validation.md](./phase8-validation.md).
 
 ---

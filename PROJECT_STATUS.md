@@ -7,7 +7,7 @@ Studio booking site, Arabic (RTL) and English. App in `media-production/` (Next.
 ## ملخص بالعربي
 
 - الموقع شغال على Supabase (حجز، إيصال، أدمن، إلغاء، استرداد، إيميلات)، واتجرب من المتصفح.
-- رصيد العميل: طلب الشحن من جوه صفحة "رصيدي"، وشاشة الأدمن للموافقة أو الرفض، خلصوا. `011` و`012` **اتشغّلوا على Supabase** واتأكدنا من صلاحياتهم. والدفع من الرصيد (المرحلة 5) اتكتب واتجرب بالاختبارات، **بس لسه مفيش أي دفع حقيقي على Supabase**. وسجل حركة الرصيد في صفحة "رصيدي" (المرحلة 6) خلص، ولسه ماتشافش في صفحة العميل بحركة حقيقية. وإلغاء حجز الرصيد (المرحلة 7) خلص: المبلغ بيرجع للرصيد على طول، ولسه ماتجربش على Supabase لأن مفيش حجز رصيد هناك. وصفحة الأدمن لرصيد العميل وتسجيل الفلوس الراجعة (المرحلة 8) خلصت، ولسه ماتسجلش أي مبلغ راجع بجد. **وفيه أول شحن حقيقي:** طلب 600 جنيه اتبعت واتوافق عليه على Supabase يوم 2026-11-30 (مش من تجربة Claude).
+- رصيد العميل: طلب الشحن من جوه صفحة "رصيدي"، وشاشة الأدمن للموافقة أو الرفض، خلصوا. `011` و`012` **اتشغّلوا على Supabase** واتأكدنا من صلاحياتهم. والدفع من الرصيد (المرحلة 5) اتكتب واتجرب بالاختبارات، **بس لسه مفيش أي دفع حقيقي على Supabase**. وسجل حركة الرصيد في صفحة "رصيدي" (المرحلة 6) خلص، ولسه ماتشافش في صفحة العميل بحركة حقيقية. وإلغاء حجز الرصيد (المرحلة 7) خلص: المبلغ بيرجع للرصيد على طول، ولسه ماتجربش على Supabase لأن مفيش حجز رصيد هناك. وصفحة الأدمن لرصيد العميل وتسجيل الفلوس الراجعة (المرحلة 8) خلصت، ولسه ماتسجلش أي مبلغ راجع بجد. **وفيه أول شحن حقيقي:** صاحب المشروع جرّب طلب 600 جنيه واتوافق عليه على Supabase يوم 2026-11-30. **وبعدها غيّر الموافقة:** الأدمن مابقاش يكتب المبلغ، وبالتأكيد بيتضاف المبلغ اللي العميل كتبه.
 - الرصيد مقفول إلا لو `WALLET_ENABLED=true` (مفعّل على جهاز التطوير بس).
 - **وقفنا عند:** المرحلة 9 مش مقفولة. مراجعة الأمان لقت **ثغرة عالية**: عميل يقدر يحجز ساعات كتير من غير ما يدفع (برفع أي صورة كإيصال)، ومحتاجة قرار صاحب المشروع. والدفع والإلغاء والرفض وتسجيل مبلغ راجع لسه ماتجربوش بجد على Supabase.
 
@@ -19,7 +19,7 @@ Studio booking site, Arabic (RTL) and English. App in `media-production/` (Next.
 
 Done in Phase 9: T075, T080, T081. Open: T076 (only quickstart 12 run by Claude), T077 (H1), T078 and T079 (owner): `release-validation.md`.
 
-**First real wallet use (2026-11-30, not run by Claude):** one top-up of 600 was sent and approved on the development database; read only afterwards: one history entry, balance 600, both emails recorded as sent. **Not run there yet:** reject, pay from the balance, cancel, pay back (Quickstart 4 to 11). Claude still needs the owner's permission before running any of them: every wallet row is permanent (the database refuses to remove it, rollback 011 then refuses too, and clearing means the owner switching those triggers off in the SQL Editor).
+**First real wallet use (2026-11-30, the owner's own test):** one top-up of 600 was sent and approved on the development database; read only afterwards: one history entry, balance 600, both emails recorded as sent. **Not run there yet:** reject, pay from the balance, cancel, pay back (Quickstart 4 to 11). Claude still needs the owner's permission before running any of them: every wallet row is permanent (the database refuses to remove it, rollback 011 then refuses too, and clearing means the owner switching those triggers off in the SQL Editor).
 
 011 and 012 are applied (2026-11-30) and passed 27 API checks: `stage2-validation.md`. **Still to do for T044**: recheck the Supabase security advisors (dashboard, or sign the Supabase tool in with `/mcp`).
 
@@ -29,6 +29,7 @@ Phases 5 to 8 are finished in code (`phase5-validation.md` to `phase8-validation
 
 | Work | State |
 |---|---|
+| Owner's change to top-up approval: the admin types no amount; confirming adds the amount on the request (FR-008) | 985 tests, 31 concurrency tests, type check, build passed. Not seen in a browser: no request is waiting on Supabase |
 | 009 Phase 9, in part: accessibility checks on the wallet screens and a message check that reads every level (T075); security review with 1 header fix (T077, not closed); amendments to 002 and 005 (T080); 4 unused studio files removed (T081); quickstart 12 | 995 tests, 31 concurrency tests, type check, build passed. `security-review.md`, `release-validation.md` |
 | 009 Phase 8: the admin's customer balance page and recording money paid back (T072 to T074); a list of customers with money; 4 fixes from review and the browser | 978 tests, 31 concurrency tests, type check, build passed. The page looked at with the real 600 balance, read only, posts blocked. **No payment back has been recorded**: `phase8-validation.md` |
 | 009 Phase 7: cancel a balance booking (T067 to T069, T071); receipt wording removed from cancelled balance bookings; 2 fixes from review | 894 tests, 31 concurrency tests, type check, build passed. The amounts function checked read only on Supabase; the screen looked at with made-up markup only. **No real cancellation has run**: `phase7-validation.md` |
@@ -53,7 +54,6 @@ Phases 5 to 8 are finished in code (`phase5-validation.md` to `phase8-validation
 | Turn on bot protection in Clerk for production (off on development; sign-up is open) | Owner |
 | Write the studio directions and preparation guidelines (`media-production/src/content/studio/`); emails say "contact the studio" until then | Owner |
 | T044: security advisors (above) | Owner |
-| Decide: should a very large approval, far above what the customer wrote, be blocked or confirmed twice? Today only the confirmation step and its warning protect against an extra zero | Owner |
 | Small review findings left open in Phase 7: listed at the end of `phase7-validation.md` | Later |
 | Small review findings left open in Phase 6: listed at the end of `phase6-validation.md` | Later |
 | Decide: the studio sends the money first and records it after. If the customer books from the balance in between, the record is refused. Should the amount be held, or is the manual process enough? (`phase8-validation.md`) | Owner |

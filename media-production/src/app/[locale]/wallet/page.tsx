@@ -111,11 +111,6 @@ export default async function WalletPage({ params }: { params: Promise<{ locale:
               <p className="mt-1 text-sm text-text-secondary">
                 {t('approved-body', { amount: formatEgp(approved, safeLocale) })}
               </p>
-              {approved !== request.declaredAmountEgp && (
-                <p className="mt-1 text-sm font-medium text-text-primary">
-                  {t('approved-differs', { declared: formatEgp(request.declaredAmountEgp, safeLocale) })}
-                </p>
-              )}
             </section>
           )}
 

@@ -61,7 +61,7 @@ export function renderTopUpRequestedEmail(request: {
         paragraph(`Customer: ${escapeHtml(request.customerName || 'No name')}`),
         paragraph(`Email: ${ltr(request.customerEmail || 'not provided')}`),
         paragraph(`Amount the customer says they sent: <strong>${amount}</strong>`),
-        paragraph('Check that the money arrived before you add it to the balance.'),
+        paragraph('Approving adds this amount to the balance. First check that exactly this amount arrived.'),
         link(`${appUrl()}/en/admin/top-ups`, 'Review top-ups'),
       ].join('\n'),
     ),
@@ -72,7 +72,6 @@ export function renderTopUpRequestedEmail(request: {
 export function renderTopUpApprovedEmail(decision: {
   locale: Locale;
   addedEgp: number;
-  declaredEgp: number;
   balanceEgp: number;
 }): RenderedEmail {
   const { locale } = decision;
@@ -86,13 +85,6 @@ export function renderTopUpApprovedEmail(decision: {
         paragraph(isAr ? 'طلب شحن رصيدك اتقبل.' : 'Your top-up was approved.'),
         paragraph(`${isAr ? 'اتضاف' : 'Added'}: <strong>${money(decision.addedEgp)}</strong>`),
         paragraph(`${isAr ? 'رصيدك دلوقتي' : 'New balance'}: <strong>${money(decision.balanceEgp)}</strong>`),
-        decision.addedEgp === decision.declaredEgp
-          ? ''
-          : paragraph(
-              isAr
-                ? `إنت كتبت ${money(decision.declaredEgp)}. الاستوديو بيضيف المبلغ اللي وصل فعلاً بس.`
-                : `You wrote ${money(decision.declaredEgp)}. The studio adds only the amount that actually arrived.`,
-            ),
         link(`${appUrl()}/${locale}/wallet`, isAr ? 'عرض رصيدي' : 'View my balance'),
       ].join('\n'),
     ),

@@ -14,9 +14,13 @@
 
 ## Clarifications
 
+### Session 2026-11-30
+
+- Q: Does the admin type the amount when approving a top-up? → A: No. Confirming adds the amount the customer wrote on the request. The admin first checks that exactly this amount arrived; if another amount arrived, they reject the request. This replaces the answer of 2026-11-26 that the admin records the amount that arrived.
+
 ### Session 2026-11-26
 
-- Q: How is money added? → A: By manual InstaPay transfer with a receipt. An admin records the amount that actually arrived.
+- Q: How is money added? → A: By manual InstaPay transfer with a receipt. An admin records the amount that actually arrived. (The amount part was replaced on 2026-11-30, above.)
 - Q: What is deducted when booking from the balance? → A: The full session price, not only the deposit.
 - Q: What is the full price per hour? → A: 200 EGP, the same for every day and hour. The receipt flow's deposit (100 EGP per hour) is half of it.
 - Q: Is a balance-paid booking reviewed by an admin? → A: No. It is confirmed immediately.
@@ -49,15 +53,15 @@ A customer opens "My Balance", enters the amount they want to add, sees the stud
 
 ### User Story 2 - Admin Reviews a Top-Up (Priority: P1)
 
-An admin sees waiting top-ups, opens the receipt, checks the studio's InstaPay account, and enters the amount that actually arrived and the transfer reference. The balance increases by that amount. If no money arrived, the admin rejects the request with a reason.
+An admin sees waiting top-ups, opens the receipt, checks that exactly the stated amount arrived in the studio's InstaPay account, enters the transfer reference and confirms. The balance increases by the stated amount. If no money, or another amount, arrived, the admin rejects the request with a reason.
 
 **Why this priority**: This is the only way money is created inside the system, so it is where mistakes and fraud must be stopped.
 
-**Independent Test**: Approve a request with an amount different from the one the customer entered and check that the balance increases by the admin's amount, once, with a permanent record.
+**Independent Test**: Approve a request and check that the balance increases by the stated amount, once, with a permanent record.
 
 **Acceptance Scenarios**:
 
-1. **Given** a waiting top-up, **When** an admin approves it with an amount and a transfer reference, **Then** the balance increases by exactly that amount and the record shows both the customer's amount and the admin's amount, the reference, the admin and the time.
+1. **Given** a waiting top-up, **When** an admin confirms it with a transfer reference, **Then** the balance increases by exactly the amount on the request, and the record shows the amount, the reference, the admin and the time.
 2. **Given** a transfer reference that was already used to add money, **When** an admin tries to use it again, **Then** the approval is refused and nothing changes.
 3. **Given** a waiting top-up, **When** an admin rejects it with a reason, **Then** the balance is unchanged, the customer sees the reason and may submit a new request.
 4. **Given** a request that was already approved or rejected, **When** anyone acts on it again, **Then** the action is refused and nothing changes.
@@ -163,7 +167,7 @@ A customer asks the studio for their unused money. The admin sends it by InstaPa
 
 - **FR-006**: Top-up MUST be by manual InstaPay transfer with a receipt. No automated payment gateway is used.
 - **FR-007**: A request MUST hold the customer's stated amount (whole pounds, at least 1) and one receipt that meets the file rules of `003`. A customer MUST have at most one waiting request.
-- **FR-008**: A balance MUST increase only when an admin approves a request, by the amount the admin enters, never by the customer's stated amount alone.
+- **FR-008**: A balance MUST increase only when an admin approves a request, by the amount on that request. The admin enters no amount, and the amount is read from the stored request, never from the browser. Before approving, the screen MUST tell the admin to check that exactly this amount arrived, and to reject the request otherwise. The customer MUST be told that the amount they write is what is added. (Changed 2026-11-30.)
 - **FR-009**: Approval MUST require a transfer reference that has not been used for another approval.
 - **FR-010**: Rejection MUST require a reason. A request MUST be decided at most once.
 - **FR-011**: Before the customer transfers money, the system MUST show that the balance is used for bookings and that it is paid back only on request to the studio.

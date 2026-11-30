@@ -4,14 +4,13 @@
 import { useId, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { approveTopUp, rejectTopUp, type TopUpDecisionError } from '@/lib/admin/top-ups';
-import { wholePounds } from '@/lib/wallet/amount';
 import { formatEgp } from '@/components/booking/session-list';
 
 type Key =
-  | 'approve' | 'reject' | 'received-label' | 'received-hint' | 'reference-label' | 'continue' | 'back'
-  | 'confirm-title' | 'confirm-amount' | 'confirm-customer' | 'confirm-reference' | 'differs'
+  | 'approve' | 'reject' | 'reference-label' | 'continue' | 'back'
+  | 'confirm-title' | 'confirm-amount' | 'confirm-customer' | 'confirm-reference' | 'check-arrived'
   | 'irreversible' | 'confirm' | 'reason-label' | 'reject-confirm' | 'working' | 'refresh' | 'declared'
-  | 'error-amount' | 'error-reference-required' | 'error-reference-used' | 'error-decided'
+  | 'error-reference-required' | 'error-reference-used' | 'error-decided'
   | 'error-not-found' | 'error-reason' | 'error-not-authorized' | 'error-unknown';
 
 export type TopUpActionLabels = Record<Key, string>;
@@ -21,7 +20,6 @@ const ERRORS: Record<TopUpDecisionError, Key> = {
   NOT_AUTHORIZED: 'error-not-authorized',
   NOT_FOUND: 'error-not-found',
   ALREADY_DECIDED: 'error-decided',
-  INVALID_AMOUNT: 'error-amount',
   REFERENCE_REQUIRED: 'error-reference-required',
   REFERENCE_USED: 'error-reference-used',
   REASON_REQUIRED: 'error-reason',
@@ -29,7 +27,7 @@ const ERRORS: Record<TopUpDecisionError, Key> = {
 };
 
 /** Errors the admin fixes in the form. For every other one the list must be reloaded. */
-const FIXABLE: Key[] = ['error-amount', 'error-reference-required', 'error-reference-used', 'error-reason'];
+const FIXABLE: Key[] = ['error-reference-required', 'error-reference-used', 'error-reason'];
 
 const primary =
   'rounded-full bg-accent-magenta px-5 py-2.5 text-sm font-bold text-white transition-colors hover:bg-cta-hover disabled:opacity-50';
@@ -55,13 +53,10 @@ export function TopUpActions({
   const router = useRouter();
   const id = useId();
   const [step, setStep] = useState<'choose' | 'approve' | 'confirm' | 'reject'>('choose');
-  // Starts empty: the admin types what arrived, not what the customer wrote.
-  const [received, setReceived] = useState('');
   const [reference, setReference] = useState('');
   const [reason, setReason] = useState('');
   const [error, setError] = useState<Key | null>(null);
   const [busy, setBusy] = useState(false);
-  const amount = wholePounds(received);
   const declared = formatEgp(declaredAmountEgp, locale);
 
   const go = (next: typeof step) => {
@@ -79,7 +74,7 @@ export function TopUpActions({
         router.refresh();
         return;
       }
-      if (result.error === 'REFERENCE_USED' || result.error === 'REFERENCE_REQUIRED' || result.error === 'INVALID_AMOUNT') {
+      if (result.error === 'REFERENCE_USED' || result.error === 'REFERENCE_REQUIRED') {
         setStep('approve');
       }
       setError(ERRORS[result.error] ?? 'error-unknown');
@@ -91,8 +86,7 @@ export function TopUpActions({
 
   const toConfirmation = (e: React.FormEvent) => {
     e.preventDefault();
-    if (amount === null) setError('error-amount');
-    else if (!reference.trim()) setError('error-reference-required');
+    if (!reference.trim()) setError('error-reference-required');
     else go('confirm');
   };
 
@@ -139,30 +133,6 @@ export function TopUpActions({
           {labels.declared}: <strong className="text-text-primary">{declared}</strong>
         </p>
         <div>
-          <label htmlFor={`${id}-received`} className="mb-1 block text-sm font-semibold text-text-primary">
-            {labels['received-label']}
-          </label>
-          <input
-            id={`${id}-received`}
-            type="text"
-            inputMode="numeric"
-            autoComplete="off"
-            autoFocus
-            dir="ltr"
-            maxLength={7}
-            aria-describedby={`${id}-hint`}
-            value={received}
-            onChange={(e) => {
-              setReceived(e.target.value);
-              setError(null);
-            }}
-            className={`${field} font-mono text-lg font-bold`}
-          />
-          <p id={`${id}-hint`} className="mt-1 text-xs text-text-muted">
-            {labels['received-hint']}
-          </p>
-        </div>
-        <div>
           <label htmlFor={`${id}-reference`} className="mb-1 block text-sm font-semibold text-text-primary">
             {labels['reference-label']}
           </label>
@@ -170,6 +140,7 @@ export function TopUpActions({
             id={`${id}-reference`}
             type="text"
             autoComplete="off"
+            autoFocus
             dir="ltr"
             maxLength={100}
             value={reference}
@@ -191,7 +162,7 @@ export function TopUpActions({
     );
   }
 
-  if (step === 'confirm' && amount !== null) {
+  if (step === 'confirm') {
     return (
       <div role="group" aria-labelledby={`${id}-title`} className="flex flex-col gap-3 rounded-xl border border-warning/40 bg-warning/10 p-4">
         <h3 id={`${id}-title`} className="text-sm font-bold text-text-primary">
@@ -199,7 +170,7 @@ export function TopUpActions({
         </h3>
         <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
           <dt className="text-text-secondary">{labels['confirm-amount']}</dt>
-          <dd className="text-lg font-extrabold text-text-primary">{formatEgp(amount, locale)}</dd>
+          <dd className="text-lg font-extrabold text-text-primary">{declared}</dd>
           <dt className="text-text-secondary">{labels['confirm-customer']}</dt>
           <dd className="text-text-primary">
             <bdi>{customerName}</bdi>
@@ -209,11 +180,7 @@ export function TopUpActions({
             <bdi dir="ltr">{reference.trim()}</bdi>
           </dd>
         </dl>
-        {amount !== declaredAmountEgp && (
-          <p className="text-sm font-bold text-error">
-            {labels.differs} {declared}
-          </p>
-        )}
+        <p className="text-sm font-bold text-error">{labels['check-arrived']}</p>
         <p className="text-sm text-text-primary">{labels.irreversible}</p>
         {alert}
         <div className="flex flex-wrap gap-3">
@@ -222,7 +189,7 @@ export function TopUpActions({
             className={primary}
             disabled={busy}
             onClick={() =>
-              void decide(() => approveTopUp({ topUpId, receivedAmount: String(amount), reference: reference.trim() }))
+              void decide(() => approveTopUp({ topUpId, reference: reference.trim() }))
             }
           >
             {busy ? labels.working : labels.confirm}

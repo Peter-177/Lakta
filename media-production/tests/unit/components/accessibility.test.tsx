@@ -337,7 +337,6 @@ describe('Accessibility (axe-core): wallet screens (009, T075)', () => {
       await user.click(screen.getByRole('button', { name: t('approve') }));
       expect(await serious(container)).toEqual([]);
 
-      await user.type(screen.getByLabelText(t('received-label')), '600');
       await user.type(screen.getByLabelText(t('reference-label')), 'TRX-1');
       await user.click(screen.getByRole('button', { name: t('continue') }));
       screen.getByRole('group');

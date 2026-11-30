@@ -157,17 +157,14 @@ describe('My Balance page', () => {
     const page = await html();
 
     expect(page).toContain(translate('en', 'wallet')('approved-body', { amount: '600 EGP' }));
-    expect(page).not.toContain(translate('en', 'wallet')('approved-differs', { declared: '600 EGP' }));
   });
 
-  // The customer wrote 600 and 400 arrived: the page must say why they see 400.
-  it.each(['en', 'ar'] as const)('explains an approved amount that differs from the stated one (%s)', async (locale) => {
-    seed(400, request({ status: 'approved', receivedAmountEgp: 400 }));
-    const page = await html(locale);
-    const money = (n: number) => (locale === 'ar' ? `${n.toLocaleString('ar-EG')} ج.م` : `${n} EGP`);
-
-    expect(page).toContain(translate(locale, 'wallet')('approved-body', { amount: money(400) }));
-    expect(page).toContain(translate(locale, 'wallet')('approved-differs', { declared: money(600) }));
+  // The terms must promise what the studio now does: it adds the amount written here.
+  it.each([
+    ['en', 'by the amount you write here, so write exactly what you sent'],
+    ['ar', 'وبيزيد بالمبلغ اللي إنت كتبته، فاكتب نفس اللي حوّلته بالظبط'],
+  ] as const)('says the written amount is what gets added (%s)', async (locale, promise) => {
+    expect(await html(locale)).toContain(promise);
   });
 
   it('never shows an unreadable balance as zero', async () => {

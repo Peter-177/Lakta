@@ -9,7 +9,6 @@ import { callBookingFunction } from '@/lib/booking/rpc';
 import { isUuid } from '@/lib/booking/validation';
 import { findTopUpEntry, findTopupById, listPendingTopups } from '@/lib/db/queries';
 import { queueTopUpNotification } from '@/lib/email/notify-wallet';
-import { wholePounds } from '@/lib/wallet/amount';
 import { comparableReference } from '@/lib/wallet/comparable-reference';
 import type { WalletTopup } from '@/lib/wallet/types';
 import { createTopUpReceiptLink } from './proof-link';
@@ -19,7 +18,7 @@ export interface TopUpRequestForReview {
   customerId: string;
   customerName: string | null;
   customerEmail: string | null;
-  /** What the customer says they sent. Never the amount to add by itself. */
+  /** What the customer says they sent, and what an approval adds. */
   declaredAmountEgp: number;
   createdAtUtc: string;
   /** Private, signed, and valid for 15 minutes. */
@@ -56,7 +55,6 @@ export type TopUpDecisionError =
   | 'NOT_AUTHORIZED'
   | 'NOT_FOUND'
   | 'ALREADY_DECIDED'
-  | 'INVALID_AMOUNT'
   | 'REFERENCE_REQUIRED'
   | 'REFERENCE_USED'
   | 'REASON_REQUIRED'
@@ -110,20 +108,31 @@ async function balanceAfterApproval(topUpId: string): Promise<number | null> {
   }
 }
 
-/** Adds the amount the admin saw arrive, once. */
+/**
+ * Adds the amount written on the request, once (owner's decision, 2026-11-30). The
+ * admin confirms that this amount arrived; the browser sends no amount.
+ */
 export async function approveTopUp(input: {
   topUpId: string;
-  receivedAmount: string;
   reference: string;
 }): Promise<ApproveTopUpResult> {
   const admin = await requireAdmin();
   if (!admin.ok) return admin;
   if (!isUuid(input.topUpId)) return { ok: false, error: 'NOT_FOUND' };
-  const amount = wholePounds(input.receivedAmount);
-  if (amount === null) return { ok: false, error: 'INVALID_AMOUNT' };
   // The database cleans the reference and refuses one that is empty after cleaning.
   const reference = typeof input.reference === 'string' ? input.reference.trim() : '';
   if (!reference) return { ok: false, error: 'REFERENCE_REQUIRED' };
+
+  // Read from the database, which never lets the amount of a request change.
+  let request: WalletTopup | null;
+  try {
+    request = await findTopupById(input.topUpId);
+  } catch (err) {
+    console.error('[approveTopUp] could not read the request:', err);
+    return { ok: false, error: 'INTERNAL' };
+  }
+  if (!request) return { ok: false, error: 'NOT_FOUND' };
+  const amount = request.declared_amount_egp;
 
   const result = await callBookingFunction<{ balance_egp: number }>('wallet_topup_approve', {
     p_topup_id: input.topUpId,

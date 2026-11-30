@@ -48,8 +48,8 @@ function open(link: string, id?: string) {
   return GET(new Request(url), { params: Promise.resolve({ topupId }) });
 }
 
-const approve = (over: Partial<{ topUpId: string; receivedAmount: string; reference: string }> = {}) =>
-  approveTopUp({ topUpId, receivedAmount: '600', reference: 'TRX-1', ...over });
+const approve = (over: Partial<{ topUpId: string; reference: string }> = {}) =>
+  approveTopUp({ topUpId, reference: 'TRX-1', ...over });
 const reject = (over: Partial<{ topUpId: string; reason: string }> = {}) =>
   rejectTopUp({ topUpId, reason: 'No transfer arrived', ...over });
 
@@ -57,7 +57,7 @@ const reject = (over: Partial<{ topUpId: string; reason: string }> = {}) =>
 async function approveTopUpFor(customer: string, amount: number, reference: string) {
   await rejectTopUp({ topUpId, reason: 'make room' });
   const earlier = await waiting(customer, amount);
-  await approveTopUp({ topUpId: earlier, receivedAmount: String(amount), reference });
+  await approveTopUp({ topUpId: earlier, reference });
   topUpId = await waiting(customer, 600 + 1);
   vi.clearAllMocks();
 }
@@ -177,24 +177,29 @@ describe('the receipt link', () => {
 });
 
 describe('approveTopUp', () => {
-  it('adds the amount the admin saw arrive, not the amount the customer wrote', async () => {
-    expect(await approve({ receivedAmount: '400', reference: ' trx-9 ' })).toEqual({ ok: true, balanceEgp: 400 });
+  it('adds the amount on the request, with only the reference from the admin', async () => {
+    expect(await approve({ reference: ' trx-9 ' })).toEqual({ ok: true, balanceEgp: 600 });
 
-    expect(await balanceOf(app, 'user_a')).toBe(400);
+    expect(await balanceOf(app, 'user_a')).toBe(600);
     expect(await row()).toMatchObject({
-      status: 'approved', declared_amount_egp: 600, received_amount_egp: 400,
+      status: 'approved', declared_amount_egp: 600, received_amount_egp: 600,
       transfer_reference: 'trx-9', decided_by: 'admin_1',
     });
     expect(queueTopUpNotification).toHaveBeenCalledExactlyOnceWith(topUpId, 'customer_topup_approved');
     expect(await ledgerProblems(app)).toEqual([]);
   });
 
-  it('reads an amount typed with Arabic digits', async () => {
-    expect(await approve({ receivedAmount: '٦٠٠' })).toEqual({ ok: true, balanceEgp: 600 });
+  // An action can be called by hand: no amount from the browser may reach the balance.
+  it('ignores an amount sent by the caller', async () => {
+    const forged = { topUpId, reference: 'TRX-1', receivedAmount: '999999' };
+    expect(await approveTopUp(forged)).toEqual({ ok: true, balanceEgp: 600 });
+    expect(await balanceOf(app, 'user_a')).toBe(600);
   });
 
-  it.each(['', '0', '-5', '10.5', '1,000', 'abc'])('refuses the amount %j', async (receivedAmount) => {
-    await refused(() => approve({ receivedAmount }), 'INVALID_AMOUNT');
+  it('adds nothing when the request cannot be read', async () => {
+    app.fake.failNext('select:wallet_topups');
+    await refused(() => approve(), 'INTERNAL');
+    expect(app.fake.calls).not.toContain('rpc:wallet_topup_approve');
   });
 
   it.each(['', '   ', '‏'])('refuses the reference %j', async (reference) => {
@@ -231,11 +236,12 @@ describe('approveTopUp', () => {
     await approveTopUpFor('user_a', 300, 'EARLIER');
     app.fake.failNext('rpc:wallet_topup_approve', { after: true });
 
-    expect(await approve()).toEqual({ ok: true, balanceEgp: 900 });
+    // 300 from before, and the 601 on this request.
+    expect(await approve()).toEqual({ ok: true, balanceEgp: 901 });
 
     expect(queueTopUpNotification).toHaveBeenCalledExactlyOnceWith(topUpId, 'customer_topup_approved');
     expect(await approve()).toEqual({ ok: false, error: 'ALREADY_DECIDED' });
-    expect(await balanceOf(app, 'user_a')).toBe(900);
+    expect(await balanceOf(app, 'user_a')).toBe(901);
   });
 
   it('says it does not know when nothing was saved', async () => {
@@ -249,7 +255,8 @@ describe('approveTopUp', () => {
 
   it('says it does not know when it cannot check, and a retry cannot add twice', async () => {
     app.fake.failNext('rpc:wallet_topup_approve', { after: true });
-    app.fake.failNext('select:wallet_topups');
+    // The first read gets the amount; the one that fails is the check afterwards.
+    app.fake.failNext('select:wallet_topups', { skip: 1 });
 
     expect(await approve()).toEqual({ ok: false, error: 'INTERNAL' });
     expect(queueTopUpNotification).not.toHaveBeenCalled();

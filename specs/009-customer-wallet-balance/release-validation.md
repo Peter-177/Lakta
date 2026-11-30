@@ -8,9 +8,9 @@ Scenarios are in [quickstart.md](./quickstart.md). All 13 are covered by automat
 
 | # | Scenario | On Supabase |
 |---|---|---|
-| 1 | Send a top-up | **Ran, not by Claude** (see below): one request with a receipt, 600 and not the 1000 written in the scenario; the studio email is recorded as sent |
+| 1 | Send a top-up | **Ran by the owner** (see below): one request with a receipt, 600 and not the 900 written in the scenario; the studio email is recorded as sent |
 | 2 | A second top-up while one waits | Not run |
-| 3 | Approve with a received amount and a reference | **Partly ran, not by Claude**: approved with the stated amount (600), so "received differs" was not tried; one history entry, balance 600, customer email recorded as sent |
+| 3 | Approve with a reference | **Ran by the owner, on the earlier screen** that asked for the amount (600, as stated): one history entry, balance 600, customer email recorded as sent. The screen without an amount has not run there |
 | 4 | Reuse a reference | Not run |
 | 5 | Pay for 2 hours from the balance | Not run |
 | 6 | Balance too small | Not run |
@@ -26,7 +26,7 @@ Scenarios are in [quickstart.md](./quickstart.md). All 13 are covered by automat
 
 ### The real top-up
 
-Read only on 2026-11-30: a request sent at 15:48 UTC from an account that is neither the Clerk test customer nor the admin, approved by the studio admin account at 15:50 UTC. How the screens behaved was not observed, and the inbox was not checked.
+The owner confirmed on 2026-11-30 that this was their own test. Read only: a request sent at 15:48 UTC, approved by the studio admin account at 15:50 UTC. How the screens behaved was not observed, and the inbox was not checked.
 
 ### Scenario 12
 
@@ -48,11 +48,11 @@ Server actions cannot be called by hand from a browser in the same way; their re
 
 | Check | Result |
 |---|---|
-| Unit and component tests | 995 passed |
+| Unit and component tests | 985 passed (after the approval change of 2026-11-30; some tests of the removed amount field went) |
 | Concurrency tests (`npm run test:db`) | 31 passed |
 | Type check; ESLint on the changed files | Passed. ESLint on all of `src` and `tests` was not run again; older files had errors on 2026-11-30 |
 | Production build | Passed |
-| Message keys at every level, Arabic against English (`npm run i18n:check`) | 260 in each |
+| Message keys at every level, Arabic against English (`npm run i18n:check`) | 256 in each |
 | Accessibility (axe, critical and serious) on the wallet screens | No violation. jsdom does not judge contrast or layout |
 | Security review | [security-review.md](./security-review.md): **one High open** |
 

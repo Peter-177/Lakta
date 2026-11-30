@@ -25,9 +25,9 @@ The Playwright file `tests/e2e/studio-booking.spec.ts` fails under Vitest today 
 
 | # | Do | Expect |
 |---|---|---|
-| 1 | Submit a top-up of 1000 with a receipt | One waiting request; balance 0; admin email |
+| 1 | Submit a top-up of 900 with a receipt | One waiting request; balance 0; admin email |
 | 2 | Try a second top-up | The waiting one is shown |
-| 3 | Admin approves with received 900 and a reference | Balance 900; one history entry; customer email |
+| 3 | Admin approves with a reference; no amount is asked | Balance 900; one history entry; customer email |
 | 4 | Approve another request with the same reference in different letter case | `REFERENCE_USED`; nothing changes |
 | 5 | Book 2 hours and pay from the balance | Confirmed at once; balance 500; hours unavailable |
 | 6 | Book 3 hours (600) with balance 500 | No pay button; missing 100; receipt flow still works and the balance stays 500 |

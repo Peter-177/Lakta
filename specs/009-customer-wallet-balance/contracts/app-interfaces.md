@@ -26,7 +26,7 @@ Every server action checks the signed-in user on the server. Admin actions also 
 | Booking summary dialog (existing) | Price, balance and balance after. "Pay from balance" when it covers the total; otherwise the missing amount, "Top up" and the receipt flow. A note that a waiting top-up holds no hours |
 | `/[locale]/booking/[bookingId]/cancel` (existing) | For balance bookings: returned and kept amounts, no refund fields |
 | `/[locale]/bookings` (existing) | Shows how each booking was paid, and the cancel link |
-| `/[locale]/admin/top-ups` | Queue, receipt viewer, approve with received amount and reference, reject with reason |
+| `/[locale]/admin/top-ups` | Queue, receipt viewer, approve with the transfer reference (the amount is the request's own, FR-008), reject with reason |
 | `/[locale]/admin/wallets/[customerId]` | Balance, history, pay back |
 | Navigation and home hub | "My Balance" for signed-in users; "Top-ups" for admins |
 

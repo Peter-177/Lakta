@@ -104,7 +104,7 @@ export function createFakeSupabase(bdb: BookingDb, options: FakeSupabaseOptions 
   /** Stored files, keyed by `bucket/path`. */
   const files = new Map<string, { bytes: Buffer; contentType: string }>();
   /** Operations to fail next, for example "rpc:booking_submit_proof" or "storage:upload". */
-  const failures = new Map<string, { times: number; after: boolean }>();
+  const failures = new Map<string, { times: number; after: boolean; skip: number }>();
   const settings = { maxRows: options.maxRows ?? 1000, down: false };
   const calls: string[] = [];
 
@@ -115,6 +115,10 @@ export function createFakeSupabase(bdb: BookingDb, options: FakeSupabaseOptions 
     if (settings.down) return { after: false };
     const failure = failures.get(operation);
     if (!failure || failure.times <= 0) return null;
+    if (failure.skip > 0) {
+      failure.skip--;
+      return null;
+    }
     failure.times--;
     return failure;
   }
@@ -349,9 +353,9 @@ export function createFakeSupabase(bdb: BookingDb, options: FakeSupabaseOptions 
     files,
     calls,
     settings,
-    /** Fails the next `times` calls. With `after`, the work happens and only the answer is lost. */
-    failNext(operation: string, opts: { times?: number; after?: boolean } = {}) {
-      failures.set(operation, { times: opts.times ?? 1, after: opts.after ?? false });
+    /** Fails the next `times` calls, after letting `skip` of them through. With `after`, the work happens and only the answer is lost. */
+    failNext(operation: string, opts: { times?: number; after?: boolean; skip?: number } = {}) {
+      failures.set(operation, { times: opts.times ?? 1, after: opts.after ?? false, skip: opts.skip ?? 0 });
     },
     /** Clears stored files, failures and booking data. */
     async reset() {

@@ -11,9 +11,9 @@ import { AdminShell, EmptyState, ErrorNotice, formatMoney, formatStamp } from '@
 export const instant = false;
 
 const ACTION_KEYS = [
-  'approve', 'reject', 'received-label', 'received-hint', 'reference-label', 'continue', 'back',
-  'confirm-title', 'confirm-amount', 'confirm-customer', 'confirm-reference', 'differs', 'irreversible',
-  'confirm', 'reason-label', 'reject-confirm', 'working', 'refresh', 'declared', 'error-amount',
+  'approve', 'reject', 'reference-label', 'continue', 'back',
+  'confirm-title', 'confirm-amount', 'confirm-customer', 'confirm-reference', 'check-arrived', 'irreversible',
+  'confirm', 'reason-label', 'reject-confirm', 'working', 'refresh', 'declared',
   'error-reference-required', 'error-reference-used', 'error-decided', 'error-not-found',
   'error-reason', 'error-not-authorized', 'error-unknown',
 ] as const satisfies readonly (keyof TopUpActionLabels)[];

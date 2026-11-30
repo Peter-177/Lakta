@@ -97,7 +97,7 @@ Only the database's own entry handling may change `balance_egp`. The application
 | `declared_amount_egp` | at least 1 |
 | `storage_path`, `file_name`, `mime_type`, `file_size_bytes` | the private receipt |
 | `status` | `pending`, `approved`, `rejected` |
-| `received_amount_egp` | at least 1; required only when approved |
+| `received_amount_egp` | at least 1; required only when approved. Since 2026-11-30 the app always sends the stated amount (FR-008); the database does not require the two to be equal |
 | `transfer_reference` | required only when approved; unique among approved, after trimming and ignoring case |
 | `rejection_reason` | not blank; required only when rejected |
 | `decided_by`, `decided_at` | required once decided |

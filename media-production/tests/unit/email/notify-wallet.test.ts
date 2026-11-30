@@ -133,22 +133,6 @@ describe('the approval email', () => {
     expect(email.html + email.subject).not.toContain('SECRET-REF');
   });
 
-  // The customer wrote 600: the email must say why 400 was added.
-  it('says what the customer wrote when it differs, and only then', async () => {
-    const id = await request({ p_locale: 'en' });
-    await approveTopup(app, id, 400);
-    await queueTopUpNotification(id, 'customer_topup_approved');
-    await finished(1);
-    expect(sent().html).toContain('You wrote 600 EGP');
-
-    await app.fake.reset();
-    mockFetch.mockClear();
-    const same = await request({ p_locale: 'en' });
-    await approveTopup(app, same, 600);
-    await queueTopUpNotification(same, 'customer_topup_approved');
-    await finished(1);
-    expect(sent().html).not.toContain('You wrote');
-  });
 });
 
 describe('the rejection email', () => {
