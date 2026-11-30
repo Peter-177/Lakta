@@ -48,13 +48,13 @@ Server actions cannot be called by hand from a browser in the same way; their re
 
 | Check | Result |
 |---|---|
-| Unit and component tests | 985 passed (after the approval change of 2026-11-30; some tests of the removed amount field went) |
-| Concurrency tests (`npm run test:db`) | 31 passed |
+| Unit and component tests | 994 passed (after the changes of 2026-11-30 to top-up approval and to the one-open-order rule) |
+| Concurrency tests (`npm run test:db`) | 32 passed |
 | Type check; ESLint on the changed files | Passed. ESLint on all of `src` and `tests` was not run again; older files had errors on 2026-11-30 |
 | Production build | Passed |
 | Message keys at every level, Arabic against English (`npm run i18n:check`) | 256 in each |
 | Accessibility (axe, critical and serious) on the wallet screens | No violation. jsdom does not judge contrast or layout |
-| Security review | [security-review.md](./security-review.md): **one High open** |
+| Security review | [security-review.md](./security-review.md): the High finding is fixed in code and **open until migration 013 runs on Supabase** |
 
 ## Legal and accounting answer about holding customer money (T078, owner)
 

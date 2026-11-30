@@ -1,6 +1,6 @@
 # Security review (T077)
 
-**Date**: 2026-11-30. **State: not closed.** One High finding is open and blocks release.
+**Date**: 2026-11-30. **State: not closed.** The High finding is fixed in the code and stays open, blocking release, until the owner runs migration 013 on Supabase.
 
 **Who did it**: AI only. The code of feature 009 is AI-authored (Claude Code), and it was reviewed by a separate read-only AI agent and checked by Claude. The constitution asks for a security-focused review before merge and does not say a person must do it. No person has reviewed this code.
 
@@ -10,7 +10,7 @@
 
 | # | Level | Finding | State |
 |---|---|---|---|
-| H1 | **High** | One signed-in customer can hold any number of studio hours at no cost | **Open: needs the owner's decision** |
+| H1 | **High** | One signed-in customer can hold any number of studio hours at no cost | **Fixed in code (`79eaecb`); open until migration 013 runs on Supabase** |
 | L1 | Low | An admin can approve their own top-up, and record a payment back to themselves | Open: needs the owner's decision |
 | L2 | Low | The site sent no security header, so another site could show a page, such as an admin's approve button, inside its own | Fixed (`dde1c78`) |
 
@@ -22,7 +22,10 @@
 - **Proven** on the test database: one customer held 6 orders and 60 hours at the same time. With every payment deadline moved into the past, the expiry function ended a comparison order that had no receipt and left all 6 `proof_uploaded`, still holding their 60 hours.
 - Without any receipt, a customer can still hold up to 20 hours for 12 hours and book again when the hold ends.
 - This is older than the wallet (features 002 and 009 Stage 1). Paying from the balance is not affected: it costs the full price.
-- **Smallest fix**: in `booking_create`, count `proof_uploaded` with `awaiting_payment`, giving one unpaid or under-review order per customer. It changes a booking rule (today the rule is "one unpaid order"), needs a new migration that the owner runs, and the message and link shown for a refused order need wording for "under review". Limiting repeated rejections, and bot protection at sign-up, would narrow the rest.
+- **Fix** (approved by the owner on 2026-11-30): migration `013_one_open_order.sql` changes one condition of `booking_create`, so a new order is refused while the customer has one waiting for payment, or one under review with a time still ahead. The refused customer is told why. A rollback and tests come with it, including a race between a new order and the upload of the first one.
+- **Why "with a time still ahead"**: found while fixing. Once the first session starts an order cannot be rejected, and an order under review never expires. Counting it for ever would have locked a customer out for good unless the admin confirmed it, even with a wrong receipt. Once all its times are over it holds nothing, so it no longer counts.
+- **Reviewed**: `booking_create` is the only thing that creates an open order (an upload and a rejection move the same order; paying from the balance creates a confirmed one). The migration differs from the function of 009 in that one condition, which a test checks.
+- **What stays possible**: several free accounts; booking up to 20 hours without a receipt and booking again every 12 hours; and after each rejection, uploading again to keep that one order's hours. Bot protection at sign-up narrows the first.
 
 ### L1: self-approval
 
@@ -71,7 +74,10 @@ The reviewer did not read the markup of the client components beyond their data,
 
 ## Before release (owner)
 
-- Decide H1 and L1.
+- Run migration 013 (H1). First save the present function, which also shows that it matches 009:
+  `SELECT pg_get_functiondef('booking_create(uuid,text,timestamptz[],text,text,text,text)'::regprocedure);`
+  Then run `supabase/migrations/013_one_open_order.sql` in the SQL Editor. `supabase/rollbacks/013_one_open_order_rollback.sql` undoes it. Do not run `supabase db push` (T014).
+- Decide L1.
 - Run the Supabase security advisors (T044).
 - In Clerk, sign-up is open to anyone and **bot protection is off** on the development instance. Turn it on for production: free accounts multiply H1.
 - If a session claim called `metadata` is ever added in Clerk, take it from `public_metadata` only. `requireAdmin` trusts it.

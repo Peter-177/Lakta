@@ -9,15 +9,15 @@ Studio booking site, Arabic (RTL) and English. App in `media-production/` (Next.
 - الموقع شغال على Supabase (حجز، إيصال، أدمن، إلغاء، استرداد، إيميلات)، واتجرب من المتصفح.
 - رصيد العميل: طلب الشحن من جوه صفحة "رصيدي"، وشاشة الأدمن للموافقة أو الرفض، خلصوا. `011` و`012` **اتشغّلوا على Supabase** واتأكدنا من صلاحياتهم. والدفع من الرصيد (المرحلة 5) اتكتب واتجرب بالاختبارات، **بس لسه مفيش أي دفع حقيقي على Supabase**. وسجل حركة الرصيد في صفحة "رصيدي" (المرحلة 6) خلص، ولسه ماتشافش في صفحة العميل بحركة حقيقية. وإلغاء حجز الرصيد (المرحلة 7) خلص: المبلغ بيرجع للرصيد على طول، ولسه ماتجربش على Supabase لأن مفيش حجز رصيد هناك. وصفحة الأدمن لرصيد العميل وتسجيل الفلوس الراجعة (المرحلة 8) خلصت، ولسه ماتسجلش أي مبلغ راجع بجد. **وفيه أول شحن حقيقي:** صاحب المشروع جرّب طلب 600 جنيه واتوافق عليه على Supabase يوم 2026-11-30. **وبعدها غيّر الموافقة:** الأدمن مابقاش يكتب المبلغ، وبالتأكيد بيتضاف المبلغ اللي العميل كتبه.
 - الرصيد مقفول إلا لو `WALLET_ENABLED=true` (مفعّل على جهاز التطوير بس).
-- **وقفنا عند:** المرحلة 9 مش مقفولة. مراجعة الأمان لقت **ثغرة عالية**: عميل يقدر يحجز ساعات كتير من غير ما يدفع (برفع أي صورة كإيصال)، ومحتاجة قرار صاحب المشروع. والدفع والإلغاء والرفض وتسجيل مبلغ راجع لسه ماتجربوش بجد على Supabase.
+- **وقفنا عند:** المرحلة 9 مش مقفولة. **الثغرة العالية** (حجز ساعات كتير من غير دفع) اتصلحت في الكود: طلب واحد بس مستني الدفع أو تحت المراجعة. **ومحتاجة صاحب المشروع يشغّل `013` على Supabase** علشان تتقفل. والدفع والإلغاء والرفض وتسجيل مبلغ راجع لسه ماتجربوش بجد على Supabase.
 
 ## Where work stopped
 
 **All six user stories are built** (Phases 3 to 8). **Phase 9 (release checks) is not closed.**
 
-**Waiting for the owner: how to close the High security finding H1** (`security-review.md`): one customer can hold any number of studio hours at no cost, because an order with any picture as its receipt never expires and does not stop the next one. Recommended: one unpaid or under-review order per customer (a new migration the owner runs). **It blocks release.**
+**Waiting for the owner: run migration `013_one_open_order.sql` on Supabase** (High finding H1: the owner approved one order waiting for payment or review; fixed in code, `79eaecb`). **H1 blocks release until it is applied.** Steps, with the backup query: `security-review.md`, "Before release". The app works with or without it.
 
-Done in Phase 9: T075, T080, T081. Open: T076 (only quickstart 12 run by Claude), T077 (H1), T078 and T079 (owner): `release-validation.md`.
+Done in Phase 9: T075, T080, T081. Open: T076 (only quickstart 12 run by Claude), T077 (H1 until 013 runs; L1 undecided), T078 and T079 (owner): `release-validation.md`.
 
 **First real wallet use (2026-11-30, the owner's own test):** one top-up of 600 was sent and approved on the development database; read only afterwards: one history entry, balance 600, both emails recorded as sent. **Not run there yet:** reject, pay from the balance, cancel, pay back (Quickstart 4 to 11). Claude still needs the owner's permission before running any of them: every wallet row is permanent (the database refuses to remove it, rollback 011 then refuses too, and clearing means the owner switching those triggers off in the SQL Editor).
 
@@ -29,6 +29,7 @@ Phases 5 to 8 are finished in code (`phase5-validation.md` to `phase8-validation
 
 | Work | State |
 |---|---|
+| H1 fix: one order per customer waiting for payment, or under review with a time ahead (migration 013 and rollback; message to the refused customer) | 994 tests, 32 concurrency tests, type check, build passed. **Not applied to Supabase** |
 | Owner's change to top-up approval: the admin types no amount; confirming adds the amount on the request (FR-008) | 985 tests, 31 concurrency tests, type check, build passed. Not seen in a browser: no request is waiting on Supabase |
 | 009 Phase 9, in part: accessibility checks on the wallet screens and a message check that reads every level (T075); security review with 1 header fix (T077, not closed); amendments to 002 and 005 (T080); 4 unused studio files removed (T081); quickstart 12 | 995 tests, 31 concurrency tests, type check, build passed. `security-review.md`, `release-validation.md` |
 | 009 Phase 8: the admin's customer balance page and recording money paid back (T072 to T074); a list of customers with money; 4 fixes from review and the browser | 978 tests, 31 concurrency tests, type check, build passed. The page looked at with the real 600 balance, read only, posts blocked. **No payment back has been recorded**: `phase8-validation.md` |
@@ -49,7 +50,7 @@ Phases 5 to 8 are finished in code (`phase5-validation.md` to `phase8-validation
 
 | Item | Who |
 |---|---|
-| **H1 (High, blocks release):** studio hours can be held without paying (`security-review.md`) | Owner decides |
+| **H1 (High, blocks release):** run migration 013 on Supabase (`security-review.md`) | Owner |
 | L1: an admin can approve or pay back their own balance; refuse it, or accept it | Owner decides |
 | Turn on bot protection in Clerk for production (off on development; sign-up is open) | Owner |
 | Write the studio directions and preparation guidelines (`media-production/src/content/studio/`); emails say "contact the studio" until then | Owner |

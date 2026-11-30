@@ -219,7 +219,7 @@ Rules: [data-model.md](./data-model.md) and [contracts/database-functions.md](./
 - [X] T080 [P] Add the amendment for wallet payment to `specs/002-booking-payment-lifecycle/spec.md` and `specs/005-cancellation-refund-policy/spec.md`
 - [X] T081 [P] Fill or remove the outdated and placeholder files in `media-production/src/content/studio/` (the old payment instructions name another account, deposit and hold time)
 
-**State (2026-11-30)**: T075, T080 and T081 are done. T076: only scenario 12 ran by Claude ([release-validation.md](./release-validation.md)). T077: reviewed, with one High finding open ([security-review.md](./security-review.md)). T078 and T079 are the owner's.
+**State (2026-11-30)**: T075, T080 and T081 are done. T076: only scenario 12 ran by Claude ([release-validation.md](./release-validation.md)). T077: reviewed; the High finding is fixed in code by migration 013, which the owner has not run yet ([security-review.md](./security-review.md)). T078 and T079 are the owner's.
 
 ---
 

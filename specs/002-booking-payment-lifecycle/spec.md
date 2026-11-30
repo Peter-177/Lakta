@@ -9,7 +9,7 @@
 > - One order may hold several separate sessions, on the same or different days. It has one reference code, one hold, one receipt and one admin decision.
 > - The deposit is 200 EGP per 2 hours (100 EGP per hour) over all sessions, computed on the server.
 > - One order holds at most 20 hours. This limit is an implementation default and can be changed.
-> - A customer still has at most one unpaid order. No two active orders may overlap in any hour.
+> - A customer has at most one order waiting for payment or review (changed 2026-11-30, security finding H1 of feature 009): an order under review counts while any of its times is still ahead. No two active orders may overlap in any hour.
 > - Cancellation applies to the whole order. The free-cancellation deadline and the "session started" rules use the first session.
 > - The Supabase schema and SQL functions (migrations 001 to 008) do NOT implement this amendment yet. A new migration with a database-level overlap constraint is required before moving to Supabase (Constitution Principle II).
 
