@@ -65,6 +65,8 @@ The reviewer did not read the markup of the client components beyond their data,
 
 Top-up approval without a typed amount, and migration 013, were checked by Claude with the `ponytail-review` method (its own review, **not independent**): the only caller of `wallet_topup_approve` takes the amount from the stored request, which cannot change; `booking_create` is the only thing that creates an open order; an order whose times are all over cannot be rejected back to payment; nothing changes an order's end time after it is made. No finding. On the development database that day (read only) no order was open, so 013 affects nobody there today. The release security review (T077) is still to cover both changes independently.
 
+A third change came after that: the lost-answer fix (`af2d5e4`) in confirming, rejecting and cancelling a receipt booking (features 004 and 005). The independent review must cover it too. Claude checked it with tests, including removing each match condition one at a time to see a test fail; that is not a review (`concurrency-edge-cases.md`, Gap 3).
+
 ## Small points, left as they are
 
 | Point | Why left |
