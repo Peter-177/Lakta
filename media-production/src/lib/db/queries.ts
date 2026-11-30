@@ -436,17 +436,33 @@ export async function listApprovedTopupContacts(): Promise<TopupContact[]> {
   );
 }
 
-/** Whether an email of this type was already written for a booking, sent or not. */
+/** Where the refund of a cancelled receipt booking is to be sent, or null. */
+export async function findRefundDestination(bookingId: string): Promise<string | null> {
+  const response = await createSupabaseServerClient()
+    .from('refund_records')
+    .select('instapay_destination')
+    .eq('booking_id', bookingId)
+    .maybeSingle();
+  const row = checked('reading a refund', response as Response<{ instapay_destination: string | null }>).data;
+  return row?.instapay_destination ?? null;
+}
+
+/**
+ * Whether an email of this type was already written for a booking, sent or not. With
+ * `afterUtc`, only an email written after that time counts.
+ */
 export async function hasBookingEmailRecord(
   bookingId: string,
   type: BookingNotificationType,
+  afterUtc?: string,
 ): Promise<boolean> {
-  const response = await createSupabaseServerClient()
+  let query = createSupabaseServerClient()
     .from('notification_logs')
     .select('id')
     .eq('booking_id', bookingId)
-    .eq('notification_type', type)
-    .range(0, 0);
+    .eq('notification_type', type);
+  if (afterUtc) query = query.gt('created_at', afterUtc);
+  const response = await query.range(0, 0);
   const rows = checked('reading the email records', response as Response<{ id: string }[]>).data;
   return (rows ?? []).length > 0;
 }
