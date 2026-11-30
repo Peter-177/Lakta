@@ -163,11 +163,13 @@ Rules: [data-model.md](./data-model.md) and [contracts/database-functions.md](./
 
 **Independent test**: The history of one of each change adds up to the shown balance.
 
-- [ ] T064 [P] [US5] Write failing tests in `media-production/tests/unit/wallet/history.test.ts` (owner only, newest first, amounts add up) and `tests/unit/components/wallet-page.test.tsx` (four entry types, links to bookings, empty state, both languages)
-- [ ] T065 [US5] Add the history to `getMyWallet` in `media-production/src/lib/wallet/get-my-wallet.ts`
-- [ ] T066 [US5] Show the history with booking links in `media-production/src/app/[locale]/wallet/page.tsx` and a new `src/components/wallet/history-list.tsx`
+- [X] T064 [P] [US5] Write failing tests in `media-production/tests/unit/wallet/history.test.ts` (owner only, newest first, amounts add up) and `tests/unit/components/wallet-page.test.tsx` (four entry types, links to bookings, empty state, both languages)
+- [X] T065 [US5] Add the history to `getMyWallet` in `media-production/src/lib/wallet/get-my-wallet.ts`
+- [X] T066 [US5] Show the history with booking links in `media-production/src/app/[locale]/wallet/page.tsx` and a new `src/components/wallet/history-list.tsx`
 
 **Checkpoint**: User Story 5 acceptance scenarios 1 to 3 pass.
+
+**State (2026-11-30)**: the three scenarios are covered by automated tests. No real history entry exists on the Supabase project: [phase6-validation.md](./phase6-validation.md).
 
 ---
 

@@ -7,7 +7,7 @@ Studio booking site, Arabic (RTL) and English. App in `media-production/` (Next.
 ## ملخص بالعربي
 
 - الموقع شغال على Supabase (حجز، إيصال، أدمن، إلغاء، استرداد، إيميلات)، واتجرب من المتصفح.
-- رصيد العميل: طلب الشحن من جوه صفحة "رصيدي"، وشاشة الأدمن للموافقة أو الرفض، خلصوا. `011` و`012` **اتشغّلوا على Supabase** واتأكدنا من صلاحياتهم. والدفع من الرصيد (المرحلة 5) اتكتب واتجرب بالاختبارات، **بس لسه مفيش أي دفع حقيقي على Supabase**. حجز الرصيد لسه مينفعش يتلغي من الموقع (المرحلة 7).
+- رصيد العميل: طلب الشحن من جوه صفحة "رصيدي"، وشاشة الأدمن للموافقة أو الرفض، خلصوا. `011` و`012` **اتشغّلوا على Supabase** واتأكدنا من صلاحياتهم. والدفع من الرصيد (المرحلة 5) اتكتب واتجرب بالاختبارات، **بس لسه مفيش أي دفع حقيقي على Supabase**. وسجل حركة الرصيد في صفحة "رصيدي" (المرحلة 6) خلص، ولسه ماظهرش فيه أي حركة حقيقية. حجز الرصيد لسه مينفعش يتلغي من الموقع (المرحلة 7).
 - الرصيد مقفول إلا لو `WALLET_ENABLED=true` (مفعّل على جهاز التطوير بس).
 - **وقفنا عند:** تجربة الشحن والموافقة والدفع بجد على Supabase، ومحتاجة موافقة صاحب المشروع، لأن سجلات الرصيد مابتتمسحش من الموقع.
 
@@ -17,12 +17,13 @@ Studio booking site, Arabic (RTL) and English. App in `media-production/` (Next.
 
 011 and 012 are applied (2026-11-30) and passed 27 API checks: `stage2-validation.md`. **Still to do for T044**: recheck the Supabase security advisors (dashboard, or sign the Supabase tool in with `/mcp`).
 
-Phase 5 is finished in code (`phase5-validation.md`). **Next, only when asked:** Phase 6, balance history (T064 to T066).
+Phases 5 and 6 are finished in code (`phase5-validation.md`, `phase6-validation.md`). **Next, only when asked:** Phase 7, cancelling a balance booking (T067 to T069, T071).
 
 ## Done
 
 | Work | State |
 |---|---|
+| 009 Phase 6: balance history on "My Balance" (T064 to T066); 1 older flaky test fixed | 818 tests, 31 concurrency tests, type check, build passed. Empty history checked read only in a browser; four made-up entries looked at in the browser only. `phase6-validation.md` |
 | 009 Phase 5: quote and payment from the balance, the balance box in the booking dialog, its email, every screen says how a booking was paid (T058 to T063); 1 fix from review | 795 tests, 31 concurrency tests, type check, build passed. The dialog with balance 0 checked read only in a browser. **No payment has run on Supabase**: `phase5-validation.md` |
 | Features 001 to 008: booking, receipts, admin review, cancellation, email, Arabic and English, design | Built; later moved to the database and changed to hourly bookings |
 | Hourly orders: 2 hours at least per session, several sessions per order, deposit 100 EGP per hour, 12-hour hold | Live on the development database (migration 009) |
@@ -32,7 +33,7 @@ Phase 5 is finished in code (`phase5-validation.md`). **Next, only when asked:**
 | 009 Phase 4: admin approves or rejects a top-up, private receipt link, customer emails (T053 to T057); the top-up form moved inside "My Balance" (owner request); 1 fix from review (a lost answer left the customer without an email) | 700 tests, 31 concurrency tests, type check, lint, build passed. The screens load on the real database (read only: `stage2-validation.md`); no request or decision has been sent there |
 | 009 Phase 3: customer asks to top up, "My Balance", studio email (T047 to T052), then 2 fixes from a code review | 629 tests, 31 concurrency tests, type check, lint, build passed. Not tried with data in a browser (needs T044) |
 
-**62 of 81 tasks** are done in `specs/009-customer-wallet-balance/tasks.md`. Remote database: migrations 001 to 012.
+**65 of 81 tasks** are done in `specs/009-customer-wallet-balance/tasks.md`. Remote database: migrations 001 to 012.
 
 ## Open
 
@@ -41,6 +42,8 @@ Phase 5 is finished in code (`phase5-validation.md`). **Next, only when asked:**
 | T044: security advisors (above) | Owner |
 | Decide: should a very large approval, far above what the customer wrote, be blocked or confirmed twice? Today only the confirmation step and its warning protect against an extra zero | Owner |
 | Balance bookings cannot be cancelled on the site until Phase 7 (T067 to T069, T071); the screens and the email say so | Later |
+| Small review findings left open in Phase 6: listed at the end of `phase6-validation.md` | Later |
+| Phase 8: the pay-back screen must tell the admin that the customer reads the reason (the history shows it) | Later |
 | Small review findings left open in Phase 5: listed at the end of `phase5-validation.md` (the main ones: Enter in the phone field sends the InstaPay form; a repeated payment request sends the email again) | Later |
 | ESLint on all of `src` and `tests`: 11 errors and 4 warnings in older files (test files use `any`; one effect in `CountdownTimer.tsx`) | Later |
 | Small review findings left open in Phase 4: receipt links stop after 15 minutes on an open admin page with no hint; the Arabic rejection subject has no studio name; the admin does not see the new balance after approving; admin menu labels are not in the message files; an unknown retry type is dropped without a log line; after a lost answer, a reference typed in Persian digits is reported as unknown (safe) and the customer gets no email; the confirm step has no guard test for a missing amount (not reachable today) | Later |
@@ -54,7 +57,7 @@ Phase 5 is finished in code (`phase5-validation.md`). **Next, only when asked:**
 | Clear the test data (4 test bookings and their receipts) before real customers | Before release |
 | Delete the unused `media-production/src/components/ui/week-table-calendar.tsx` (a removal by Claude was blocked) | Owner |
 | Not tried: sign-in and sign-up screens, most pages on phones, browsers other than Chromium | Before release |
-| Phases 6 to 8: balance history, cancelling a balance booking, paying balance back. Phase 9 (T075 to T081): release checks, security review, legal question about holding customer money, verified email domain, scheduled jobs | Later |
+| Phases 7 and 8: cancelling a balance booking, paying balance back. Phase 9 (T075 to T081): release checks, security review, legal question about holding customer money, verified email domain, scheduled jobs | Later |
 
 **Real customers use the wallet only after Phase 9.**
 
@@ -74,5 +77,5 @@ From `media-production/`, in PowerShell (Vitest can fail from Git Bash): `npm ru
 
 - `specs/009-customer-wallet-balance/tasks.md`: the task list and its rules.
 - `specs/009-customer-wallet-balance/research.md`: decisions and remote checks.
-- `specs/009-customer-wallet-balance/phase5-validation.md` and `stage2-validation.md`: what is proven and what is not.
+- `specs/009-customer-wallet-balance/phase6-validation.md`, `phase5-validation.md` and `stage2-validation.md`: what is proven and what is not.
 - `media-production/CLAUDE.md`: how the code is organised.
