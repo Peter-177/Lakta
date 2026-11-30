@@ -190,9 +190,10 @@ export function PayBackForm({
           <bdi>{customerName}</bdi>
           {/* A request keeps the first name only: the email tells two customers apart. */}
           {customerEmail && (
-            <bdi dir="ltr" className="block break-all text-xs text-text-secondary">
-              {customerEmail}
-            </bdi>
+            // The outer span takes the line, so the address stays beside the name in Arabic too.
+            <span className="block break-all text-xs text-text-secondary">
+              <bdi dir="ltr">{customerEmail}</bdi>
+            </span>
           )}
         </span>,
       ],
