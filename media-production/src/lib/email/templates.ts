@@ -42,6 +42,32 @@ export interface RenderedEmail {
   html: string;
 }
 
+/**
+ * Tells the studio about a new request to add money (009 FR-025). In English, like
+ * the other admin email. The receipt stays in private storage: no file and no link to it.
+ */
+export function renderTopUpRequestedEmail(request: {
+  customerName: string;
+  customerEmail: string;
+  declaredAmountEgp: number;
+}): RenderedEmail {
+  const amount = `${request.declaredAmountEgp} EGP`;
+  return {
+    subject: `[Lakta Media] New Top-Up Request - ${amount}`,
+    html: layout(
+      'en',
+      [
+        paragraph('A new top-up request is waiting for review.'),
+        paragraph(`Customer: ${escapeHtml(request.customerName || 'No name')}`),
+        paragraph(`Email: ${ltr(request.customerEmail || 'not provided')}`),
+        paragraph(`Amount the customer says they sent: <strong>${amount}</strong>`),
+        paragraph('Check that the money arrived before you add it to the balance.'),
+        link(`${appUrl()}/en/admin/top-ups`, 'Review top-ups'),
+      ].join('\n'),
+    ),
+  };
+}
+
 export function renderEmail(payload: NotificationPayload): RenderedEmail {
   // The studio admin email is always English.
   const locale: Locale =
