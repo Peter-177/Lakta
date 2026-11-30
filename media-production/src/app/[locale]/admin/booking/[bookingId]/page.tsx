@@ -144,6 +144,13 @@ export default async function AdminBookingDetailPage({
               )}
             </dl>
 
+            <Link
+              href={`/${safeLocale}/admin/wallets/${encodeURIComponent(booking.customerId)}`}
+              className="mt-2 inline-block py-1 text-sm font-semibold text-accent-violet hover:underline"
+            >
+              {isAr ? 'رصيد العميل' : 'Customer’s balance'}
+            </Link>
+
             {booking.balanceCancellation && (
               <div className="mt-3 rounded-xl border border-warning/40 bg-warning/10 p-3 text-sm">
                 <p className="text-text-primary">

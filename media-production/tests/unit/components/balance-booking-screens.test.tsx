@@ -102,6 +102,7 @@ function seedAdminBooking(over: Partial<AdminBookingDetailData> = {}) {
       id: ID,
       referenceCode: 'LK-ABC123',
       status: 'confirmed',
+      customerId: 'user_mona',
       customerName: 'Mona',
       customerEmail: 'mona@example.com',
       customerPhone: '01000000000',
@@ -263,12 +264,24 @@ describe('the admin pages', () => {
     expect(page).not.toMatch(/Deposit due|العربون المطلوب|Payment receipt|إيصال الدفع|Waiting for the customer/);
   });
 
+  it.each([
+    ['en', 600, 'Customer’s balance'],
+    ['ar', null, 'رصيد العميل'],
+  ] as const)('link to the customer’s balance, however the booking was paid (%s)', async (locale, paid, label) => {
+    seedAdminBooking({ paidFromBalanceEgp: paid });
+    const page = await html(AdminBookingPage, locale);
+
+    expect(page).toContain(`href="/${locale}/admin/wallets/user_mona"`);
+    expect(page).toContain(label);
+  });
+
   it('keep the deposit and the receipt section for a receipt booking', async () => {
     seedAdminBooking({ paidFromBalanceEgp: null, auditLog: [] });
     const page = await html(AdminBookingPage);
     expect(page).toContain('Deposit due');
     expect(page).toContain('Payment receipt');
-    expect(page).not.toContain('balance');
+    // The only mention is the link to the customer's balance.
+    expect(page.replace('Customer’s balance', '')).not.toContain('balance<');
   });
 
   it.each([

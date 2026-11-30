@@ -1,8 +1,10 @@
 // AI-authored (Claude Code), feature 009.
+import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { requireAdmin } from '@/lib/auth/require-admin';
 import { getTopUpQueue } from '@/lib/admin/top-ups';
+import { getCustomerBalances } from '@/lib/admin/customer-wallet';
 import { TopUpActions, type TopUpActionLabels } from '@/components/admin/top-up-actions';
 import { AdminShell, EmptyState, ErrorNotice, formatMoney, formatStamp } from '@/components/admin/admin-ui';
 
@@ -21,10 +23,13 @@ export default async function AdminTopUpsPage({ params }: { params: Promise<{ lo
   const safeLocale = locale === 'ar' ? 'ar' : 'en';
   if (!(await requireAdmin()).ok) redirect(`/${safeLocale}`);
 
-  const [t, result] = await Promise.all([
+  const [t, result, balances] = await Promise.all([
     getTranslations({ locale: safeLocale, namespace: 'topUpAdmin' }),
     getTopUpQueue(),
+    getCustomerBalances(),
   ]);
+  const walletHref = (customerId: string) =>
+    `/${safeLocale}/admin/wallets/${encodeURIComponent(customerId)}`;
   const labels = Object.fromEntries(ACTION_KEYS.map((key) => [key, t(key)])) as TopUpActionLabels;
 
   return (
@@ -75,6 +80,12 @@ export default async function AdminTopUpsPage({ params }: { params: Promise<{ lo
                   <p className="text-xs text-text-muted">
                     {t('sent-at')} {formatStamp(request.createdAtUtc, safeLocale)}
                   </p>
+                  <Link
+                    href={walletHref(request.customerId)}
+                    className="mt-1 inline-block py-1 text-sm font-semibold text-accent-violet hover:underline"
+                  >
+                    {t('wallet-link')}
+                  </Link>
                 </div>
                 <TopUpActions
                   topUpId={request.id}
@@ -88,6 +99,43 @@ export default async function AdminTopUpsPage({ params }: { params: Promise<{ lo
           ))}
         </ul>
       )}
+
+      {/* Every customer with money can be reached, with or without a waiting request. */}
+      <section aria-labelledby="customer-balances" className="flex flex-col gap-3">
+        <h2 id="customer-balances" className="text-lg font-bold text-text-primary">
+          {t('balances-heading')}
+        </h2>
+        {!balances.ok ? (
+          <ErrorNotice message={t('balances-error')} />
+        ) : balances.customers.length === 0 ? (
+          <p className="text-sm text-text-muted">{t('balances-empty')}</p>
+        ) : (
+          <ul className="divide-y divide-border-subtle rounded-2xl border border-border-default bg-bg-elevated">
+            {balances.customers.map((customer) => (
+              <li key={customer.customerId}>
+                <Link
+                  href={walletHref(customer.customerId)}
+                  className="flex items-center justify-between gap-3 px-4 py-3 transition-colors hover:bg-accent-violet/5"
+                >
+                  <span className="min-w-0">
+                    <span className="block truncate font-semibold text-text-primary">
+                      {customer.name ?? t('no-name')}
+                    </span>
+                    {customer.email && (
+                      <span className="block truncate text-xs text-text-muted">
+                        <bdi dir="ltr">{customer.email}</bdi>
+                      </span>
+                    )}
+                  </span>
+                  <span className="shrink-0 font-bold text-text-primary">
+                    {formatMoney(customer.balanceEgp, safeLocale)}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
     </AdminShell>
   );
 }

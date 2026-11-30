@@ -31,6 +31,7 @@ export interface AdminBookingDetailData {
   id: string;
   referenceCode: string | null;
   status: string;
+  customerId: string;
   customerName: string | null;
   customerEmail: string | null;
   customerPhone: string | null;
@@ -87,6 +88,7 @@ export async function getAdminBookingDetail(input: {
         id: b.id,
         referenceCode: b.reference_code,
         status: b.status,
+        customerId: b.customer_id,
         customerName: b.customer_name,
         customerEmail: b.customer_email,
         customerPhone: b.customer_phone,

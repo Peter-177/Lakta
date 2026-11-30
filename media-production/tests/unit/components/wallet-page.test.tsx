@@ -71,6 +71,21 @@ describe('My Balance page', () => {
     expect(page).toContain(FORM);
   });
 
+  // US6 scenario 3: money goes back only through the studio.
+  it.each(['en', 'ar'] as const)('has no control to take money out (%s)', async (locale) => {
+    const controls = (page: string) => (page.match(/<(button|input|select|textarea|form)\b/g) ?? []).sort();
+    seed(0);
+    const empty = await html(locale);
+    seed(700);
+    const page = await html(locale);
+
+    // Money in the balance adds no button or field: only those of the request to add money.
+    expect(controls(empty).length).toBeGreaterThan(0);
+    expect(controls(page)).toEqual(controls(empty));
+    expect(page).not.toContain('admin/wallets');
+    expect(page).toContain(translate(locale, 'wallet.topup')('terms-payback'));
+  });
+
   it('writes the Arabic balance with Arabic digits', async () => {
     seed(600);
     const page = await html('ar');

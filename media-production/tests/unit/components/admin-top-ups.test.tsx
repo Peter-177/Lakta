@@ -13,6 +13,10 @@ const admin = vi.hoisted(() => ({ ok: true }));
 const router = vi.hoisted(() => ({ push: vi.fn(), refresh: vi.fn() }));
 
 vi.mock('@/lib/admin/top-ups', () => ({ getTopUpQueue: vi.fn(), approveTopUp: vi.fn(), rejectTopUp: vi.fn() }));
+// The list of customers with money has its own tests (admin-wallet.test.tsx).
+vi.mock('@/lib/admin/customer-wallet', () => ({
+  getCustomerBalances: async () => ({ ok: true, customers: [] }),
+}));
 vi.mock('@/lib/auth/require-admin', () => ({
   requireAdmin: async () => (admin.ok ? { ok: true, userId: 'admin_1' } : { ok: false, error: 'NOT_AUTHORIZED' }),
 }));

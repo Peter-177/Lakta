@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { getBalanceQuote, type BalanceQuote } from '@/lib/wallet/get-balance-quote';
 import { payWithBalance, type PayWithBalanceError } from '@/lib/wallet/pay-with-balance';
+import { newRequestId } from '@/lib/wallet/new-request-id';
 import { formatEgp, formatHours } from '@/components/booking/session-list';
 import { formatCairoTime } from '@/lib/i18n/format-cairo-time';
 import type en from '../../../messages/en.json';
@@ -36,16 +37,6 @@ type Read = { key: string; quote: BalanceQuote | 'failed' | 'closed' };
 
 const fill = (text: string, values: Record<string, string>) =>
   text.replace(/\{(\w+)\}/g, (_, name: string) => values[name] ?? '');
-
-/** `randomUUID` exists only on https and localhost. */
-function newRequestId(): string {
-  if (typeof crypto.randomUUID === 'function') return crypto.randomUUID();
-  const bytes = crypto.getRandomValues(new Uint8Array(16));
-  bytes[6] = (bytes[6]! & 0x0f) | 0x40;
-  bytes[8] = (bytes[8]! & 0x3f) | 0x80;
-  const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
-  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
-}
 
 /**
  * Pays the full price from the balance. The numbers shown are advice: the database
