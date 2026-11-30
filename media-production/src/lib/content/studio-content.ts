@@ -3,8 +3,7 @@ import { join } from 'path';
 
 export type StudioContentName =
   | 'studio-directions'
-  | 'preparation-guidelines'
-  | 'cancellation-policy';
+  | 'preparation-guidelines';
 
 /**
  * Reads studio-supplied text from src/content/studio. Returns null while a file still

@@ -13,6 +13,17 @@
 > - Cancellation applies to the whole order. The free-cancellation deadline and the "session started" rules use the first session.
 > - The Supabase schema and SQL functions (migrations 001 to 008) do NOT implement this amendment yet. A new migration with a database-level overlap constraint is required before moving to Supabase (Constitution Principle II).
 
+> ## Amendment 2026-11-30: paying from a customer balance
+>
+> Added with feature [009](../009-customer-wallet-balance/spec.md). **It adds a second way to pay. The receipt way below does not change.**
+>
+> - A booking is paid either by receipt (as below) or from the customer's balance. The booking records which (009 FR-018).
+> - A balance booking costs the full price, hours times the hourly price, with no partial payment (009 FR-012 to FR-014).
+> - It is confirmed at once: no payment hold, no receipt and no admin review. So the states "awaiting payment", "proof uploaded" and "expired" never apply to it (009 FR-015).
+> - The slot, hours and overlap rules are the same (009 FR-016, FR-017).
+> - Its confirmation email states the amount paid and the new balance (009 FR-025).
+> - Booking, cancellation and payment code of feature 009 is AI-authored under a recorded exception to Constitution Principle I (009 plan).
+
 
 **Feature Branch**: `002-booking-payment-lifecycle`
 

@@ -1,5 +1,16 @@
 # Feature Specification: Cancellation Policy & Manual Refunds
 
+> ## Amendment 2026-11-30: cancelling a booking paid from the balance
+>
+> Added with feature [009](../009-customer-wallet-balance/spec.md). **For a booking paid by receipt nothing below changes. For a booking paid from the balance this section wins.**
+>
+> - Who may cancel, the deadline and "not after the first session started" are as in FR-001 to FR-004, with the payment time as the confirmation time (009 FR-018).
+> - At or before the deadline the full price returns to the balance; otherwise 100 EGP per booked hour is kept and the rest returns (009 FR-019, FR-020).
+> - The customer sees both amounts first; if they change, nothing is cancelled until the new ones are accepted. This replaces FR-006 to FR-009 (009 FR-021).
+> - No InstaPay account is asked for and no refund record is made, so FR-013 and FR-016 to FR-018 do not apply (009 FR-022).
+> - The cancellation email states the amounts returned and kept (009 FR-025).
+> - FR-020's rule that this logic is human-written has a recorded exception for feature 009 (009 plan). The security review it asks for still applies.
+
 **Feature Branch**: `005-cancellation-refund-policy`
 
 **Created**: 2026-11-25
