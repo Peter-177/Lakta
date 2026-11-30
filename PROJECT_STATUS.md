@@ -28,7 +28,7 @@ Studio booking site, Arabic (RTL) and English. App in `media-production/` (Next.
 | 009 Stage 1: app moved from a local JSON file to Supabase (T001 to T013, T015 to T030) | Tried end to end in a browser: `stage1-validation.md` |
 | UI gaps from that run: cancel link (T070), refund recording screen, cancel page wording | Fixed and tried in a browser |
 | 009 Stage 2: wallet core, migrations 011 and 012, wallet reads (T031 to T043, T045, T046) | Local only: 543 tests and 31 concurrency tests passed. `stage2-validation.md` |
-| 009 Phase 4: admin approves or rejects a top-up, private receipt link, customer emails (T053 to T057); the top-up form moved inside "My Balance" (owner request); 1 fix from review (a lost answer left the customer without an email) | 700 tests, 31 concurrency tests, type check, lint, build passed. Not tried with data in a browser |
+| 009 Phase 4: admin approves or rejects a top-up, private receipt link, customer emails (T053 to T057); the top-up form moved inside "My Balance" (owner request); 1 fix from review (a lost answer left the customer without an email) | 700 tests, 31 concurrency tests, type check, lint, build passed. The screens load on the real database (read only: `stage2-validation.md`); no request or decision has been sent there |
 | 009 Phase 3: customer asks to top up, "My Balance", studio email (T047 to T052), then 2 fixes from a code review | 629 tests, 31 concurrency tests, type check, lint, build passed. Not tried with data in a browser (needs T044) |
 
 **56 of 81 tasks** are done in `specs/009-customer-wallet-balance/tasks.md`. Remote database: migrations 001 to 012.
@@ -39,7 +39,7 @@ Studio booking site, Arabic (RTL) and English. App in `media-production/` (Next.
 |---|---|
 | T044: security advisors (above) | Owner |
 | Decide: should a very large approval, far above what the customer wrote, be blocked or confirmed twice? Today only the confirmation step and its warning protect against an extra zero | Owner |
-| Small review findings left open in Phase 4: receipt links stop after 15 minutes on an open admin page with no hint; the Arabic rejection subject has no studio name; the admin does not see the new balance after approving; admin menu labels are not in the message files; an unknown retry type is dropped without a log line; the confirm step has no guard test for a missing amount (not reachable today) | Later |
+| Small review findings left open in Phase 4: receipt links stop after 15 minutes on an open admin page with no hint; the Arabic rejection subject has no studio name; the admin does not see the new balance after approving; admin menu labels are not in the message files; an unknown retry type is dropped without a log line; after a lost answer, a reference typed in Persian digits is reported as unknown (safe) and the customer gets no email; the confirm step has no guard test for a missing amount (not reachable today) | Later |
 | Small review findings left open in Phase 3: old approval or rejection box has no date; a refused second request gives no message; a receipt file can be left unused in storage after a lost reply; menu labels are not in the message files; no fallback text for an unknown form error; admin email has no date; booking payment page not re-checked in a browser | Later |
 | `graphify-out/` has not read the documents changed on 2026-11-30 (`/graphify . --update`, costs tokens) | Optional |
 | T014: remote migration history does not match the files. **Do not run `supabase db push`.** | Owner |
