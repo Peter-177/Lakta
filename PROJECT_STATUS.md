@@ -10,11 +10,11 @@ Studio booking site, Arabic (RTL) and English. App in `media-production/` (Next.
 - رصيد العميل: طلب الشحن من جوه صفحة "رصيدي"، وشاشة الأدمن للموافقة أو الرفض، خلصوا. `011` و`012` **اتشغّلوا على Supabase** واتأكدنا من صلاحياتهم. والدفع من الرصيد (المرحلة 5) اتكتب واتجرب بالاختبارات، **بس لسه مفيش أي دفع حقيقي على Supabase**. وسجل حركة الرصيد في صفحة "رصيدي" (المرحلة 6) خلص، ولسه ماتشافش في صفحة العميل بحركة حقيقية. وإلغاء حجز الرصيد (المرحلة 7) خلص: المبلغ بيرجع للرصيد على طول، ولسه ماتجربش على Supabase لأن مفيش حجز رصيد هناك. وصفحة الأدمن لرصيد العميل وتسجيل الفلوس الراجعة (المرحلة 8) خلصت، ولسه ماتسجلش أي مبلغ راجع بجد. **وفيه أول شحن حقيقي:** صاحب المشروع جرّب طلب 600 جنيه واتوافق عليه على Supabase يوم 2026-11-30. **وبعدها غيّر الموافقة:** الأدمن مابقاش يكتب المبلغ، وبالتأكيد بيتضاف المبلغ اللي العميل كتبه.
 - الرصيد مقفول إلا لو `WALLET_ENABLED=true` (مفعّل على جهاز التطوير بس).
 - **وقفنا عند:** المرحلة 9 مش مقفولة. **الثغرة العالية** (حجز ساعات كتير من غير دفع) اتصلحت في الكود: طلب واحد بس مستني الدفع أو تحت المراجعة. **ومحتاجة صاحب المشروع يشغّل `013` على Supabase** علشان تتقفل. والدفع والإلغاء والرفض وتسجيل مبلغ راجع لسه ماتجربوش بجد على Supabase.
-- **حالات التزامن:** مفيش حجز مزدوج ولا رصيد غلط في أي اختبار. اتثبتت 3 ثغرات **ولسه ماتصلحتش** ومستنية موافقتك: إيميل العميل بيضيع لو رد القاعدة ضاع، وdeadlock نادر، وInstaPay ممكن يحجز ساعة بدأت.
+- **حالات التزامن:** مفيش حجز مزدوج ولا رصيد غلط في أي اختبار. اتثبتت 3 ثغرات. **ثغرة الإيميل اتصلحت** (لو رد القاعدة ضاع، العميل بقى يوصله الإيميل). والـdeadlock النادر وInstaPay اللي ممكن يحجز ساعة بدأت **لسه** ومستنيين موافقتك.
 
 ## Where work stopped
 
-**Concurrency edge cases (2026-11-30, tests and documents only): three gaps proven, none fixed. Waiting for the owner to approve fixes** (`specs/009-customer-wallet-balance/concurrency-edge-cases.md`). No double booking and no wrong balance in any run. Gap 3 (Medium): a lost database answer on confirm, reject or receipt cancellation means the customer never gets the email. Gap 1 (Low, rare): two reservations around an overdue hold can deadlock. Gap 2 (Low): InstaPay can reserve an hour that started while the request waited.
+**Concurrency edge cases (2026-11-30): three gaps proven, one fixed** (`specs/009-customer-wallet-balance/concurrency-edge-cases.md`). No double booking and no wrong balance in any run. **Gap 3 is fixed** (`af2d5e4`, the owner approved it): a lost database answer on confirm, reject or receipt cancellation no longer loses the customer's email (limits listed in that file). **Waiting for the owner to approve** a new migration for the other two: Gap 1 (Low, rare), two reservations around an overdue hold can deadlock; Gap 2 (Low), InstaPay can reserve an hour that started while the request waited.
 
 **All six user stories are built** (Phases 3 to 8). **Phase 9 (release checks) is not closed.**
 
@@ -32,6 +32,7 @@ Phases 5 to 8 are finished in code (`phase5-validation.md` to `phase8-validation
 
 | Work | State |
 |---|---|
+| Gap 3 fix: confirm, reject and receipt cancellation read what was saved when no answer arrives, and write the email once | 1019 tests, type check, build passed; the two new reads tried on Supabase, read only. Not seen in a browser. Concurrency tests not run again (no SQL change) |
 | Concurrency edge cases: pair matrix, new race and lost-answer tests, a check that removes one database guard at a time (21 of 30 make a test fail), a read-only query to compare Supabase with the files | 998 tests, 61 concurrency tests, type check passed. No app or SQL change. Nothing run on Supabase |
 | H1 fix: one order per customer waiting for payment, or under review with a time ahead (migration 013 and rollback; message to the refused customer) | 994 tests, 32 concurrency tests, type check, build passed. **Not applied to Supabase** |
 | Owner's change to top-up approval: the admin types no amount; confirming adds the amount on the request (FR-008) | 985 tests, 31 concurrency tests, type check, build passed. Not seen in a browser: no request is waiting on Supabase |
@@ -55,7 +56,7 @@ Phases 5 to 8 are finished in code (`phase5-validation.md` to `phase8-validation
 | Item | Who |
 |---|---|
 | **H1 (High, blocks release):** run migration 013 on Supabase (`security-review.md`) | Owner |
-| Approve fixes for the three concurrency gaps (Gap 3 first: app code; Gaps 1 and 2: a new migration on top of 013) | Owner decides |
+| Approve the fix of concurrency Gaps 1 and 2: a new migration on top of 013 (run 013 first) | Owner decides |
 | Run `media-production/supabase/checks/compare_definitions.sql` on Supabase (read only) and compare with `expected_001_012.txt` | Owner |
 | L1: an admin can approve or pay back their own balance; refuse it, or accept it | Owner decides |
 | Turn on bot protection in Clerk for production (off on development; sign-up is open) | Owner |
@@ -84,7 +85,7 @@ Phases 5 to 8 are finished in code (`phase5-validation.md` to `phase8-validation
 
 ## Rules that always apply
 
-- **Authorship**: the constitution (Principle I) says booking, cancellation and payment logic is human-written. The owner approved exceptions one at a time; the one in force covers feature 009 and its plan only. Anything else needs a new approval. Say the code is AI-authored; a security review is required before release.
+- **Authorship**: the constitution (Principle I) says booking, cancellation and payment logic is human-written. The owner approved exceptions one at a time. In force: feature 009 and its plan, and (2026-11-30) the lost-answer fix in confirm, reject and receipt cancellation only. Anything else needs a new approval. Say the code is AI-authored; a security review is required before release.
 - **Remote database**: read first, back up first; the owner runs changes, or approves them. If a tool refuses a change, do not find another way around it.
 - **Tests** never touch the remote database or `media-production/data/`. Never touch the owner's installed PostgreSQL service (`postgresql-x64-19`); tests start their own temporary server.
 - **Secrets** stay in `.env.local`. Never print them.

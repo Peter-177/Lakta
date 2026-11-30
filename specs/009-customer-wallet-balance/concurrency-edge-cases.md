@@ -2,7 +2,7 @@
 
 **Date**: 2026-11-30. AI-authored (Claude Code). No person has reviewed it.
 
-**Short answer**: two customers asking for the same hours cannot both get them. Three gaps were proven, none of which books an hour twice or loses balance money. **Nothing is fixed**: each fix touches booking logic and waits for the owner's approval.
+**Short answer**: two customers asking for the same hours cannot both get them. Three gaps were proven, none of which books an hour twice or loses balance money. **Gap 3 is fixed** (`af2d5e4`, approved by the owner later the same day). Gaps 1 and 2 are not: each fix touches booking logic and waits for approval.
 
 **Where it ran**: a temporary local PostgreSQL 19.0 and an in-process test database, both built from the migration files, **with 013 applied**. Nothing ran on Supabase, which is recorded as having 001 to 012 only.
 
@@ -10,9 +10,9 @@
 
 ## Proven gaps
 
-### Gap 3 (Medium): a lost answer leaves the customer without the email
+### Gap 3 (Medium), fixed in `af2d5e4`: a lost answer left the customer without the email
 
-If the database saves a change and its answer never reaches the app:
+Before the fix, if the database saved a change and its answer never reached the app:
 
 | Step | The person sees | On a second try | Email to the customer |
 |---|---|---|---|
@@ -25,9 +25,26 @@ If the database saves a change and its answer never reaches the app:
 - **Handled elsewhere**, read in the code: paying from the balance (finds the saved booking by its request id and writes the email), cancelling a balance booking, both top-up decisions, asking for a top-up and uploading a receipt (each reads what was saved), and reserving by InstaPay (the second try shows the saved order). Recording money paid back reads the saved entry; it and recording a refund send no email, so none is lost (a second try on a refund says it is already recorded).
 - **The limit of that handling**: if the follow-up read fails too, the result stays unknown. For a balance payment, only sending the same request again then writes the email; opening "My Bookings" does not.
 - **How likely**: it needs a network or gateway failure after the save. Not measured.
-- **Proof**: `tests/unit/booking/lost-answers.test.ts`. With the wanted result expected instead, the three tests failed.
-- **Smallest fix (not tried)**: app code only. When the answer is `INTERNAL`, read the saved state, as `savedDecision` (`lib/admin/top-ups.ts`) and `savedCancellation` (`lib/booking/cancel-booking.ts`) do.
-- **Approval needed**: confirming, rejecting and cancelling a receipt booking come from features 004 and 005. The Principle I exception in force covers feature 009 only, so this fix needs a new one.
+- **Approval**: on 2026-11-30 the owner approved this fix and a Principle I exception for it. Confirming, rejecting and cancelling a receipt booking come from features 004 and 005. App code only; no SQL.
+
+**What the app does now**: with no answer, it reads what was saved. It reports success and writes the email only when the saved change is what this request asked for:
+
+| Step | It must find |
+|---|---|
+| Confirm | Confirmed, by this admin, with the receipt they reviewed |
+| Reject | Waiting for payment, the same reason, and no newer receipt than the rejected one. A booking does not keep who rejected |
+| Cancel a receipt booking | This customer's receipt booking, in the cancelled state they accepted, and any refund going to the number they typed now |
+
+A second email is not written when one is already logged. For a rejection, only an email logged after the rejected receipt was uploaded counts, because an order can be rejected several times.
+
+**Still possible after the fix**:
+
+- If the follow-up read also fails, or the change is saved only after that read (a request still running when the connection gave up), the result stays unknown and the email is not written. A second try then shows the same messages as in the table, including the untrue "another administrator".
+- If the state moves on before the read (the customer uploads again, or cancels), the result is also unknown.
+- The change and the email are still two separate steps: an app that stops between them sends nothing.
+- Two requests at the same moment could still both write the email, because the log row is written after the check.
+
+**Proof**: `tests/unit/booking/lost-answers.test.ts` (25 tests). Before the fix, the 9 tests that need the new behaviour failed. Afterwards, each of the 11 match and send-once conditions was removed from the code one at a time, and a test failed every time. The two new read shapes were also tried on the development database, read only, with an id that does not exist. No lost answer was produced on Supabase, and nothing was tried in a browser. No independent review.
 
 ### Gap 1 (Low): "deadlock detected" around an overdue hold
 
@@ -120,7 +137,7 @@ After every race in O, W and E, `tests/helpers/db-invariants.ts` checks: no over
 
 ## What the database does when a call fails
 
-`lib/booking/rpc.ts` turns every database error (deadlock, time limit, an unhandled constraint) into `INTERNAL`. A function is one transaction, so a database error saves nothing. The unsafe case is the other one: saved, and the answer lost (Gap 3).
+`lib/booking/rpc.ts` turns every database error (deadlock, time limit, an unhandled constraint) into `INTERNAL`. A function is one transaction, so a database error saves nothing. The unsafe case is the other one: saved, and the answer lost (Gap 3, now handled within the limits above).
 
 ## Mutation check: is each guard proven by a test?
 
