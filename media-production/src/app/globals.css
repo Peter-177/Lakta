@@ -102,6 +102,13 @@
   }
 }
 
+/* Outside every layer, so it wins over "focus:outline-none": a thin border that only
+   changes colour is too weak to show where the keyboard is. */
+:is(input, textarea, select):focus-visible {
+  outline: 2px solid var(--color-accent-violet);
+  outline-offset: 1px;
+}
+
 /* Arabic letters join: spacing them apart breaks the words. */
 :lang(ar) :is(.tracking-tight, .tracking-wide) {
   letter-spacing: normal;
