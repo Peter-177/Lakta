@@ -17,6 +17,12 @@ const nextConfig: NextConfig = {
         { key: 'X-Content-Type-Options', value: 'nosniff' },
       ],
     },
+    // Pages of one signed-in person, or of the studio, are never listed. A header, not a
+    // robots.txt rule: a page blocked there is never fetched, so its noindex would go unseen.
+    {
+      source: '/:locale(ar|en)/:page(admin|wallet|bookings|booking|sign-in|sign-up)/:rest*',
+      headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }],
+    },
   ],
   experimental: {
     cpus: 1,

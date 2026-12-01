@@ -1,4 +1,19 @@
 {
+  "seo": {
+    "brand": "Lakta Media Production",
+    "home": {
+      "title": "Recording and media studio in Cairo",
+      "description": "Book a recording and media production studio in Cairo by the hour. Sessions are 2 hours or more, the studio is open 8 AM to 4 AM Saturday to Thursday, and the deposit is paid by InstaPay."
+    },
+    "studio": {
+      "title": "The studio",
+      "description": "Location, opening hours, booking length, deposit and how booking works at Lakta Media Production in Cairo."
+    },
+    "book": {
+      "title": "Book a session",
+      "description": "Pick open days and hours and book a recording session by the hour at the Lakta studio in Cairo."
+    }
+  },
   "common": {
     "nav": {
       "language-switcher-label": "Switch to Arabic",

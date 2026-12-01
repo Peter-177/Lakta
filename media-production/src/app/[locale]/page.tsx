@@ -1,9 +1,12 @@
 import { currentUser } from '@clerk/nextjs/server';
 import Image from 'next/image';
 import Link from 'next/link';
+import { getTranslations } from 'next-intl/server';
 import { FactStrip, studioFacts } from '@/components/studio/studio-facts';
 import { Chevron } from '@/components/ui/booking-calendar/calendar-format';
 import { requireAdmin } from '@/lib/auth/require-admin';
+import { publicPageMetadata, siteUrl } from '@/lib/seo/metadata';
+import { jsonLd, studioSchema } from '@/lib/seo/studio-schema';
 import { walletEnabled } from '@/lib/wallet/enabled';
 
 export const instant = false;
@@ -20,11 +23,26 @@ const ICON_PATHS: Record<IconName, string> = {
   refund: 'M9 7 4 12l5 5M4 12h11a5 5 0 0 0 0-10h-1',
 };
 
+export async function generateMetadata(props: PageProps<'/[locale]'>) {
+  const { locale } = await props.params;
+  return publicPageMetadata(locale, 'home', '');
+}
+
 /** The hub for every page. It shows nothing private, so visitors can open it too. */
 export default async function HomePage(props: PageProps<'/[locale]'>) {
   const { locale } = await props.params;
   const safeLocale = locale === 'ar' ? 'ar' : 'en';
   const isAr = safeLocale === 'ar';
+  const [seoAr, seoEn] = await Promise.all([
+    getTranslations({ locale: 'ar', namespace: 'seo' }),
+    getTranslations({ locale: 'en', namespace: 'seo' }),
+  ]);
+  const schema = studioSchema(
+    safeLocale,
+    siteUrl(),
+    { ar: seoAr('brand'), en: seoEn('brand') },
+    (isAr ? seoAr : seoEn)('home.description'),
+  );
   const user = await currentUser();
   // Decides only which links are shown; each admin page checks the role itself.
   const isAdmin = user ? (await requireAdmin()).ok : false;
@@ -36,6 +54,7 @@ export default async function HomePage(props: PageProps<'/[locale]'>) {
 
   return (
     <main className="min-h-[calc(100vh-3.5rem)]">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(schema) }} />
       <div className="mx-auto flex w-full max-w-5xl flex-col gap-10 px-4 py-10 sm:gap-12 sm:px-6 sm:py-14">
         <section className="grid items-center gap-10 lg:grid-cols-[7fr_5fr] lg:gap-14">
           <div className="flex flex-col items-start gap-5">

@@ -2,6 +2,7 @@ import { ClerkProvider } from '@clerk/nextjs';
 import type { Metadata } from 'next';
 import { Alexandria, IBM_Plex_Sans_Arabic } from 'next/font/google';
 import { getLocale } from 'next-intl/server';
+import { siteUrl } from '@/lib/seo/metadata';
 import './globals.css';
 
 // Both faces draw Arabic and Latin. Their variables must sit on <html>: the rules in
@@ -22,9 +23,10 @@ const displayFace = Alexandria({
 // <html lang dir> comes from the request's locale, so this layout renders per request.
 export const instant = false;
 
+// The language pages set their own title and description (src/lib/seo/metadata.ts).
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl()),
   title: 'Lakta Media Production',
-  description: 'Book your session with Lakta Media Production',
 };
 
 export default async function RootLayout({ children }: LayoutProps<'/'>) {

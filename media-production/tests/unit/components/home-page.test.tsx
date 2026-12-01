@@ -10,6 +10,21 @@ vi.mock('@clerk/nextjs/server', () => ({
     session.user && { firstName: 'Mona', emailAddresses: [], publicMetadata: { role: session.user.role } },
 }));
 
+// Under Vitest next-intl/server loads its client build, which refuses getTranslations. This one
+// reads the real message files, so the test still sees the real wording.
+vi.mock('next-intl/server', async () => {
+  const messages = {
+    ar: (await import('../../../messages/ar.json')).default,
+    en: (await import('../../../messages/en.json')).default,
+  } as Record<string, Record<string, unknown>>;
+  return {
+    getTranslations:
+      async ({ locale, namespace }: { locale: string; namespace: string }) =>
+      (key: string) =>
+        key.split('.').reduce<unknown>((o, k) => (o as Record<string, unknown>)[k], messages[locale][namespace]),
+  };
+});
+
 const html = async () =>
   renderToStaticMarkup(await HomePage({ params: Promise.resolve({ locale: 'en' }) } as never));
 
@@ -24,6 +39,17 @@ describe('home page', () => {
     for (const href of ['/en/book', '/en/bookings', '/en/studio']) expect(page).toContain(`href="${href}"`);
     expect(page).toContain('Sign-in required');
     expect(page).not.toContain('/en/admin');
+  });
+
+  it('tells search engines about the studio in the page language, for a visitor too', async () => {
+    const page = await html();
+    const json = /<script type="application\/ld\+json">(.*?)<\/script>/.exec(page)?.[1];
+    expect(json).toBeDefined();
+    expect(JSON.parse(json!)).toMatchObject({
+      '@type': 'LocalBusiness',
+      name: 'Lakta Media Production',
+      alternateName: 'لقطة للإنتاج الإعلامي',
+    });
   });
 
   it('greets a customer and still hides admin links', async () => {

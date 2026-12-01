@@ -1,12 +1,22 @@
 import { NextIntlClientProvider } from 'next-intl';
-import { getMessages } from 'next-intl/server';
+import { getMessages, getTranslations } from 'next-intl/server';
+import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Navbar } from '@/components/ui/navbar';
+import { seoLocale } from '@/lib/seo/metadata';
 
 const locales = ['ar', 'en'] as const;
 
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
+}
+
+// Title and description in the page's language for every page below. Nothing about the address
+// goes here: it would be inherited, and every page would name the home page as its canonical.
+export async function generateMetadata(props: LayoutProps<'/[locale]'>): Promise<Metadata> {
+  const { locale } = await props.params;
+  const t = await getTranslations({ locale: seoLocale(locale), namespace: 'seo' });
+  return { title: `${t('home.title')} | ${t('brand')}`, description: t('home.description') };
 }
 
 export default async function LocaleLayout(props: LayoutProps<'/[locale]'>) {
