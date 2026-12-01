@@ -2,7 +2,7 @@
 
 Studio booking site, Arabic (RTL) and English. App in `media-production/` (Next.js 16, Clerk, Supabase, Resend). Specs in `specs/`.
 
-**Last updated**: 2026-11-30. This file can be behind: check `git log` before relying on it. Update it at the end of each block of work.
+**Last updated**: 2026-12-01. This file can be behind: check `git log` before relying on it. Update it at the end of each block of work.
 
 ## ملخص بالعربي
 
@@ -10,12 +10,12 @@ Studio booking site, Arabic (RTL) and English. App in `media-production/` (Next.
 - رصيد العميل: طلب الشحن من جوه صفحة "رصيدي"، وشاشة الأدمن للموافقة أو الرفض، خلصوا. `011` و`012` **اتشغّلوا على Supabase** واتأكدنا من صلاحياتهم. والدفع من الرصيد (المرحلة 5) اتكتب واتجرب بالاختبارات، **بس لسه مفيش أي دفع حقيقي على Supabase**. وسجل حركة الرصيد في صفحة "رصيدي" (المرحلة 6) خلص، ولسه ماتشافش في صفحة العميل بحركة حقيقية. وإلغاء حجز الرصيد (المرحلة 7) خلص: المبلغ بيرجع للرصيد على طول، ولسه ماتجربش على Supabase لأن مفيش حجز رصيد هناك. وصفحة الأدمن لرصيد العميل وتسجيل الفلوس الراجعة (المرحلة 8) خلصت، ولسه ماتسجلش أي مبلغ راجع بجد. **وفيه أول شحن حقيقي:** صاحب المشروع جرّب طلب 600 جنيه واتوافق عليه على Supabase يوم 2026-11-30. **وبعدها غيّر الموافقة:** الأدمن مابقاش يكتب المبلغ، وبالتأكيد بيتضاف المبلغ اللي العميل كتبه.
 - الرصيد مقفول إلا لو `WALLET_ENABLED=true` (مفعّل على جهاز التطوير بس).
 - **وقفنا عند:** المرحلة 9 مش مقفولة. **الثغرة العالية** (حجز ساعات كتير من غير دفع) اتصلحت في الكود: طلب واحد بس مستني الدفع أو تحت المراجعة. **ومحتاجة صاحب المشروع يشغّل `013` على Supabase** علشان تتقفل. والدفع والإلغاء والرفض وتسجيل مبلغ راجع لسه ماتجربوش بجد على Supabase.
-- **التصميم الجديد** على فرع `010-site-redesign` ومستني تشوفه: خطوط الموقع بقت بتتحمّل، وألوان مريحة، وصفحة رئيسية وصفحة استوديو جديدة. منطق الحجز والدفع زي ما هو.
+- **التصميم الجديد** اتدمج في فرع `009-customer-wallet-balance` يوم 2026-12-01 (**صفحات العميل والأدمن الحقيقية لسه ماتشافتش**): خطوط الموقع بقت بتتحمّل، وألوان مريحة، وصفحة رئيسية وصفحة استوديو جديدة. منطق الحجز والدفع زي ما هو.
 - **حالات التزامن:** مفيش حجز مزدوج ولا رصيد غلط في أي اختبار. اتثبتت 3 ثغرات و**اتصلحوا كلهم في الكود**. الإيميل شغال خلاص. الـdeadlock النادر والساعة اللي بدأت محتاجين صاحب المشروع **يشغّل `013` وبعدها `014` على Supabase**.
 
 ## Where work stopped
 
-**Redesign (2026-12-01), on the branch `010-site-redesign`, made from `009-customer-wallet-balance`; not merged. Waiting for the owner to look at it.** Look only: no booking or payment logic changed. The project fonts now load (they never did), neutral colours with the logo violet as the only accent, one button pair, new home and studio pages, clearer calendar fields, Clerk screens in the site's colour. Fixed on the way: the studio page said the studio closes at 2 AM (it is 4 AM), and "Sign in" was English on Arabic pages. Checked as a visitor: axe, keyboard, hover, 320 to 1440 px. Signed-in and admin screens: 24 of them checked at 1440 and 390 px **with made-up test data** put into the running site (no axe violation, no sideways scroll, no control under 44 px after class-only fixes; some pictures looked at). **The real signed-in pages were not opened**: the Clerk tool asked to sign in again. Details: `specs/008-design-system-ui/spec.md`, amendment 2026-12-01.
+**Redesign (2026-12-01): merged into `009-customer-wallet-balance` at the owner's request** (fast-forward of `010-site-redesign`, which is kept; 1027 tests and the type check passed after the merge). Look only: no booking or payment logic changed. The project fonts now load (they never did), neutral colours with the logo violet as the only accent, one button pair, new home and studio pages, clearer calendar fields, Clerk screens in the site's colour. Fixed on the way: the studio page said the studio closes at 2 AM (it is 4 AM), and "Sign in" was English on Arabic pages. Checked as a visitor: axe, keyboard, hover, 320 to 1440 px. Signed-in and admin screens: 24 of them checked at 1440 and 390 px **with made-up test data** put into the running site (no axe violation, no sideways scroll, no control under 44 px after class-only fixes; some pictures looked at). **The real signed-in pages were not opened**: the Clerk tool asked to sign in again. Details: `specs/008-design-system-ui/spec.md`, amendment 2026-12-01.
 
 **Concurrency edge cases (2026-11-30): three gaps proven, all fixed in the code** (`specs/009-customer-wallet-balance/concurrency-edge-cases.md`; the owner approved each fix). No double booking and no wrong balance in any run. Gap 3 (lost database answer, lost email): app code, `af2d5e4`. Gaps 1 and 2 (a rare deadlock around an overdue hold; InstaPay reserving an hour that started during a wait): migration `014_reservation_races.sql`, `0d4bdde`. **Waiting for the owner: run 013, then 014, on Supabase** (steps in that file, "Running 013 and 014"). 014 refuses to run unless the two functions there are exactly those of 013 and 011. The app works with or without them.
 
@@ -59,7 +59,7 @@ Phases 5 to 8 are finished in code (`phase5-validation.md` to `phase8-validation
 
 | Item | Who |
 |---|---|
-| Look at the redesign (branch `010-site-redesign`) and decide whether to merge it; send real photographs of the studio and one line on what it offers | Owner |
+| Look at the redesigned customer and admin pages with real data (never opened; merged on a made-up-data check), without pressing buttons that write; send real photographs of the studio and one line on what it offers | Owner |
 | Clerk screens are in English on Arabic pages (needs `@clerk/localizations`) | Later |
 | **H1 (High, blocks release):** run migration 013 on Supabase (`security-review.md`) | Owner |
 | Run migration 014 on Supabase, after 013 (`concurrency-edge-cases.md`, "Running 013 and 014") | Owner |
