@@ -117,7 +117,7 @@ export default async function UploadProofPage({
 
       <Link
         href={`/${locale}/booking/${bookingId}/checkout`}
-        className="self-start text-sm text-text-secondary transition-colors hover:text-text-primary"
+        className="inline-flex min-h-11 items-center self-start text-sm text-text-secondary transition-colors hover:text-text-primary"
       >
         {isAr ? 'العودة لتعليمات الدفع' : 'Back to payment instructions'}
       </Link>

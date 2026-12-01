@@ -76,7 +76,7 @@ export default async function WalletPage({ params }: { params: Promise<{ locale:
             {wallet.history.length > 0 && (
               <a
                 href="#wallet-history"
-                className="mt-2 inline-block py-1 text-sm font-semibold text-accent-violet hover:underline"
+                className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-accent-violet hover:underline"
               >
                 {tHistory('see')}
               </a>

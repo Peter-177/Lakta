@@ -89,7 +89,7 @@ export default async function AdminDashboardPage({
   ];
 
   const inputClass =
-    'rounded-lg border border-border-default bg-bg-base px-3 py-2 text-sm text-text-primary focus:border-accent-violet focus:outline-none';
+    'min-h-11 rounded-lg border border-border-default bg-bg-elevated px-3 py-2 text-sm text-text-primary focus:border-accent-violet focus:outline-none';
 
   return (
     <AdminShell locale={safeLocale} active="dashboard" title={isAr ? 'لوحة التحكم' : 'Dashboard'}>
@@ -128,7 +128,7 @@ export default async function AdminDashboardPage({
               key={filter.label}
               href={dashboardHref({ status: filter.key, from: dateFrom, to: dateTo })}
               aria-current={filter.key === status ? 'true' : undefined}
-              className={`rounded-full border px-4 py-1.5 text-sm font-medium transition-colors ${
+              className={`inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-medium transition-colors ${
                 filter.key === status
                   ? 'border-accent-violet bg-accent-violet/20 text-text-primary'
                   : 'border-border-default text-text-secondary hover:border-accent-violet/60 hover:text-text-primary'

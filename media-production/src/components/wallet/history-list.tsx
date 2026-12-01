@@ -56,7 +56,7 @@ export function HistoryList({
                     // The booking page checks the owner again.
                     <Link
                       href={`/${locale}/booking/${entry.booking.id}/checkout`}
-                      className="py-1 text-sm font-semibold text-accent-violet hover:underline"
+                      className="inline-flex min-h-11 items-center text-sm font-semibold text-accent-violet hover:underline"
                     >
                       {entry.booking.referenceCode ? (
                         <>

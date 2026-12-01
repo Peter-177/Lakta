@@ -63,7 +63,7 @@ export default async function SubmittedPage({
           </svg>
         </span>
         <p className="text-lg font-bold text-text-primary">{isAr ? 'تم رفع إثبات الدفع' : 'Payment proof submitted'}</p>
-        <p className="rounded-full border border-warning/40 bg-warning/10 px-4 py-1 text-xs font-semibold text-warning">
+        <p className="rounded-full border border-warning/40 bg-bg-elevated px-4 py-1 text-xs font-semibold text-warning">
           {isAr ? 'بانتظار المراجعة' : 'Awaiting review'}
         </p>
       </section>

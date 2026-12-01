@@ -191,7 +191,7 @@ export function CancelBalanceForm({
                 : `Cancel and return ${money(amounts.returnedEgp)} to my balance`
               : isAr ? 'الغي الحجز، ومفيش حاجة هترجع' : 'Cancel the booking, nothing returns'}
         </button>
-        <Link href={`/${locale}/bookings`} className="text-center text-sm text-text-muted hover:text-text-primary">
+        <Link href={`/${locale}/bookings`} className="flex min-h-11 items-center justify-center text-center text-sm text-text-muted hover:text-text-primary">
           {isAr ? 'الرجوع بدون إلغاء' : 'Go back without cancelling'}
         </Link>
       </div>

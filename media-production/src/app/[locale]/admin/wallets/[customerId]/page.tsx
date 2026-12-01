@@ -28,7 +28,7 @@ export default async function AdminCustomerWalletPage({
 
   return (
     <AdminShell locale={safeLocale} active="top-ups" title={t('title')}>
-      <Link href={`/${safeLocale}/admin/top-ups`} className="-mt-3 self-start text-sm text-accent-violet hover:underline">
+      <Link href={`/${safeLocale}/admin/top-ups`} className="-mt-3 inline-flex min-h-11 items-center self-start text-sm text-accent-violet hover:underline">
         {t('back-to-top-ups')}
       </Link>
 

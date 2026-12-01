@@ -169,7 +169,7 @@ export function BookingFlowClient({
           value={phone}
           onChange={(e) => setPhone(e.target.value)}
           placeholder={labels.phonePlaceholder}
-          className="rounded-xl border border-border-default bg-bg-elevated px-3 py-2.5 text-sm text-text-primary placeholder:text-text-muted focus:border-accent-violet focus:outline-none"
+          className="min-h-11 rounded-xl border border-border-default bg-bg-elevated px-3 py-2.5 text-sm text-text-primary placeholder:text-text-muted focus:border-accent-violet focus:outline-none"
         />
         <span className="text-xs text-text-muted">
           {locale === 'ar'

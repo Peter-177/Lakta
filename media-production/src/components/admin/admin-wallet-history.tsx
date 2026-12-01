@@ -75,7 +75,7 @@ export function AdminWalletHistory({
                   {entry.booking && (
                     <Link
                       href={`/${locale}/admin/booking/${entry.booking.id}`}
-                      className="py-1 text-sm font-semibold text-accent-violet hover:underline"
+                      className="inline-flex min-h-11 items-center text-sm font-semibold text-accent-violet hover:underline"
                     >
                       {entry.booking.referenceCode ? (
                         <>

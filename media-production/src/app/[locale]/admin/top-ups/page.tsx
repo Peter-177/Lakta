@@ -57,7 +57,7 @@ export default async function AdminTopUpsPage({ params }: { params: Promise<{ lo
                   href={request.receiptUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="text-center text-sm font-semibold text-accent-violet hover:underline"
+                  className="flex min-h-11 items-center justify-center text-center text-sm font-semibold text-accent-violet hover:underline"
                 >
                   {t('open-receipt')}
                 </a>
@@ -82,7 +82,7 @@ export default async function AdminTopUpsPage({ params }: { params: Promise<{ lo
                   </p>
                   <Link
                     href={walletHref(request.customerId)}
-                    className="mt-1 inline-block py-1 text-sm font-semibold text-accent-violet hover:underline"
+                    className="mt-1 inline-flex min-h-11 items-center text-sm font-semibold text-accent-violet hover:underline"
                   >
                     {t('wallet-link')}
                   </Link>

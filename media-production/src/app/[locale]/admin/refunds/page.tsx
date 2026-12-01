@@ -59,7 +59,7 @@ export default async function AdminRefundsPage({
                   </p>
                   <Link
                     href={`/${locale}/admin/booking/${refund.bookingId}`}
-                    className="font-mono text-xs text-accent-violet hover:underline"
+                    className="inline-flex min-h-11 items-center font-mono text-xs text-accent-violet hover:underline"
                   >
                     <span dir="ltr">{refund.referenceCode ?? refund.bookingId.slice(0, 8)}</span>
                   </Link>
@@ -79,7 +79,7 @@ export default async function AdminRefundsPage({
                     <div className="flex gap-2">
                       <dt className="text-text-muted">{isAr ? 'موبايل العميل:' : 'Customer phone:'}</dt>
                       <dd>
-                        <a href={`tel:${refund.customerPhone}`} dir="ltr" className="text-accent-violet hover:underline">
+                        <a href={`tel:${refund.customerPhone}`} dir="ltr" className="inline-flex min-h-11 items-center text-accent-violet hover:underline">
                           {refund.customerPhone}
                         </a>
                       </dd>

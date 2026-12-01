@@ -162,7 +162,7 @@ export function ProofUploader({
                 type="button"
                 onClick={open}
                 disabled={isUploading}
-                className="rounded-full border border-border-default px-4 py-1.5 text-xs font-semibold text-text-primary hover:border-accent-violet disabled:opacity-40"
+                className="btn btn-secondary text-xs"
               >
                 {isAr ? 'تغيير' : 'Change'}
               </button>
@@ -170,7 +170,7 @@ export function ProofUploader({
                 type="button"
                 onClick={() => onFileSelected(null)}
                 disabled={isUploading}
-                className="rounded-full px-3 py-1.5 text-xs font-semibold text-text-secondary hover:text-text-primary disabled:opacity-40"
+                className="min-h-11 rounded-lg px-3 text-xs font-semibold text-text-secondary hover:text-text-primary disabled:opacity-40"
               >
                 {isAr ? 'إزالة' : 'Remove'}
               </button>

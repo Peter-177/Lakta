@@ -134,7 +134,7 @@ export function CancelBookingForm({
 
         <Link
           href={`/${locale}/bookings`}
-          className="text-center text-sm text-text-muted hover:text-text-primary"
+          className="flex min-h-11 items-center justify-center text-center text-sm text-text-muted hover:text-text-primary"
         >
           {isAr ? 'الرجوع بدون إلغاء' : 'Go back without cancelling'}
         </Link>

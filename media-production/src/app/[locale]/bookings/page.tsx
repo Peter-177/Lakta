@@ -224,7 +224,7 @@ function BookingCard({
             {canCancel(booking) && (
               <Link
                 href={`${base}/cancel`}
-                className="order-last px-3 py-2 text-center text-sm font-semibold text-text-muted transition-colors hover:text-error sm:order-first"
+                className="order-last flex min-h-11 items-center justify-center px-3 text-center text-sm font-semibold text-text-muted transition-colors hover:text-error sm:order-first"
               >
                 {isAr ? 'إلغاء الحجز' : 'Cancel booking'}
               </Link>

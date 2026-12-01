@@ -120,7 +120,7 @@ function Notice({ locale, message }: { locale: 'ar' | 'en'; message: string }) {
       <p role="alert" className="rounded-2xl border border-error/40 bg-error/10 p-5 text-sm text-error">
         {message}
       </p>
-      <Link href={`/${locale}/bookings`} className="text-center text-sm text-accent-violet hover:underline">
+      <Link href={`/${locale}/bookings`} className="flex min-h-11 items-center justify-center text-center text-sm text-accent-violet hover:underline">
         {locale === 'ar' ? 'حجوزاتي' : 'My bookings'}
       </Link>
     </main>
@@ -174,7 +174,7 @@ function SettledBooking({
         )}
       </div>
       {summary}
-      <Link href={`/${locale}/bookings`} className="text-center text-sm text-accent-violet hover:underline">
+      <Link href={`/${locale}/bookings`} className="flex min-h-11 items-center justify-center text-center text-sm text-accent-violet hover:underline">
         {isAr ? 'العودة إلى حجوزاتي' : 'Back to my bookings'}
       </Link>
     </main>

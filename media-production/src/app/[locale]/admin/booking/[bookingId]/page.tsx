@@ -91,7 +91,7 @@ export default async function AdminBookingDetailPage({
           paidFromBalance={fromBalance !== null}
         />
         <span className="font-mono text-sm text-text-secondary" dir="ltr">{reference}</span>
-        <Link href={`/${locale}/admin`} className="ms-auto text-sm text-accent-violet hover:underline">
+        <Link href={`/${locale}/admin`} className="ms-auto inline-flex min-h-11 items-center text-sm text-accent-violet hover:underline">
           {isAr ? 'العودة إلى القائمة' : 'Back to queue'}
         </Link>
       </div>
@@ -118,7 +118,7 @@ export default async function AdminBookingDetailPage({
                 <div className="flex justify-between gap-3 py-2.5">
                   <dt className="text-text-muted">{isAr ? 'الموبايل' : 'Phone'}</dt>
                   <dd>
-                    <a href={`tel:${booking.customerPhone}`} dir="ltr" className="font-medium text-accent-violet hover:underline">
+                    <a href={`tel:${booking.customerPhone}`} dir="ltr" className="inline-flex min-h-11 items-center font-medium text-accent-violet hover:underline">
                       {booking.customerPhone}
                     </a>
                   </dd>
@@ -146,7 +146,7 @@ export default async function AdminBookingDetailPage({
 
             <Link
               href={`/${safeLocale}/admin/wallets/${encodeURIComponent(booking.customerId)}`}
-              className="mt-2 inline-block py-1 text-sm font-semibold text-accent-violet hover:underline"
+              className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-accent-violet hover:underline"
             >
               {isAr ? 'رصيد العميل' : 'Customer’s balance'}
             </Link>
@@ -218,7 +218,7 @@ export default async function AdminBookingDetailPage({
               <div className="mb-3 flex items-center justify-between gap-3">
                 <h2 className="text-base font-bold text-text-primary">{isAr ? 'إيصال الدفع' : 'Payment receipt'}</h2>
                 {currentProof && (
-                  <a href={currentProof.viewUrl} target="_blank" rel="noreferrer" className="text-sm text-accent-violet hover:underline">
+                  <a href={currentProof.viewUrl} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center text-sm text-accent-violet hover:underline">
                     {isAr ? 'فتح بالحجم الكامل' : 'Open full size'}
                   </a>
                 )}
@@ -251,7 +251,7 @@ export default async function AdminBookingDetailPage({
                 {earlierProofs.map((proof) => (
                   <li key={proof.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
                     <span className="text-text-secondary">{formatStamp(proof.uploadedAt, safeLocale)}</span>
-                    <a href={proof.viewUrl} target="_blank" rel="noreferrer" className="font-medium text-accent-violet hover:underline">
+                    <a href={proof.viewUrl} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center font-medium text-accent-violet hover:underline">
                       {isAr ? 'عرض الإيصال' : 'View receipt'}
                     </a>
                   </li>

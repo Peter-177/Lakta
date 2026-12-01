@@ -97,7 +97,7 @@ export function AdminShell({
             key={tab.key}
             href={tab.href}
             aria-current={tab.key === active ? 'page' : undefined}
-            className={`-mb-px shrink-0 border-b-2 px-4 py-2.5 text-sm font-semibold transition-colors ${
+            className={`-mb-px inline-flex min-h-11 shrink-0 items-center border-b-2 px-4 text-sm font-semibold transition-colors ${
               tab.key === active
                 ? 'border-accent-violet text-text-primary'
                 : 'border-transparent text-text-secondary hover:text-text-primary'

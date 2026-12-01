@@ -53,7 +53,7 @@ export default async function BookingExpiredPage({
       >
         {t('expired.book-again')}
       </Link>
-      <Link href={`/${locale}/bookings`} className="text-center text-sm text-accent-violet hover:underline">
+      <Link href={`/${locale}/bookings`} className="flex min-h-11 items-center justify-center text-center text-sm text-accent-violet hover:underline">
         {isAr ? 'عرض حجوزاتي' : 'View my bookings'}
       </Link>
     </main>
