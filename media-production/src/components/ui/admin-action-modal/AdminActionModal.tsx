@@ -168,7 +168,7 @@ export function AdminActionModal({
             onClick={handleConfirm}
             disabled={busy}
             data-testid="confirm-button"
-            className="flex-[2] rounded-xl bg-accent-magenta px-4 py-3 text-sm font-bold text-white shadow-lg shadow-accent-magenta/25 transition-colors hover:bg-cta-hover disabled:opacity-50"
+            className="btn btn-primary flex-[2]"
           >
             {isConfirming ? '…' : labels.confirmButton}
           </button>

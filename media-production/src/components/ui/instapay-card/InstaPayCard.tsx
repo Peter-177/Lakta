@@ -90,7 +90,7 @@ export function InstaPayCard({
       <button
         type="button"
         onClick={onUploadClick}
-        className="rounded-full bg-accent-magenta px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-accent-magenta/25 transition-colors hover:bg-cta-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-magenta"
+        className="btn btn-primary min-h-12"
       >
         {labels.uploadCta}
       </button>

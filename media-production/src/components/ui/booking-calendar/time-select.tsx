@@ -80,9 +80,9 @@ export function TimeSelect({
         aria-expanded={open}
         aria-label={`${label}: ${valueLabel ?? placeholder}`}
         onClick={() => (open ? setOpen(false) : show())}
-        className={`h-11 w-full whitespace-nowrap rounded-md border-b-2 bg-neutral-900 px-2 text-sm transition-colors hover:bg-neutral-800 focus-visible:outline-2 focus-visible:outline-accent-violet disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-neutral-900 ${
-          open ? 'border-accent-violet bg-neutral-800' : 'border-transparent'
-        } ${valueLabel ? 'font-semibold text-text-primary' : 'text-text-muted'}`}
+        className={`h-11 w-full whitespace-nowrap rounded-lg border px-2 text-sm transition-colors enabled:hover:border-accent-violet disabled:cursor-not-allowed disabled:border-dashed disabled:border-border-default disabled:bg-transparent disabled:text-text-disabled ${
+          open || valueLabel ? 'border-accent-violet' : 'border-border-strong'
+        } ${valueLabel ? 'bg-accent-violet/8 font-semibold text-text-primary' : 'bg-bg-elevated text-text-secondary'}`}
       >
         {valueLabel ?? placeholder}
       </button>
@@ -112,7 +112,7 @@ export function TimeSelect({
             }
           }}
           onKeyDown={onListKey}
-          className="absolute start-0 top-full z-40 mt-1 max-h-60 w-max min-w-full overflow-y-auto rounded-md border border-border-default bg-bg-overlay py-1 shadow-2xl focus:outline-none"
+          className="absolute start-0 top-full z-40 mt-1 max-h-60 w-max min-w-full overflow-y-auto rounded-lg border border-border-strong bg-bg-overlay py-1 shadow-lg focus:outline-none"
         >
           {options.map((option, index) => (
             <li

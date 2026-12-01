@@ -1,7 +1,23 @@
 import { ClerkProvider } from '@clerk/nextjs';
 import type { Metadata } from 'next';
+import { Alexandria, IBM_Plex_Sans_Arabic } from 'next/font/google';
 import { getLocale } from 'next-intl/server';
 import './globals.css';
+
+// Both faces draw Arabic and Latin. Their variables must sit on <html>: the rules in
+// globals.css read them from there.
+const textFace = IBM_Plex_Sans_Arabic({
+  subsets: ['arabic', 'latin'],
+  weight: ['400', '500', '600'],
+  variable: '--font-face-text',
+  display: 'swap',
+});
+
+const displayFace = Alexandria({
+  subsets: ['arabic', 'latin'],
+  variable: '--font-face-display',
+  display: 'swap',
+});
 
 // <html lang dir> comes from the request's locale, so this layout renders per request.
 export const instant = false;
@@ -16,9 +32,18 @@ export default async function RootLayout({ children }: LayoutProps<'/'>) {
   const dir = locale === 'ar' ? 'rtl' : 'ltr';
 
   return (
-    <html lang={locale} dir={dir} className="h-full">
+    <html lang={locale} dir={dir} className={`h-full ${textFace.variable} ${displayFace.variable}`}>
       <body className="min-h-full flex flex-col antialiased">
-        <ClerkProvider>
+        {/* Clerk's own screens take the site's accent, face and corners. */}
+        <ClerkProvider
+          appearance={{
+            variables: {
+              colorPrimary: '#6D28D9',
+              fontFamily: 'var(--font-face-text), system-ui, sans-serif',
+              borderRadius: '0.75rem',
+            },
+          }}
+        >
           {children}
         </ClerkProvider>
       </body>

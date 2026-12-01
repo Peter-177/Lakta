@@ -83,7 +83,7 @@ export function BookingFlowClient({
             onSignIn();
             router.push(`${signInUrl}?redirect_url=${returnUrl}`);
           }}
-          className="rounded-xl bg-accent-magenta px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-accent-magenta/25 hover:bg-cta-hover transition-all"
+          className="btn btn-primary"
         >
           {locale === 'ar' ? 'تسجيل الدخول للمتابعة' : 'Sign in to continue'}
         </button>
@@ -139,13 +139,13 @@ export function BookingFlowClient({
         <div className="flex gap-3">
           <button
             onClick={() => router.push(`/${locale}/booking/${existingBookingId}/checkout`)}
-            className="flex-1 rounded-xl bg-accent-magenta px-4 py-2.5 text-sm font-bold text-white shadow-lg shadow-accent-magenta/25 hover:bg-cta-hover transition-all"
+            className="btn btn-primary flex-1"
           >
             {labels.viewExisting}
           </button>
           <button
             onClick={onClose}
-            className="flex-1 rounded-xl border border-border-default px-4 py-2.5 text-sm text-text-secondary hover:border-accent-violet/60 transition-colors"
+            className="btn btn-secondary flex-1"
           >
             ✕
           </button>
@@ -181,7 +181,7 @@ export function BookingFlowClient({
       <button
         type="submit"
         disabled={isPending || balanceBusy}
-        className="rounded-xl bg-accent-magenta px-5 py-3 text-sm font-bold text-white shadow-lg shadow-accent-magenta/25 hover:bg-cta-hover active:scale-[0.98] transition-all disabled:opacity-50"
+        className="btn btn-primary min-h-12"
       >
         {isPending ? '…' : labels.phoneSubmit}
       </button>

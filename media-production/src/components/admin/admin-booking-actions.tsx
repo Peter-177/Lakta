@@ -140,7 +140,7 @@ export function AdminBookingActions({
           setActionError(null);
           setModalOpen(true);
         }}
-        className="w-full rounded-xl bg-accent-magenta px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-accent-magenta/25 transition-colors hover:bg-cta-hover"
+        className="btn btn-primary min-h-12 w-full"
       >
         {isAr ? 'مراجعة الإيصال واتخاذ القرار' : 'Review receipt and decide'}
       </button>

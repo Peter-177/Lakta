@@ -1,5 +1,16 @@
 # Feature Specification: Visual Design System & UI Components
 
+> ## Amendment 2026-12-01: redesign (branch `010-site-redesign`)
+>
+> Asked for by the user: easier on the eye, modern, elegant. The 60/30/10 split and the logo violet stay. **Where this conflicts with an earlier section, this wins.**
+>
+> - The lavender tint leaves the neutrals: background `#F7F6F4`, stone surfaces `#EFEDE9`, border `#E1DED8`, ink `#1C1A26` (secondary `#4B4756`, muted `#65606E`). Violet `#6D28D9` is the only accent. The logo's own ground `#130C2B` is used for one panel on the home page.
+> - Faces: Alexandria for headings, IBM Plex Sans Arabic for text; both draw Arabic and Latin. **Until now no project font loaded:** the font variables sat below `body`, so the browser used its system face.
+> - One button pair (`.btn-primary`, `.btn-secondary` in `globals.css`), one radius family, one focus ring. No glow shadows and no blurred navbar. Weight 600 is the heaviest.
+> - Motion answers the pointer or shows a change of state only; nothing animates on load or on scroll.
+> - No stock photographs: they would show customers a studio that is not this one. The home page uses the logo inside a viewfinder frame taken from it, until the studio supplies photographs.
+> - The values live in `media-production/src/app/globals.css`.
+
 > ## Amendment 2026-11-26: light 60/30/10 theme
 >
 > Approved by the user. **Where this conflicts with the text below, this section wins.**

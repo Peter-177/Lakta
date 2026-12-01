@@ -15,9 +15,9 @@ import type { BookingStatus } from '@/lib/db/types';
 import type { Locale } from '@/types/i18n';
 
 const primaryButton =
-  'rounded-full bg-accent-magenta px-6 py-3 text-center text-sm font-bold text-white shadow-lg shadow-accent-magenta/25 transition-colors hover:bg-cta-hover';
+  'btn btn-primary';
 const secondaryButton =
-  'rounded-full border border-border-default px-5 py-2.5 text-center text-sm font-semibold text-text-primary transition-colors hover:border-accent-violet hover:bg-accent-violet/15';
+  'btn btn-secondary';
 
 export default async function CustomerBookingsPage({
   params,

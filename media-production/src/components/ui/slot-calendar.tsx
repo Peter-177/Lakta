@@ -242,7 +242,7 @@ export function SlotCalendar({
           <button
             type="button"
             onClick={() => setDialogChoice(true)}
-            className="shrink-0 rounded-full bg-accent-magenta px-5 py-2.5 text-sm font-bold text-white hover:bg-cta-hover"
+            className="btn btn-primary shrink-0"
           >
             {isAr ? 'متابعة الحجز' : 'Continue'}
           </button>

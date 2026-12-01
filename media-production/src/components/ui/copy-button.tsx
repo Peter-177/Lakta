@@ -35,7 +35,7 @@ export function CopyButton({
       type="button"
       onClick={copy}
       aria-label={`${isAr ? 'نسخ' : 'Copy'} ${label}`}
-      className="shrink-0 rounded-full border border-border-default px-4 py-1.5 text-xs font-semibold text-text-primary transition-colors hover:border-accent-violet hover:bg-accent-violet/15 focus-visible:outline-2 focus-visible:outline-accent-violet"
+      className="btn btn-secondary shrink-0 text-xs"
     >
       <span aria-live="polite">{text}</span>
     </button>

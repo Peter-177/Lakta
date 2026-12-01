@@ -61,7 +61,7 @@ export function RecordRefundForm({
         type="button"
         onClick={() => setIsOpen(true)}
         aria-label={`${openLabel}: ${bookingRef}`}
-        className="w-full rounded-full border border-border-default px-5 py-2.5 text-sm font-semibold text-text-primary transition-colors hover:border-accent-violet hover:bg-accent-violet/15 sm:w-auto"
+        className="btn btn-secondary w-full sm:w-auto"
       >
         {openLabel}
       </button>
@@ -115,7 +115,7 @@ export function RecordRefundForm({
             setReference(e.target.value);
             if (error === 'REFERENCE_REQUIRED') setError(null);
           }}
-          className="w-full rounded-lg border border-border-default bg-bg-surface px-4 py-2.5 font-mono text-text-primary focus:border-accent-violet focus:outline-none"
+          className="w-full rounded-lg border border-border-default bg-bg-elevated px-4 py-2.5 font-mono text-text-primary focus:border-accent-violet focus:outline-none"
         />
       </div>
 
@@ -134,7 +134,7 @@ export function RecordRefundForm({
         <button
           type="submit"
           disabled={isSubmitting}
-          className="rounded-full bg-accent-magenta px-5 py-2.5 text-sm font-bold text-white transition-colors hover:bg-cta-hover disabled:opacity-50"
+          className="btn btn-primary"
         >
           {isSubmitting
             ? isAr ? 'جارٍ التسجيل...' : 'Recording...'

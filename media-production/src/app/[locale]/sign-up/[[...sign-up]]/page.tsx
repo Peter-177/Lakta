@@ -5,7 +5,7 @@ export const instant = false;
 
 export default function SignUpPage() {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-bg-base p-4">
+    <main className="flex min-h-[calc(100vh-3.5rem)] items-center justify-center p-4">
       <Suspense>
         <SignUp />
       </Suspense>

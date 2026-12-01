@@ -76,21 +76,32 @@ export function WeekRanges({
             key={day.date}
             data-day={day.date}
             aria-label={dayName}
-            className="flex items-start gap-3 py-3 lg:min-w-0 lg:flex-col lg:items-stretch lg:px-1.5 lg:py-0"
+            className={`flex gap-3 lg:min-w-0 lg:flex-col lg:items-stretch lg:px-1.5 lg:py-0 ${
+              // A day with nothing to book takes one quiet line on a phone.
+              hasFreeTime ? 'items-start py-3' : 'items-center py-2'
+            }`}
           >
-            <header className="w-16 shrink-0 pt-1 lg:w-auto lg:border-b lg:border-border-subtle lg:pb-3 lg:pt-0 lg:text-center">
+            <header
+              className={`shrink-0 lg:block lg:w-auto lg:border-b lg:border-border-subtle lg:pb-3 lg:pt-0 lg:text-center ${
+                hasFreeTime ? 'w-16 pt-1' : 'flex w-32 items-baseline gap-1.5 text-text-muted'
+              }`}
+            >
               <p className="text-xs font-semibold text-text-secondary">
                 {formatDay(day.date, locale, isAr ? 'cccc' : 'ccc')}
               </p>
-              <p className={`text-2xl font-bold ${chosen.length > 0 ? 'text-accent-rose' : 'text-text-primary'}`}>
+              <p
+                className={`font-heading font-semibold lg:text-2xl ${hasFreeTime ? 'text-2xl' : 'text-base lg:text-text-muted'} ${
+                  chosen.length > 0 ? 'text-accent-violet' : hasFreeTime ? 'text-text-primary' : 'text-text-muted'
+                }`}
+              >
                 {formatDay(day.date, locale, 'd')}
               </p>
-              <p className="text-[11px] text-text-muted">{formatDay(day.date, locale, 'LLL')}</p>
+              <p className="text-xs text-text-muted">{formatDay(day.date, locale, 'LLL')}</p>
             </header>
 
             <div className="flex min-w-0 flex-1 flex-col gap-3 lg:pt-1">
               {!hasFreeTime ? (
-                <p className="py-3 text-sm text-text-muted lg:text-center">{emptyLabel(day)}</p>
+                <p className="text-sm text-text-muted lg:py-3 lg:text-center">{emptyLabel(day)}</p>
               ) : (
                 rows.map((session, index) => {
                   // Hours held by the customer's other sessions cannot be reused.
@@ -146,7 +157,7 @@ export function WeekRanges({
                           type="button"
                           onClick={() => onChange(day.date, session, null)}
                           aria-label={`${isAr ? 'مسح' : 'Clear'} ${dayName}${suffix}`}
-                          className="shrink-0 rounded-md px-2 py-1.5 text-xs text-text-muted hover:bg-neutral-800 hover:text-text-primary"
+                          className="min-h-11 min-w-11 shrink-0 rounded-lg px-2 text-xs text-text-muted hover:bg-neutral-900 hover:text-text-primary"
                         >
                           <span aria-hidden="true">✕</span>
                           <span className="hidden lg:inline"> {formatHours(rangeHours(session), locale)}</span>
@@ -160,7 +171,7 @@ export function WeekRanges({
                 <button
                   type="button"
                   onClick={() => onAddRow(day.date)}
-                  className="self-start rounded-md px-2 py-1.5 text-xs font-semibold text-accent-violet hover:bg-accent-violet/10 lg:self-center"
+                  className="min-h-11 self-start rounded-lg px-3 text-sm font-semibold text-accent-violet hover:bg-accent-violet/10 lg:self-center"
                 >
                   {isAr ? '+ فترة تانية' : '+ Add period'}
                 </button>

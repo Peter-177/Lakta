@@ -155,7 +155,7 @@ export default async function AdminDashboardPage({
           </label>
           <button
             type="submit"
-            className="rounded-lg bg-accent-violet px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-accent-purple"
+            className="btn btn-primary"
           >
             {isAr ? 'تطبيق' : 'Apply'}
           </button>

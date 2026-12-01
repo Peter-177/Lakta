@@ -1,36 +1,45 @@
 @import "tailwindcss";
 
+/* The two faces are loaded in app/layout.tsx; both draw Arabic and Latin. */
+@theme inline {
+  --font-sans: var(--font-face-text), system-ui, sans-serif;
+  --font-heading: var(--font-face-display), var(--font-face-text), system-ui, sans-serif;
+}
+
 @theme {
-  /* The 60/30/10 light theme (specs/008, amendment 2026-11-26). */
+  /* The 60/30/10 light theme (specs/008, amendments 2026-11-26 and 2026-12-01). */
 
-  /* === 60% — off-white background === */
-  --color-bg-base: #F8F7FB;
+  /* === 60% — warm off-white background === */
+  --color-bg-base: #F7F6F4;
 
-  /* === 30% — white cards, lavender surfaces, navy text === */
+  /* === 30% — white cards, stone surfaces, navy-ink text === */
   --color-bg-elevated: #FFFFFF;
   --color-bg-overlay: #FFFFFF;
-  --color-bg-subtle: #F2F0F8;
-  --color-bg-surface: #EEEBF7;
+  --color-bg-subtle: #F1EFEC;
+  --color-bg-surface: #EFEDE9;
 
   /* The neutral scale runs light to dark: 900 is the lightest fill. */
-  --color-neutral-900: #EEEBF7;
-  --color-neutral-800: #E4E0F2;
-  --color-neutral-700: #DAD4EE;
-  --color-neutral-600: #C9C3DF;
-  --color-neutral-500: #7A7693;
-  --color-neutral-400: #5F5B77;
-  --color-neutral-300: #55516B;
-  --color-neutral-200: #3F3B55;
-  --color-neutral-100: #2C2840;
-  --color-neutral-50:  #1E1B2E;
+  --color-neutral-900: #EFEDE9;
+  --color-neutral-800: #E7E4DF;
+  --color-neutral-700: #DCD8D2;
+  --color-neutral-600: #C9C4BC;
+  --color-neutral-500: #77727C;
+  --color-neutral-400: #605B66;
+  --color-neutral-300: #504B57;
+  --color-neutral-200: #3B3743;
+  --color-neutral-100: #292631;
+  --color-neutral-50:  #1A1822;
 
-  /* === 10% — the logo's violet, also used for primary buttons === */
+  /* === 10% — the logo's violet, the only accent === */
   --color-accent-violet:  #6D28D9;
   --color-accent-purple:  #5B21B6;
   --color-accent-magenta: #6D28D9;
-  --color-accent-indigo:  #4F46E5;
+  --color-accent-indigo:  #6D28D9;
   --color-accent-rose:    #6D28D9;
   --color-cta-hover:      #5B21B6;
+
+  /* The ground the logo is drawn on: one dark panel on the home page. */
+  --color-brand-night: #130C2B;
 
   /* === Semantic: red is only for errors === */
   --color-success:  #046C4E;
@@ -39,33 +48,118 @@
   --color-info:     #1D4ED8;
 
   /* === Text === */
-  --color-text-primary:   #1E1B2E;
-  --color-text-secondary: #55516B;
-  --color-text-muted:     #64607C;
-  --color-text-disabled:  #B4B0C6;
+  --color-text-primary:   #1C1A26;
+  --color-text-secondary: #4B4756;
+  --color-text-muted:     #65606E;
+  --color-text-disabled:  #AFAAB5;
   --color-text-inverse:   #FFFFFF;
 
   /* === Border === */
-  --color-border-default: #DDD8EC;
-  --color-border-subtle:  #E9E6F3;
-  --color-border-strong:  #C9C3DF;
+  --color-border-default: #E1DED8;
+  --color-border-subtle:  #EBE9E4;
+  --color-border-strong:  #CAC5BD;
   --color-border-accent:  #6D28D9;
 
-  /* === Border radius === */
-  --radius-sm:   0.25rem;
+  /* === One radius family === */
+  --radius-sm:   0.375rem;
   --radius-md:   0.5rem;
-  --radius-lg:   0.75rem;
-  --radius-xl:   1rem;
+  --radius-lg:   0.625rem;
+  --radius-xl:   0.75rem;
+  --radius-2xl:  0.875rem;
+  --radius-3xl:  1.125rem;
   --radius-full: 9999px;
+
+  /* Headings carry weight by size, not by heavy faces. 600 is the heaviest loaded. */
+  --font-weight-bold: 600;
+  --font-weight-extrabold: 600;
 }
 
 :root {
   color-scheme: light;
 }
 
-/* Base styles */
-body {
-  background-color: var(--color-bg-base);
-  color: var(--color-text-primary);
-  font-family: var(--font-arabic), var(--font-latin), system-ui, sans-serif;
+@layer base {
+  body {
+    background-color: var(--color-bg-base);
+    color: var(--color-text-primary);
+    font-family: var(--font-sans);
+    line-height: 1.6;
+  }
+
+  h1, h2, h3 {
+    font-family: var(--font-heading);
+    line-height: 1.3;
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent-violet);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background-color: color-mix(in srgb, var(--color-accent-violet) 22%, transparent);
+  }
+}
+
+/* Arabic letters join: spacing them apart breaks the words. */
+:lang(ar) :is(.tracking-tight, .tracking-wide) {
+  letter-spacing: normal;
+}
+
+@layer components {
+  /* One button pair for the whole site. */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0.625rem 1.25rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-xl);
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.4;
+    text-align: center;
+    cursor: pointer;
+    transition: background-color 150ms ease, border-color 150ms ease, transform 100ms ease;
+  }
+
+  .btn:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+
+  .btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  .btn-primary {
+    background-color: var(--color-accent-violet);
+    color: var(--color-text-inverse);
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    background-color: var(--color-cta-hover);
+  }
+
+  .btn-secondary {
+    border-color: var(--color-border-strong);
+    background-color: var(--color-bg-elevated);
+    color: var(--color-text-primary);
+  }
+
+  .btn-secondary:hover:not(:disabled) {
+    border-color: var(--color-accent-violet);
+    background-color: color-mix(in srgb, var(--color-accent-violet) 6%, white);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
 }

@@ -84,7 +84,7 @@ export default async function SubmittedPage({
 
       <Link
         href={`/${locale}/bookings`}
-        className="rounded-full bg-accent-violet px-6 py-3.5 text-center text-sm font-bold text-white transition-colors hover:bg-accent-purple"
+        className="btn btn-primary min-h-12"
       >
         {isAr ? 'عرض حجوزاتي' : 'View my bookings'}
       </Link>

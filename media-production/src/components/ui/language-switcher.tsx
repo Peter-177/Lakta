@@ -18,7 +18,7 @@ export function LanguageSwitcher() {
     <button
       onClick={() => switchLocale(locale === 'ar' ? 'en' : 'ar')}
       aria-label={locale === 'ar' ? 'Switch to English' : 'التبديل إلى العربية'}
-      className="text-text-secondary hover:text-text-primary transition-colors"
+      className="min-h-11 rounded-lg px-2.5 text-sm font-medium text-text-secondary underline-offset-4 transition-colors hover:text-text-primary hover:underline"
     >
       {locale === 'ar' ? 'English' : 'العربية'}
     </button>

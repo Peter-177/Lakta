@@ -66,7 +66,7 @@ export function SessionList({
               <button
                 type="button"
                 onClick={() => onRemove(session)}
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-text-muted transition-colors hover:bg-neutral-800 hover:text-text-primary"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-text-muted transition-colors hover:bg-neutral-800 hover:text-text-primary"
                 aria-label={`${locale === 'ar' ? 'حذف' : 'Remove'}: ${text.day} ${text.time}`}
               >
                 ✕

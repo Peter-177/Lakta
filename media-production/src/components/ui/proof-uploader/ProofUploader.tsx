@@ -182,7 +182,7 @@ export function ProofUploader({
             onClick={() => onUpload(selectedFile)}
             disabled={isUploading}
             aria-busy={isUploading}
-            className="flex items-center justify-center gap-2 rounded-full bg-accent-magenta px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-accent-magenta/25 transition-colors hover:bg-cta-hover disabled:cursor-wait disabled:opacity-60"
+            className="btn btn-primary min-h-12 disabled:cursor-wait disabled:opacity-60"
             data-testid="upload-button"
           >
             {isUploading && (

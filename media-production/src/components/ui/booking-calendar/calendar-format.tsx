@@ -33,4 +33,4 @@ export function Chevron({ direction }: { direction: 'previous' | 'next' }) {
 }
 
 export const roundButton =
-  'flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-text-primary transition-colors hover:bg-accent-violet/15 focus-visible:outline-2 focus-visible:outline-accent-violet disabled:cursor-not-allowed disabled:opacity-25 disabled:hover:bg-transparent';
+  'flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-border-default text-text-primary transition-colors enabled:hover:border-accent-violet enabled:hover:bg-accent-violet/10 disabled:cursor-not-allowed disabled:opacity-30';

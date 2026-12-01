@@ -212,7 +212,7 @@ export function BalancePayment({
                   type="button"
                   disabled={isPaying || disabled}
                   onClick={() => pay(quote.totalEgp)}
-                  className="rounded-xl bg-accent-violet px-5 py-3 text-sm font-bold text-white hover:opacity-90 active:scale-[0.98] transition-all disabled:opacity-50"
+                  className="btn btn-primary min-h-12"
                 >
                   {isPaying ? labels.paying : fill(labels.pay, { total: money(quote.totalEgp) })}
                 </button>
@@ -228,7 +228,7 @@ export function BalancePayment({
                 <Link
                   href={`/${locale}/wallet`}
                   onClick={onTopUp}
-                  className="rounded-xl border border-accent-violet px-5 py-2.5 text-center text-sm font-bold text-text-primary hover:bg-accent-violet/20"
+                  className="btn btn-secondary"
                 >
                   {labels['top-up']}
                 </Link>

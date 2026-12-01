@@ -30,11 +30,11 @@ const ERRORS: Record<TopUpDecisionError, Key> = {
 const FIXABLE: Key[] = ['error-reference-required', 'error-reference-used', 'error-reason'];
 
 const primary =
-  'rounded-full bg-accent-magenta px-5 py-2.5 text-sm font-bold text-white transition-colors hover:bg-cta-hover disabled:opacity-50';
+  'btn btn-primary';
 const secondary =
-  'rounded-full border border-border-default px-5 py-2.5 text-sm font-semibold text-text-primary transition-colors hover:border-accent-violet hover:bg-accent-violet/15 disabled:opacity-50';
+  'btn btn-secondary';
 const field =
-  'w-full rounded-lg border border-border-default bg-bg-surface px-4 py-2.5 text-text-primary focus:border-accent-violet focus:outline-none';
+  'w-full rounded-lg border border-border-default bg-bg-elevated px-4 py-2.5 text-text-primary focus:border-accent-violet focus:outline-none';
 
 /** The decision on one request. Money is added only from the confirmation step. */
 export function TopUpActions({

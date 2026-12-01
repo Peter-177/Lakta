@@ -107,7 +107,7 @@ export function TopUpForm({ locale, labels }: { locale: 'ar' | 'en'; labels: Top
             setAmount(e.target.value);
             setUploadError(null);
           }}
-          className="w-full rounded-xl border border-border-default bg-bg-surface px-4 py-3 font-mono text-xl font-bold text-text-primary focus:border-accent-violet focus:outline-none"
+          className="w-full rounded-xl border border-border-default bg-bg-elevated px-4 py-3 font-mono text-xl font-bold text-text-primary focus:border-accent-violet focus:outline-none"
         />
         <p id={hintId} className="mt-1 text-xs text-text-muted">
           {labels.amountHint}

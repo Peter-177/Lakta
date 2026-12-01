@@ -49,7 +49,7 @@ export default async function BookingExpiredPage({
 
       <Link
         href={`/${locale}/book`}
-        className="rounded-full bg-accent-magenta px-6 py-3.5 text-center text-sm font-bold text-white shadow-lg shadow-accent-magenta/25 transition-colors hover:bg-cta-hover"
+        className="btn btn-primary min-h-12"
       >
         {t('expired.book-again')}
       </Link>

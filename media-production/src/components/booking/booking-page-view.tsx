@@ -1,9 +1,9 @@
-import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { DateTime } from 'luxon';
 import { getAvailability } from '@/lib/slots/get-availability';
 import { SlotCalendar } from '@/components/ui/slot-calendar';
+import { FactStrip, studioFacts } from '@/components/studio/studio-facts';
 import type { BalancePaymentLabels } from '@/components/wallet/balance-payment';
 import { walletEnabled } from '@/lib/wallet/enabled';
 
@@ -29,19 +29,7 @@ export async function BookingPageView({ locale, studioId }: { locale: 'ar' | 'en
     notFound();
   }
 
-  const facts = isAr
-    ? [
-        { term: 'مدة الميعاد', value: 'من ساعتين وأنت طالع' },
-        { term: 'العربون', value: '٢٠٠ ج.م لكل ساعتين' },
-        { term: 'مهلة رفع الإيصال', value: '١٢ ساعة' },
-        { term: 'أيام العمل', value: 'السبت – الخميس' },
-      ]
-    : [
-        { term: 'Session length', value: '2 hours or more' },
-        { term: 'Deposit', value: '200 EGP per 2 hours' },
-        { term: 'Time to upload proof', value: '12 hours' },
-        { term: 'Open days', value: 'Sat – Thu' },
-      ];
+  const facts = studioFacts(locale);
 
   const steps = isAr
     ? [
@@ -61,31 +49,19 @@ export async function BookingPageView({ locale, studioId }: { locale: 'ar' | 'en
     // overflow-clip (not hidden) lets the selection bar stay sticky.
     <main className="relative min-h-[calc(100vh-3.5rem)] overflow-clip bg-bg-base">
 
-      <div className="relative z-10 mx-auto flex w-full max-w-5xl flex-col gap-8 px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
-        <header className="flex flex-col gap-4 sm:flex-row sm:items-start">
-          {/* Decorative: the studio name is written beside it. */}
-          <Image src="/logo.jpg" alt="" width={80} height={80} loading="eager" className="h-20 w-20 shrink-0 rounded-full" />
+      <div className="mx-auto flex w-full max-w-5xl flex-col gap-8 px-4 py-8 sm:px-6 sm:py-12">
+        <header className="flex flex-col gap-5">
           <div className="flex flex-col gap-2">
-            <p className="text-sm font-medium text-text-secondary">
-              {isAr ? 'لقطة للإنتاج الإعلامي • القاهرة' : 'Lakta Media Production • Cairo'}
-            </p>
-            <h1 className="text-3xl font-extrabold tracking-tight text-text-primary">
+            <h1 className="text-[2rem] font-bold text-text-primary sm:text-[2.5rem]">
               {isAr ? 'حجز جلسة استوديو' : 'Book a Studio Session'}
             </h1>
-            <p className="max-w-prose text-sm leading-relaxed text-text-secondary">
+            <p className="max-w-[56ch] text-base text-text-secondary">
               {isAr
                 ? 'اختار تحت كل يوم من الساعة كام لحد الساعة كام، وأكّد حجزك بعربون عبر إنستاباي.'
                 : 'Choose your start and end time under each day, then secure it with an InstaPay deposit.'}
             </p>
-            <dl className="mt-1 flex flex-wrap gap-x-6 gap-y-2">
-              {facts.map((fact) => (
-                <div key={fact.term} className="flex items-baseline gap-1.5">
-                  <dt className="text-xs text-text-muted">{fact.term}:</dt>
-                  <dd className="text-sm font-semibold text-text-primary">{fact.value}</dd>
-                </div>
-              ))}
-            </dl>
           </div>
+          <FactStrip facts={[facts.hours, facts.length, facts.deposit, facts.hold]} />
         </header>
 
         {result.ok ? (
@@ -121,19 +97,19 @@ export async function BookingPageView({ locale, studioId }: { locale: 'ar' | 'en
         )}
 
         <section className="flex flex-col gap-4 border-t border-border-subtle pt-8">
-          <h2 className="text-lg font-bold text-text-primary">{isAr ? 'خطوات الحجز' : 'How booking works'}</h2>
+          <h2 className="text-xl font-bold text-text-primary">{isAr ? 'خطوات الحجز' : 'How booking works'}</h2>
           <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {steps.map((step, index) => (
               <li key={step.title} className="flex gap-3">
                 <span
                   aria-hidden="true"
-                  className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent-violet/20 text-xs font-bold text-text-primary"
+                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-accent-violet text-sm font-semibold text-accent-violet"
                 >
                   {(index + 1).toLocaleString(isAr ? 'ar-EG' : 'en-US')}
                 </span>
                 <div className="flex flex-col gap-1">
                   <h3 className="text-sm font-semibold text-text-primary">{step.title}</h3>
-                  <p className="text-xs leading-relaxed text-text-secondary">{step.text}</p>
+                  <p className="text-sm text-text-secondary">{step.text}</p>
                 </div>
               </li>
             ))}
