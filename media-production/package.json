@@ -10,14 +10,10 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "i18n:check": "tsx scripts/i18n-check.ts",
-    "test:e2e": "playwright test",
-    "test:e2e:ui": "playwright test --ui",
-    "test:e2e:headed": "playwright test --headed",
     "test:db": "vitest run --config vitest.concurrency.config.ts"
   },
   "dependencies": {
     "@clerk/nextjs": "^7.10.9",
-    "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.119.2",
     "file-type": "^21.3.4",
     "luxon": "^3.7.2",

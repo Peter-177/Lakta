@@ -42,7 +42,7 @@
 | The 42 built browser files | None of the private values or key patterns, and not the server key's name |
 | `.env.local` | Ignored by git; only `.env.example` is tracked |
 | `'use client'` files importing server-only modules | None found by import path |
-| `npm audit --omit=dev` | No known vulnerability. Development packages were not checked |
+| `npm audit --omit=dev` | No known vulnerability. Development packages were not checked on 2026-11-30. On 2026-12-01 a full `npm audit` reported one critical finding in a development package: `cross-spawn` 7.0.6, used by ESLint ([GHSA-ghv9-86vm-4v8m](https://github.com/advisories/GHSA-ghv9-86vm-4v8m)). Not fixed yet |
 | The public (browser) key against the development database, reads only | 9 tables answered with no rows although they hold rows; the 3 wallet tables refused; storage listing returned nothing; the bucket is private; a real receipt was refused at its public address and with the public key |
 | Quickstart 12 in a browser, every POST blocked | See [release-validation.md](./release-validation.md): a customer and a visitor were refused everywhere, also with a correctly signed admin receipt link |
 | Clerk development instance, session settings | No custom session claim, so the admin check reads `publicMetadata`, which a user cannot change |

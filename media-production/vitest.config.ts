@@ -11,8 +11,8 @@ export default defineConfig({
     environment: 'jsdom',
     globals: true,
     setupFiles: ['./tests/setup.ts'],
-    // e2e runs under Playwright; concurrency needs a real PostgreSQL (`npm run test:db`).
-    exclude: [...configDefaults.exclude, 'tests/e2e/**', 'tests/concurrency/**'],
+    // Concurrency needs a real PostgreSQL (`npm run test:db`).
+    exclude: [...configDefaults.exclude, 'tests/concurrency/**'],
     fileParallelism: false,
     maxWorkers: 1,
   },
