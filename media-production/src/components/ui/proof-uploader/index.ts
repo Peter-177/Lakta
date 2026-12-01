@@ -1,1 +1,0 @@
-export { ProofUploader } from './ProofUploader';

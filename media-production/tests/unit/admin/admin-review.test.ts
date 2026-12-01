@@ -10,7 +10,6 @@ import { getAdminBookingQueue } from '@/lib/admin/get-admin-booking-queue';
 import { getAdminBookings } from '@/lib/admin/get-admin-bookings';
 import { getDashboardStats } from '@/lib/admin/get-dashboard-stats';
 import { getPendingRefunds } from '@/lib/admin/get-pending-refunds';
-import { getProofSignedUrl } from '@/lib/admin/get-proof-signed-url';
 import { GET } from '@/app/api/admin/proofs/[fileName]/route';
 import { uploadPaymentProof } from '@/lib/booking/upload-proof';
 import { cancelBooking } from '@/lib/booking/cancel-booking';
@@ -130,19 +129,6 @@ describe('receipts', () => {
     expect((await open(link)).status).toBe(404);
     app.fake.settings.down = true;
     expect((await open(link)).status).toBe(500);
-  });
-
-  it('gives a link for a receipt only to an admin', async () => {
-    await upload();
-    const proofId = (await review()).currentProofId!;
-
-    const result = await getProofSignedUrl({ proofId });
-    expect(result).toMatchObject({ ok: true, expiresInSeconds: 900 });
-    if (result.ok) expect((await open(result.signedUrl)).status).toBe(200);
-
-    expect(await getProofSignedUrl({ proofId: 'bad' })).toEqual({ ok: false, error: 'NOT_FOUND' });
-    asCustomer();
-    expect(await getProofSignedUrl({ proofId })).toEqual({ ok: false, error: 'NOT_AUTHORIZED' });
   });
 });
 

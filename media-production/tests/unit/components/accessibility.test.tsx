@@ -95,7 +95,6 @@ vi.mock('@/lib/admin/customer-wallet', () => ({
 import { StatusBadge } from '@/components/ui/status-badge/StatusBadge';
 import { InstaPayCard } from '@/components/ui/instapay-card/InstaPayCard';
 import { AdminActionModal } from '@/components/ui/admin-action-modal/AdminActionModal';
-import { SlotPicker } from '@/components/ui/slot-picker/SlotPicker';
 import { CountdownTimer } from '@/components/ui/countdown-timer/CountdownTimer';
 import WalletPage from '@/app/[locale]/wallet/page';
 import CancelBookingPage from '@/app/[locale]/booking/[bookingId]/cancel/page';
@@ -131,13 +130,6 @@ const modalBooking = {
   customerName: 'Customer',
   slotUtc: '2026-12-01T10:00:00Z',
   depositAmount: '200 EGP',
-};
-
-const slotLabels = {
-  available: 'Available',
-  reserved: 'Reserved',
-  operatingDay: 'Date',
-  sessionTime: 'Time',
 };
 
 const timerLabels = { expired: 'Expired', minutesLabel: 'min', secondsLabel: 'sec' };
@@ -195,29 +187,6 @@ describe('Accessibility (axe-core) — T812', () => {
         isRejecting={false}
         locale="en"
         labels={modalLabels}
-      />
-    );
-    const results = await axe(container);
-    const violations = results.violations.filter(
-      (v) => v.impact === 'critical' || v.impact === 'serious'
-    );
-    expect(violations).toHaveLength(0);
-  });
-
-  it('SlotPicker: no critical/serious violations', async () => {
-    const slots = [
-      { id: 's1', startUtc: '2026-12-01T08:00:00Z', endUtc: '2026-12-01T10:00:00Z', available: true },
-      { id: 's2', startUtc: '2026-12-01T10:00:00Z', endUtc: '2026-12-01T12:00:00Z', available: false },
-    ];
-    const { container } = render(
-      <SlotPicker
-        slots={slots}
-        selectedSlotId={null}
-        onSelect={() => {}}
-        locale="en"
-        labels={slotLabels}
-        formatTime={(utc) => new Date(utc).toLocaleTimeString()}
-        formatDate={(utc) => new Date(utc).toLocaleDateString()}
       />
     );
     const results = await axe(container);

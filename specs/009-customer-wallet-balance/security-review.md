@@ -77,7 +77,7 @@ A fourth change: migration 014 (`0d4bdde`), which moves the expiry of overdue ho
 | The scheduled-job secret is compared with `===` | Timing it over a network is not practical; the jobs only expire holds and resend due emails |
 | Older admin pages read the role themselves instead of calling `requireAdmin` | Same result, and every admin action checks again |
 | No limit on how often receipts are uploaded (10 MB each) | One waiting top-up at a time limits that path; the booking path is H1 |
-| `src/lib/supabase/browser.ts` is imported by nothing | Unused; it holds only the public key |
+| `src/lib/supabase/browser.ts` was imported by nothing | Removed on 2026-12-01 with other unused files |
 | The `X-Powered-By` header names the framework; no HSTS header from the app | HSTS belongs to the host, chosen at release |
 
 ## Before release (owner)

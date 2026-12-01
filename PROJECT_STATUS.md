@@ -35,6 +35,7 @@ Phases 5 to 8 are finished in code (`phase5-validation.md` to `phase8-validation
 
 | Work | State |
 |---|---|
+| Cleanup (2026-12-01): 22 unused tracked files removed (15 source files nothing imported, the create-next-app page, README and icons) with their 2 test cases | 1025 tests, type check, build passed. Every file under `src/` is now reached by the app |
 | Gaps 1 and 2 fix: migration 014 with rollback; reservations expire overdue holds after their locks, and `booking_create` checks the start again | 1027 tests, 63 concurrency tests, type check passed. **Not applied to Supabase** |
 | Gap 3 fix: confirm, reject and receipt cancellation read what was saved when no answer arrives, and write the email once | 1019 tests, type check, build passed; the two new reads tried on Supabase, read only. Not seen in a browser. Concurrency tests not run again (no SQL change) |
 | Concurrency edge cases: pair matrix, new race and lost-answer tests, a check that removes one database guard at a time (21 of 30 make a test fail), a read-only query to compare Supabase with the files | 998 tests, 61 concurrency tests, type check passed. No app or SQL change. Nothing run on Supabase |
@@ -83,7 +84,6 @@ Phases 5 to 8 are finished in code (`phase5-validation.md` to `phase8-validation
 | Look at the test emails in the inbox: delivery and appearance were never checked | Owner |
 | `STUDIO_ADMIN_EMAIL`, `NEXT_PUBLIC_APP_URL`, `CRON_SECRET` are not set in `.env.local` | Owner |
 | Clear the test data before real customers: 5 bookings and their receipts (counted 2026-11-30), and the 600 top-up, whose rows are permanent | Before release |
-| Delete the unused `media-production/src/components/ui/week-table-calendar.tsx` (a removal by Claude was blocked) | Owner |
 | Not tried: sign-in and sign-up screens, most pages on phones, browsers other than Chromium | Before release |
 | T078 and T079: legal question about holding customer money, verified email domain, production settings, the email retry job (hold expiry already runs in the database, migration 008) | Owner |
 
