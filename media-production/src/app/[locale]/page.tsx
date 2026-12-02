@@ -9,7 +9,6 @@ import { publicPageMetadata, siteUrl } from '@/lib/seo/metadata';
 import { jsonLd, studioSchema } from '@/lib/seo/studio-schema';
 import { walletEnabled } from '@/lib/wallet/enabled';
 
-export const instant = false;
 
 type IconName = 'list' | 'wallet' | 'inbox' | 'topup' | 'chart' | 'refund';
 

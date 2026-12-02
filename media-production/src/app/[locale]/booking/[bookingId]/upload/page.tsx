@@ -1,4 +1,3 @@
-export const instant = false;
 
 import { getTranslations } from 'next-intl/server';
 import { currentUser } from '@clerk/nextjs/server';

@@ -8,7 +8,6 @@ import { getCustomerBalances } from '@/lib/admin/customer-wallet';
 import { TopUpActions, type TopUpActionLabels } from '@/components/admin/top-up-actions';
 import { AdminShell, EmptyState, ErrorNotice, formatMoney, formatStamp } from '@/components/admin/admin-ui';
 
-export const instant = false;
 
 const ACTION_KEYS = [
   'approve', 'reject', 'reference-label', 'continue', 'back',

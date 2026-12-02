@@ -12,7 +12,6 @@ import { DEFAULT_STUDIO_ID } from '@/lib/studio-id';
 import type { Studio } from '@/lib/db/types';
 import { formatCairoTime } from '@/lib/i18n/format-cairo-time';
 
-export const instant = false;
 
 async function studioOrNull(): Promise<Studio | null> {
   try {

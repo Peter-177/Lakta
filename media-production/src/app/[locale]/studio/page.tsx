@@ -3,7 +3,6 @@ import { studioFacts } from '@/components/studio/studio-facts';
 import { publicPageMetadata } from '@/lib/seo/metadata';
 import { DEFAULT_STUDIO_ID } from '@/lib/studio-id';
 
-export const instant = false;
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;

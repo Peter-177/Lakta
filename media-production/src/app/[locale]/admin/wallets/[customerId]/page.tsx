@@ -8,7 +8,6 @@ import { PayBackForm, type PayBackLabels } from '@/components/admin/pay-back-for
 import { AdminWalletHistory } from '@/components/admin/admin-wallet-history';
 import { AdminShell, EmptyState, ErrorNotice, formatMoney } from '@/components/admin/admin-ui';
 
-export const instant = false;
 
 export default async function AdminCustomerWalletPage({
   params,

@@ -5,8 +5,6 @@ const withNextIntl = createNextIntlPlugin('./i18n.ts');
 
 const nextConfig: NextConfig = {
   /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
   // Other sites cannot frame a page (an admin's approve button), and files are not re-typed.
   // SAMEORIGIN, not DENY: the admin booking window frames the receipt.
   headers: async () => [

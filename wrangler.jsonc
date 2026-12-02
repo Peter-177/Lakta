@@ -1,0 +1,10 @@
+{
+  // Cloudflare Workers deploy. Build first: npm run build (root) makes media-production/.open-next.
+  "$schema": "media-production/node_modules/wrangler/config-schema.json",
+  "name": "lakta",
+  "main": "media-production/.open-next/worker.js",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": "media-production/.open-next/assets", "binding": "ASSETS" },
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "lakta" }]
+}

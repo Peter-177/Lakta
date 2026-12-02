@@ -20,8 +20,6 @@ const displayFace = Alexandria({
   display: 'swap',
 });
 
-// <html lang dir> comes from the request's locale, so this layout renders per request.
-export const instant = false;
 
 // The language pages set their own title and description (src/lib/seo/metadata.ts).
 export const metadata: Metadata = {
