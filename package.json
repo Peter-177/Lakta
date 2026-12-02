@@ -3,7 +3,7 @@
   "private": true,
   "scripts": {
     "dev": "npm --prefix media-production run dev",
-    "build": "npm --prefix media-production run build",
+    "build": "npm --prefix media-production ci && npm --prefix media-production run build",
     "start": "npm --prefix media-production run start",
     "test": "npm --prefix media-production test",
     "lint": "npm --prefix media-production run lint"
