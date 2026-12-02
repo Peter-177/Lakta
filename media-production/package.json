@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "cf:build": "opennextjs-cloudflare build",
+    "cf:build": "opennextjs-cloudflare build --skipWranglerConfigCheck",
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
