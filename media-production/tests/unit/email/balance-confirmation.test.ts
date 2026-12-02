@@ -25,7 +25,7 @@ const render = async (bookingId: string) => {
   return renderEmail(payload).html;
 };
 
-/** A 3-hour balance booking: 600 EGP of 1000, so 300 is kept after the deadline. */
+/** A 3-hour balance booking: 600 EGP of 1000, so 150 (50 an hour) is kept after the deadline. */
 async function balanceBooking(locale: 'ar' | 'en', hours = futureHours(5, 4, 3)) {
   await addMoney(app, 'user_a', 1000);
   const paid = await pay(app, 'user_a', hours, { p_locale: locale });
@@ -39,7 +39,7 @@ describe('confirmation of a booking paid from the balance', () => {
     expect(html).toContain('Paid from your balance: <strong>600 EGP</strong>');
     expect(html).toContain('Balance after this payment: <strong>400 EGP</strong>');
     expect(html).toContain('cancel by the deadline, the full 600 EGP returns to your balance');
-    expect(html).toContain('After the deadline 300 EGP is kept and 300 EGP returns');
+    expect(html).toContain('After the deadline 150 EGP is kept and 450 EGP returns');
     expect(html).toContain('Full return if you cancel by:');
     // The site can cancel it now, so nothing sends the customer to the studio.
     expect(html).not.toMatch(/on the site yet|Contact the studio/);
@@ -53,7 +53,8 @@ describe('confirmation of a booking paid from the balance', () => {
     expect(html).toContain('lang="ar"');
     expect(html).toContain('اتدفع من رصيدك: <strong>٦٠٠ ج.م</strong>');
     expect(html).toContain('رصيدك بعد الدفع: <strong>٤٠٠ ج.م</strong>');
-    expect(html).toContain('٣٠٠ ج.م');
+    expect(html).toContain('١٥٠ ج.م');
+    expect(html).toContain('٤٥٠ ج.م');
     expect(html).not.toContain('لسه مينفعش');
     expect(html).not.toContain('العربون يترد');
     expect(html).not.toContain('يسترد العربون');
@@ -71,7 +72,7 @@ describe('confirmation of a booking paid from the balance', () => {
     await app.db.query('UPDATE bookings SET free_cancellation_deadline_utc = NULL WHERE id = $1', [id]);
     const html = await render(id);
 
-    expect(html).toContain('No free cancellation window: a cancellation keeps 300 EGP and returns 300 EGP');
+    expect(html).toContain('No free cancellation window: a cancellation keeps 150 EGP and returns 450 EGP');
     expect(html).not.toContain('Full return if you cancel by:');
   });
 
@@ -85,7 +86,7 @@ describe('confirmation of a booking paid from the balance', () => {
     const { bookingId } = await confirmedBooking(app, 'user_b', futureHours(6));
     const html = await render(bookingId);
 
-    expect(html).toContain('Deposit: 200 EGP');
+    expect(html).toContain('Deposit: 100 EGP');
     expect(html).toContain('The deposit is refunded if you cancel by the deadline');
     expect(html).not.toContain('balance');
     expect(html).not.toContain('Contact the studio.');
@@ -96,7 +97,7 @@ describe('confirmation of a booking paid from the balance', () => {
     const id = await balanceBooking('en');
     await app.db.query("UPDATE bookings SET free_cancellation_deadline_utc = now() - interval '1 minute' WHERE id = $1", [id]);
     expect(await call(app, 'booking_cancel_balance', {
-      p_booking_id: id, p_customer_id: 'user_a', p_accepted_return: 300, p_reason: null,
-    })).toMatchObject({ ok: true, kept_egp: 300, returned_egp: 300 });
+      p_booking_id: id, p_customer_id: 'user_a', p_accepted_return: 450, p_reason: null,
+    })).toMatchObject({ ok: true, kept_egp: 150, returned_egp: 450 });
   });
 });

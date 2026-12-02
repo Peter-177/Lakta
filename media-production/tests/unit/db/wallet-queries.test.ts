@@ -134,7 +134,7 @@ describe('queries: how a booking was paid', () => {
     await addMoney(app, 'user_a', 400);
     const paid = await pay(app, 'user_a', futureHours());
     expect(await findBooking(paid.booking_id)).toMatchObject({
-      payment_method: 'balance', hour_price_egp: 200, total_paid_egp: 400, deposit_amount_egp: 200,
+      payment_method: 'balance', hour_price_egp: 200, total_paid_egp: 400, deposit_amount_egp: 100,
     });
   });
 });

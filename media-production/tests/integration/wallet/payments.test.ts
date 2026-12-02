@@ -57,7 +57,7 @@ describe('paying for a booking', () => {
       returned_egp: null, kept_egp: null, client_request_id: request, expires_at: null,
       confirmed_at: expect.any(Date), confirmed_by: null, current_proof_id: null, customer_locale: 'en',
     });
-    expect(Number(row.deposit_amount_egp)).toBe(200);
+    expect(Number(row.deposit_amount_egp)).toBe(100);
     expect(await balanceOf(bdb, 'user_a')).toBe(600);
 
     const entry = await bdb.row(
@@ -81,7 +81,7 @@ describe('paying for a booking', () => {
     const result = await pay(bdb, 'user_a', hours);
 
     expect(result).toMatchObject({ total_paid_egp: 1000, balance_egp: 0 });
-    expect(Number((await booking(result.booking_id)).deposit_amount_egp)).toBe(500);
+    expect(Number((await booking(result.booking_id)).deposit_amount_egp)).toBe(250);
     const sessions = await bdb.db.query('SELECT is_active FROM booking_sessions WHERE booking_id = $1', [result.booking_id]);
     expect(sessions.rows).toEqual([{ is_active: true }, { is_active: true }]);
   });

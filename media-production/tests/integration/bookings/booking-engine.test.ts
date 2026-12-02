@@ -78,7 +78,7 @@ describe('booking_create', () => {
 
     const row = await booking(result.booking_id);
     expect(row.status).toBe('awaiting_payment');
-    expect(Number(row.deposit_amount_egp)).toBe(200);
+    expect(Number(row.deposit_amount_egp)).toBe(100);
     expect(row.customer_locale).toBe('en');
     const held = (new Date(row.expires_at as string).getTime() -
       new Date(row.created_at as string).getTime()) / 3_600_000;
@@ -89,7 +89,7 @@ describe('booking_create', () => {
     expect(await auditActions(result.booking_id)).toEqual(['created']);
   });
 
-  it.each([[2, 200], [3, 300], [6, 600]])('charges %i hours a deposit of %i EGP', async (count, deposit) => {
+  it.each([[2, 100], [3, 150], [6, 300]])('charges %i hours a deposit of %i EGP', async (count, deposit) => {
     const result = await reserve(bdb, 'user_a', futureHours(5, 1, count));
     expect(Number((await booking(result.booking_id)).deposit_amount_egp)).toBe(deposit);
   });
@@ -105,7 +105,7 @@ describe('booking_create', () => {
       { start: iso(late[0]!), end: hourAfter(late[1]!), active: true },
     ]);
     const row = await booking(result.booking_id);
-    expect(Number(row.deposit_amount_egp)).toBe(500);
+    expect(Number(row.deposit_amount_egp)).toBe(250);
     expect(new Date(row.slot_start_utc as string).toISOString()).toBe(iso(early[0]!));
     expect(new Date(row.slot_end_utc as string).toISOString()).toBe(hourAfter(late[1]!));
     const day = await bdb.row<{ day: string }>(
@@ -125,7 +125,7 @@ describe('booking_create', () => {
       .toMatchObject({ error: 'TOO_MANY_HOURS' });
     expect(await reserve(bdb, 'user_a', [])).toMatchObject({ error: 'INVALID_SLOT_TIME' });
     const result = await reserve(bdb, 'user_a', [...futureHours(5, 2, 2), ...futureHours(5, 2, 1)]);
-    expect(Number((await booking(result.booking_id)).deposit_amount_egp)).toBe(200);
+    expect(Number((await booking(result.booking_id)).deposit_amount_egp)).toBe(100);
   });
 
   it('accepts every hour the calendar generates, including the overnight ones', async () => {
@@ -443,7 +443,8 @@ describe('booking_confirm and booking_reject', () => {
   // Since 013 a customer cannot get two open orders, but ones made before it can exist.
   it('can reject even when the customer has another open order from before 013', async () => {
     const { id, proofId } = await awaitingReview();
-    // 014 builds on 013: it comes off first and goes on last.
+    // 015 builds on 014 and 014 on 013: they come off first and go on last, in that order.
+    await bdb.db.exec(migrationFile('rollbacks', '015_deposit_50_rollback.sql'));
     await bdb.db.exec(migrationFile('rollbacks', '014_reservation_races_rollback.sql'));
     await bdb.db.exec(migrationFile('rollbacks', '013_one_open_order_rollback.sql'));
     try {
@@ -451,6 +452,7 @@ describe('booking_confirm and booking_reject', () => {
     } finally {
       await bdb.db.exec(migrationFile('migrations', '013_one_open_order.sql'));
       await bdb.db.exec(migrationFile('migrations', '014_reservation_races.sql'));
+      await bdb.db.exec(migrationFile('migrations', '015_deposit_50.sql'));
     }
     expect((await call('booking_reject', {
       p_booking_id: id, p_admin_id: 'admin_1', p_proof_id: proofId, p_reason: 'Unreadable',
@@ -494,7 +496,7 @@ describe('booking_cancel and refund_complete', () => {
     expect((await booking(id)).status).toBe('cancelled_refundable');
     const refunds = await bdb.db.query('SELECT * FROM refund_records WHERE booking_id = $1', [id]);
     expect(refunds.rows).toHaveLength(1);
-    expect(refunds.rows[0]).toMatchObject({ status: 'pending', amount_egp: 200, instapay_destination: '01012345678' });
+    expect(refunds.rows[0]).toMatchObject({ status: 'pending', amount_egp: 100, instapay_destination: '01012345678' });
     expect((await reserve(bdb, 'user_b', futureHours(10))).ok).toBe(true);
   });
 

@@ -89,7 +89,26 @@ ORDER BY proname;
 
 The values were checked on the in-process database at 012, 013 and 014. `supabase/checks/compare_definitions.sql` compares everything else.
 
-**To undo**: `supabase/rollbacks/014_reservation_races_rollback.sql`. To undo 013 too, run the 014 rollback first: the 013 rollback puts back the `booking_create` of 009 and would remove part of 014 without saying so. Do not use `supabase db push` (T014).
+**To undo**: `supabase/rollbacks/014_reservation_races_rollback.sql`. To undo 013 too, run the 014 rollback first: the 013 rollback puts back the `booking_create` of 009 and would remove part of 014 without saying so. Do not use `supabase db push` (T014). If 015 is applied, its rollback comes before both (see below).
+
+### Running 015 on Supabase (owner), after 013 and 014
+
+Migration `015_deposit_50.sql` (owner's decision of 2026-12-02): **the deposit is 50 EGP for every hour, it was 100**. The deposit is stored by the database, not by the app, so this file replaces `booking_create` and `booking_pay_with_balance` as 014 made them and changes two lines: `c_deposit_per_hour` from 100 to 50. Nothing else in them changes (a test compares them line by line). No row changes: bookings already made keep the deposit stored on them, so a late cancellation of one of them keeps what it was made with.
+
+It also sets what a late cancellation of a balance booking keeps (009 FR-020): that part is the deposit, so it is now 50 an hour as well.
+
+Like 014, it compares a fingerprint of both functions first and **stops, changing nothing, unless both are exactly those of 014**: 013 or 014 not run, 015 already run, or the database differs from the files (T014).
+
+1. Run the fingerprint query above. **Go on only if it shows** `3bca8a8f6581d609933e88c8ae38c40d` for `booking_create` and `821b0b033af6aa5f03e07e300fd99a56` for `booking_pay_with_balance` (the functions of 014). Otherwise run nothing and keep the output.
+2. Back up both functions with the two `SELECT pg_get_functiondef` lines at the top of 015, and keep the output.
+3. Run all of the 015 file. If it says "Stopped, nothing changed", run nothing else and keep the message.
+4. Run the query again. It should show `85a4b111f5c94a602933ab0117600de8` for `booking_create` and `2966e66f43ac63bb11f9928c720760ac` for `booking_pay_with_balance`.
+
+**Order matters for the screens.** The site shows 50 an hour in the calendar and on the studio page from the moment the new app code runs. Until 015 is applied, the database still stores 100 an hour, so a customer would see 50 and then be asked for 100. Run 015 before the new app code serves real customers (today: the development database only).
+
+**To undo**: `supabase/rollbacks/015_deposit_50_rollback.sql` puts back the functions of 014. Run it before the 014 rollback, which is before the 013 rollback. Then set `HOURLY_DEPOSIT_EGP` in `src/lib/booking/sessions.ts` back to 100.
+
+Left as they are, on purpose: the check of 011 that an hour price is at least 100 (it only stops a price below 100, and nobody asked for one) and the old column `studios.deposit_egp` (nothing reads it).
 
 ## Who writes bookings, sessions and balance
 
@@ -218,7 +237,7 @@ The tests are built from the files, and the remote migration history does not ma
 1. In the Supabase SQL Editor, run all of `media-production/supabase/checks/compare_definitions.sql`. It only reads.
 2. Export the result, or copy the `line` column, and compare it with `supabase/checks/expected_001_012.txt` (159 lines).
 
-That list is for 001 to 012. After 013 and 014, only the two function lines named in "Running 013 and 014" differ from it (checked on the in-process database).
+That list is for 001 to 012. After 013, 014 and 015, only the two function lines named in "Running 013 and 014" and "Running 015" differ from it (checked on the in-process database up to 014; 015 changes the same two functions).
 
 A different `body=` value, a missing line, or `anon=true` is a real difference. The expected file came from PostgreSQL 19; another version may write a constraint or an index in other words with the same meaning. The scheduled job (008) is not in this list.
 

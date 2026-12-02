@@ -69,6 +69,8 @@ A third change came after that: the lost-answer fix (`af2d5e4`) in confirming, r
 
 A fourth change: migration 014 (`0d4bdde`), which moves the expiry of overdue holds below the locks in `booking_create` and `booking_pay_with_balance`, and checks the start time again in `booking_create`. The independent review must cover it too. It has not run on Supabase (`concurrency-edge-cases.md`, Gaps 1 and 2).
 
+A fifth change: migration 015 (2026-12-02), the owner's decision that the deposit is 50 EGP an hour instead of 100. It replaces `booking_create` and `booking_pay_with_balance` as 014 made them and changes the two `c_deposit_per_hour` lines, nothing else (a test compares them line by line). The independent review must cover it, and the two functions of 014 with it. The deposit it sets is also what a late cancellation of a balance booking keeps. It has not run on Supabase (`concurrency-edge-cases.md`, "Running 015").
+
 ## Small points, left as they are
 
 | Point | Why left |
@@ -87,6 +89,7 @@ A fourth change: migration 014 (`0d4bdde`), which moves the expiry of overdue ho
   Compare the **body** with `booking_create` in `supabase/migrations/009_hourly_multi_session.sql`: in the saved text, what is between the two `$function$` marks; in 009, what is between the two `$$` marks of that function. The lines above the body are always printed in another form. **If the bodies differ in anything but spacing, stop: do not run 013, and keep the saved text to look at.** The remote history does not match the files (T014), and 013 would overwrite a change made only there.
   If it matches, run `supabase/migrations/013_one_open_order.sql` in the SQL Editor. `supabase/rollbacks/013_one_open_order_rollback.sql` undoes it. Do not run `supabase db push` (T014).
 - Then run migration 014. `concurrency-edge-cases.md`, "Running 013 and 014", has the steps for both, with a fingerprint query that can replace the comparison by eye above. Once 014 is applied, run its rollback before the 013 rollback.
+- Then run migration 015, the deposit of 50 an hour (`concurrency-edge-cases.md`, "Running 015"). Order of the rollbacks: 015, then 014, then 013.
 - Decide L1.
 - Run the Supabase security advisors (T044).
 - In Clerk, sign-up is open to anyone and **bot protection is off** on the development instance. Turn it on for production: free accounts multiply H1.

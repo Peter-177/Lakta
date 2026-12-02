@@ -20,6 +20,8 @@ let bdb: BookingDb;
 
 beforeEach(async () => {
   bdb = await createBookingDb();
+  // 015 builds on 014, so it comes off first.
+  await bdb.db.exec(sql('rollbacks', '015_deposit_50_rollback.sql'));
 }, 60_000);
 
 afterEach(async () => {

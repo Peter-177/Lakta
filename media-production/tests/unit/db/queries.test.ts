@@ -41,7 +41,7 @@ describe('queries: one booking', () => {
       studio_id: STUDIO_ID,
       customer_id: 'user_a',
       status: 'awaiting_payment',
-      deposit_amount_egp: 400,
+      deposit_amount_egp: 200,
       customer_locale: 'en',
       slot_start_utc: hours[2],
       current_proof_id: null,
@@ -138,7 +138,7 @@ describe('queries: lists', () => {
     expect(await listPendingRefunds()).toEqual([
       expect.objectContaining({
         booking_id: bookingId,
-        amount_egp: 200,
+        amount_egp: 100,
         instapay_destination: '01012345678',
         customer_name: 'Test Customer',
       }),

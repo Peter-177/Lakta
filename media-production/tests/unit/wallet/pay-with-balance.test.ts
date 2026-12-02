@@ -77,7 +77,7 @@ describe('getBalanceQuote', () => {
       ok: true,
       quote: {
         hourPriceEgp: 200, hours: 3, totalEgp: 600, balanceEgp: 1000, balanceAfterEgp: 400, missingEgp: 0,
-        freeCancellationDeadlineUtc: expect.any(String), keptIfLateEgp: 300, returnedIfLateEgp: 300,
+        freeCancellationDeadlineUtc: expect.any(String), keptIfLateEgp: 150, returnedIfLateEgp: 450,
         topUpPending: false,
       },
     });
@@ -104,7 +104,7 @@ describe('getBalanceQuote', () => {
     await app.db.query('UPDATE studios SET hour_price_egp = 250');
     const [a, b] = futureHours();
     expect(await quote([a!, b!, a!])).toMatchObject({
-      quote: { hourPriceEgp: 250, hours: 2, totalEgp: 500, keptIfLateEgp: 200, returnedIfLateEgp: 300 },
+      quote: { hourPriceEgp: 250, hours: 2, totalEgp: 500, keptIfLateEgp: 100, returnedIfLateEgp: 400 },
     });
   });
 

@@ -8,6 +8,7 @@
 > - Each continuous session is at least 2 hours.
 > - One order may hold several separate sessions, on the same or different days. It has one reference code, one hold, one receipt and one admin decision.
 > - The deposit is 200 EGP per 2 hours (100 EGP per hour) over all sessions, computed on the server.
+> - **From 2026-12-02 the deposit is 50 EGP per hour** (owner's decision; migration 015 of feature 009), replacing the 100 EGP per hour above. Bookings made before keep the deposit stored on them.
 > - One order holds at most 20 hours. This limit is an implementation default and can be changed.
 > - A customer has at most one order waiting for payment or review (changed 2026-11-30, security finding H1 of feature 009): an order under review counts while any of its times is still ahead. No two active orders may overlap in any hour.
 > - Cancellation applies to the whole order. The free-cancellation deadline and the "session started" rules use the first session.

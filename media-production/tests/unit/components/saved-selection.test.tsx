@@ -49,7 +49,7 @@ describe('keeping the chosen times across sign-in', () => {
     expect(dialog()!.parentElement!.className).not.toContain('hidden');
     expect(within(dialog()!).getAllByRole('listitem')).toHaveLength(1);
     expect(within(dialog()!).getByText(/10:00 AM – 12:00 PM · 2 hours/)).toBeTruthy();
-    expect(within(dialog()!).getByText('200 EGP')).toBeTruthy();
+    expect(within(dialog()!).getByText('100 EGP')).toBeTruthy();
     expect(screen.getByRole('textbox')).toBeTruthy(); // the signed-in booking form
   });
 
@@ -68,7 +68,7 @@ describe('keeping the chosen times across sign-in', () => {
 
     expect(screen.getByText(/1 of your chosen sessions is no longer available/)).toBeTruthy();
     expect(within(dialog()!).getAllByRole('listitem')).toHaveLength(1);
-    expect(within(dialog()!).getByText('200 EGP')).toBeTruthy();
+    expect(within(dialog()!).getByText('100 EGP')).toBeTruthy();
   });
 
   it('stays closed after the customer closes it', async () => {

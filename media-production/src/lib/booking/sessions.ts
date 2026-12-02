@@ -3,8 +3,11 @@
  * the server re-applies every rule, so the browser copy is only for guidance.
  */
 export const MIN_SESSION_HOURS = 2;
-/** 200 EGP for every two hours. */
-export const HOURLY_DEPOSIT_EGP = 100;
+/**
+ * The deposit for every hour booked. The database stores the amount itself (c_deposit_per_hour
+ * in booking_create and booking_pay_with_balance, migration 015): change both together.
+ */
+export const HOURLY_DEPOSIT_EGP = 50;
 /** Stops one unpaid order from holding a large part of the calendar. */
 export const MAX_ORDER_HOURS = 20;
 

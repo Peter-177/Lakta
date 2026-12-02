@@ -78,12 +78,13 @@ describe('booking_cancel_balance inside the free window', () => {
 });
 
 describe('booking_cancel_balance outside the free window', () => {
-  it('keeps 100 EGP per hour and returns the rest (spec example: 600, 300 and 300)', async () => {
+  // Since 2026-12-02 (migration 015) the deposit is 50 EGP an hour: 600 paid, 150 kept, 450 returned.
+  it('keeps 50 EGP per hour and returns the rest (600 paid: 150 kept and 450 returned)', async () => {
     const id = await paid(3);
     await windowClosed(id);
 
-    expect(await cancelBalance(bdb, id, 300)).toEqual({ ok: true, returned_egp: 300, kept_egp: 300, balance_egp: 700 });
-    expect(await booking(id)).toMatchObject({ status: 'cancelled_forfeited', returned_egp: 300, kept_egp: 300 });
+    expect(await cancelBalance(bdb, id, 450)).toEqual({ ok: true, returned_egp: 450, kept_egp: 150, balance_egp: 850 });
+    expect(await booking(id)).toMatchObject({ status: 'cancelled_forfeited', returned_egp: 450, kept_egp: 150 });
     expect((await bdb.row<{ n: number }>('SELECT count(*)::int AS n FROM refund_records')).n).toBe(0);
     expect((await bdb.row<{ n: number }>('SELECT count(*)::int AS n FROM booking_sessions WHERE is_active')).n).toBe(0);
   });
@@ -91,12 +92,15 @@ describe('booking_cancel_balance outside the free window', () => {
   it('treats a booking with no free window the same way', async () => {
     const id = await paid(2);
     await setDeadline(id, 'NULL');
-    expect(await cancelBalance(bdb, id, 200)).toMatchObject({ ok: true, returned_egp: 200, kept_egp: 200 });
+    expect(await cancelBalance(bdb, id, 300)).toMatchObject({ ok: true, returned_egp: 300, kept_egp: 100 });
   });
 
   it('writes no history entry when nothing comes back (price equal to the deposit)', async () => {
     await bdb.db.query('UPDATE studios SET hour_price_egp = 100');
     const id = await paid(2, 100);
+    // The deposit is now below the lowest price the database allows (100). A booking made
+    // before 015, when the deposit was 100 an hour, can still have a deposit equal to its price.
+    await bdb.db.query('UPDATE bookings SET deposit_amount_egp = 200 WHERE id = $1', [id]);
     await windowClosed(id);
 
     expect(await cancelBalance(bdb, id, 0)).toEqual({ ok: true, returned_egp: 0, kept_egp: 200, balance_egp: 800 });
@@ -109,7 +113,7 @@ describe('the accepted amount (FR-021)', () => {
   it('cancels nothing when the window closed after the customer saw a full return', async () => {
     const id = await paid(3);
     await windowClosed(id);
-    await refused(() => cancelBalance(bdb, id, 600), { error: 'AMOUNTS_CHANGED', returned_egp: 300, kept_egp: 300 });
+    await refused(() => cancelBalance(bdb, id, 600), { error: 'AMOUNTS_CHANGED', returned_egp: 450, kept_egp: 150 });
   });
 
   it.each([null, 0, 601])('cancels nothing for an accepted amount of %s', async (accepted) => {

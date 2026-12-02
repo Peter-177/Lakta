@@ -34,8 +34,8 @@ describe('sessions and deposit', () => {
     ]);
   });
 
-  it('charges 200 EGP for every two hours', () => {
-    expect([2, 3, 6].map(depositForHours)).toEqual([200, 300, 600]);
+  it('charges 50 EGP for every hour', () => {
+    expect([2, 3, 6].map(depositForHours)).toEqual([100, 150, 300]);
   });
 });
 

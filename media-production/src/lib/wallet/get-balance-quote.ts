@@ -52,7 +52,7 @@ export async function getBalanceQuote(input: {
     const [balanceEgp, topup] = await Promise.all([findBalance(userId), findLatestTopup(userId)]);
 
     const totalEgp = starts.length * hourPriceEgp;
-    // A late cancellation keeps the deposit: 100 EGP per hour (009 FR-020).
+    // A late cancellation keeps the deposit: 50 EGP per hour (009 FR-020).
     const keptIfLateEgp = depositForHours(starts.length);
     const deadline = computeFreeCancellationDeadline(new Date().toISOString(), starts[0]!);
 

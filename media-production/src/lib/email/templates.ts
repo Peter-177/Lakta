@@ -135,7 +135,7 @@ function balanceConfirmation(
   const { locale } = parts;
   const isAr = locale === 'ar';
   const money = (amount: number) => escapeHtml(formatEgp(amount, locale));
-  // A late cancellation keeps the deposit part, 100 EGP per hour (009 FR-020).
+  // A late cancellation keeps the deposit part, 50 EGP per hour (009 FR-020).
   const kept = payload.depositAmountEgp ?? 0;
   const total = money(paid.totalPaidEgp);
   const back = money(paid.totalPaidEgp - kept);

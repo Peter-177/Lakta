@@ -214,7 +214,7 @@ describe('decisions', () => {
     const loaded = await loadNotifiableBooking(bookingId);
     const payload = await buildPayload(loaded!, type);
 
-    expect(payload).toMatchObject({ type, customerEmail: 'customer@example.com', depositAmountEgp: 200 });
+    expect(payload).toMatchObject({ type, customerEmail: 'customer@example.com', depositAmountEgp: 100 });
     expect(payload.reuploadDeadlineUtc).toBe(
       type === 'customer_rejected' ? loaded!.expires_at : undefined,
     );
@@ -244,7 +244,7 @@ describe('admin lists', () => {
     const queue = await getAdminBookingQueue();
     if (!queue.ok) throw new Error(queue.error);
     expect(queue.bookings.map((b) => b.id)).toEqual([second, first]);
-    expect(queue.bookings[1]).toMatchObject({ proofMimeType: 'image/png', depositAmountEgp: 200 });
+    expect(queue.bookings[1]).toMatchObject({ proofMimeType: 'image/png', depositAmountEgp: 100 });
   });
 
   it('filters bookings by status and by the day of any session', async () => {
@@ -292,7 +292,7 @@ describe('admin lists', () => {
     const pending = await getPendingRefunds();
     if (!pending.ok) throw new Error(pending.error);
     expect(pending.refunds).toEqual([
-      expect.objectContaining({ bookingId, amountEgp: 200, instapayDestination: '01012345678' }),
+      expect.objectContaining({ bookingId, amountEgp: 100, instapayDestination: '01012345678' }),
     ]);
 
     const input = { refundId: pending.refunds[0]!.id, adminReference: 'REF-1' };

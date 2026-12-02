@@ -64,7 +64,7 @@ describe('createBooking on the database', () => {
       booking: {
         customerId: 'user_a',
         status: 'awaiting_payment',
-        depositAmountEgp: 300,
+        depositAmountEgp: 150,
         referenceCode: result.referenceCode,
         expiresAtUtc: result.expiresAtUtc,
         sessions: [{ startUtc: hours(2, 1)[0], endUtc: hours(5, 1)[0] }],
@@ -119,7 +119,7 @@ describe('cancelling on the database', () => {
 
     expect(await getCancellationPreview({ bookingId })).toMatchObject({
       ok: true,
-      preview: { outcome: 'refundable', depositEgp: 200 },
+      preview: { outcome: 'refundable', depositEgp: 100 },
     });
     expect(
       await cancelBooking({ bookingId, acceptedOutcome: 'refundable', instapayDestination: '@studio_fan' }),
@@ -129,7 +129,7 @@ describe('cancelling on the database', () => {
     expect(await app.row('SELECT status, instapay_destination, amount_egp FROM refund_records')).toEqual({
       status: 'pending',
       instapay_destination: 'studio_fan',
-      amount_egp: 200,
+      amount_egp: 100,
     });
   });
 

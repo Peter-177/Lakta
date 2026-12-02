@@ -34,7 +34,7 @@ afterEach(() => {
 
 const THREE_HOURS = () => futureHours(5, 4, 3);
 
-/** A confirmed 3-hour balance booking: 600 EGP of 1000, so 300 is kept after the deadline. */
+/** A confirmed 3-hour balance booking: 600 EGP of 1000, so 150 (50 an hour) is kept after the deadline. */
 async function balanceBooking(hours = THREE_HOURS()) {
   await addMoney(app, 'user_a', 1000);
   return (await pay(app, 'user_a', hours)).booking_id;
@@ -77,12 +77,12 @@ describe('the amounts shown before cancelling', () => {
   it.each([
     ['after the deadline', "now() - interval '1 minute'"],
     ['with no free window', 'NULL'],
-  ])('keep 100 EGP per hour %s', async (_, deadline) => {
+  ])('keep 50 EGP per hour %s', async (_, deadline) => {
     const id = await balanceBooking();
     await setDeadline(id, deadline);
     expect(await getCancellationPreview({ bookingId: id })).toMatchObject({
       ok: true,
-      preview: { outcome: 'forfeited', balance: { totalPaidEgp: 600, returnedEgp: 300, keptEgp: 300 } },
+      preview: { outcome: 'forfeited', balance: { totalPaidEgp: 600, returnedEgp: 450, keptEgp: 150 } },
     });
   });
 
@@ -101,7 +101,7 @@ describe('the amounts shown before cancelling', () => {
     });
     vi.setSystemTime(deadline.getTime() + 1);
     expect(await getCancellationPreview({ bookingId: id })).toMatchObject({
-      preview: { balance: { returnedEgp: 300 } },
+      preview: { balance: { returnedEgp: 450 } },
     });
   });
 
@@ -129,7 +129,7 @@ describe('the amounts shown before cancelling', () => {
     const { bookingId } = await confirmedBooking(app, 'user_a', futureHours(6));
     expect(await getCancellationPreview({ bookingId })).toMatchObject({
       ok: true,
-      preview: { balance: null, depositEgp: 200 },
+      preview: { balance: null, depositEgp: 100 },
     });
     expect(app.fake.calls).not.toContain('rpc:booking_balance_cancellation');
   });
@@ -155,17 +155,18 @@ describe('cancelling a balance booking', () => {
     const second = await pay(app, 'user_a', hours);
     expect(second.ok).toBe(true);
     await setDeadline(second.booking_id, 'NULL');
-    expect(await cancelBooking({ bookingId: second.booking_id, acceptedReturnEgp: 200 })).toEqual({
+    // 2 hours cost 400; the deposit kept is 50 an hour, so 100 is kept and 300 returns.
+    expect(await cancelBooking({ bookingId: second.booking_id, acceptedReturnEgp: 300 })).toEqual({
       ok: true,
       outcome: 'forfeited',
-      amounts: { returnedEgp: 200, keptEgp: 200 },
+      amounts: { returnedEgp: 300, keptEgp: 100 },
     });
-    expect(await balanceOf(app, 'user_a')).toBe(700);
+    expect(await balanceOf(app, 'user_a')).toBe(800);
     expect(await counts()).toEqual({ returns: 2, refunds: 0 });
     expect(await stored(second.booking_id)).toEqual({
       status: 'cancelled_forfeited',
-      returned_egp: 200,
-      kept_egp: 200,
+      returned_egp: 300,
+      kept_egp: 100,
     });
 
     expect(emails()).toEqual([
@@ -188,13 +189,13 @@ describe('cancelling a balance booking', () => {
     expect(await cancelBooking({ bookingId: id, acceptedReturnEgp: 600 })).toEqual({
       ok: false,
       error: 'AMOUNTS_CHANGED',
-      actualAmounts: { returnedEgp: 300, keptEgp: 300 },
+      actualAmounts: { returnedEgp: 450, keptEgp: 150 },
     });
     expect(await moneySnapshot(app)).toEqual(before);
     expect(emails()).toEqual([]);
 
-    expect(await cancelBooking({ bookingId: id, acceptedReturnEgp: 300 })).toMatchObject({ ok: true });
-    expect(await balanceOf(app, 'user_a')).toBe(700);
+    expect(await cancelBooking({ bookingId: id, acceptedReturnEgp: 450 })).toMatchObject({ ok: true });
+    expect(await balanceOf(app, 'user_a')).toBe(850);
   });
 
   it('returns the money once, also for two requests together', async () => {
@@ -297,10 +298,10 @@ describe('a lost answer while cancelling a balance booking', () => {
     await pastDeadline(id);
     app.fake.failNext('rpc:booking_cancel_balance', { after: true });
 
-    expect(await cancelBooking({ bookingId: id, acceptedReturnEgp: 300 })).toEqual({
+    expect(await cancelBooking({ bookingId: id, acceptedReturnEgp: 450 })).toEqual({
       ok: true,
       outcome: 'forfeited',
-      amounts: { returnedEgp: 300, keptEgp: 300 },
+      amounts: { returnedEgp: 450, keptEgp: 150 },
     });
     expect(emails()).toEqual([[id, 'customer_cancelled_forfeited']]);
     expect(await counts()).toEqual({ returns: 1, refunds: 0 });

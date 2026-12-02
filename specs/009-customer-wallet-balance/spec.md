@@ -10,6 +10,8 @@
 
 **Builds on**: `001` (availability and double-booking prevention), `002` with its 2026-11-26 amendment (hourly, multi-session orders), `003` (private receipts), `004` (admin review), `005` (cancellation window), `006` (email) and `007` (Arabic and English).
 
+> **Amendment 2026-12-02: the deposit is 50 EGP per hour.** Decided by the owner. **Where this conflicts with the text below, this section wins.** Every "100 EGP per hour" below that means the deposit is now **50 EGP per hour** (FR-020 included: a late cancellation of a balance booking keeps 50 EGP per booked hour, so 600 paid for 3 hours keeps 150 and returns 450). The full price per hour is unchanged (200 EGP) and still cannot be below 100 EGP (the check of migration 011 stays). Bookings made before keep the deposit stored on them. Migration `015_deposit_50.sql`.
+
 **What does not change**: Booking by InstaPay receipt (deposit of 100 EGP per hour, 12-hour hold, admin review) and its cancellation and refund rules stay as they are. The wallet is a second way to pay.
 
 ## Clarifications

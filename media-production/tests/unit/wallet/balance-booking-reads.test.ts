@@ -41,7 +41,7 @@ beforeEach(async () => {
   vi.stubEnv('CLERK_SECRET_KEY', 'test-secret');
   await app.fake.reset();
   asCustomer();
-  // One of each: 3 hours from the balance (600), and 2 hours by receipt (deposit 200).
+  // One of each: 3 hours from the balance (600), and 2 hours by receipt (deposit 100).
   await addMoney(app, 'user_a', 1000);
   balanceId = (await pay(app, 'user_a', futureHours(5, 4, 3))).booking_id;
   receiptId = (await confirmedBooking(app, 'user_a', futureHours(6))).bookingId;
@@ -52,7 +52,7 @@ describe('reading how a booking was paid', () => {
     const balance = await getBooking(balanceId);
     const receipt = await getBooking(receiptId);
     expect(balance).toMatchObject({ ok: true, booking: { status: 'confirmed', paidFromBalanceEgp: 600 } });
-    expect(receipt).toMatchObject({ ok: true, booking: { paidFromBalanceEgp: null, depositAmountEgp: 200 } });
+    expect(receipt).toMatchObject({ ok: true, booking: { paidFromBalanceEgp: null, depositAmountEgp: 100 } });
 
     const list = await getCustomerBookings('user_a');
     expect(Object.fromEntries(list.map((b) => [b.id, b.paidFromBalanceEgp]))).toEqual({

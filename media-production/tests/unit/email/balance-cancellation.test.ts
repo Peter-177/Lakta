@@ -34,7 +34,8 @@ async function cancelled(locale: 'ar' | 'en', when: 'in-time' | 'late') {
   await addMoney(app, 'user_a', 1000);
   const { booking_id } = await pay(app, 'user_a', futureHours(5, 4, 3), { p_locale: locale });
   if (when === 'late') await pastDeadline(booking_id);
-  const result = await cancelBalance(app, booking_id, when === 'late' ? 300 : 600);
+  // Late: 3 hours at 50 an hour are kept, 150 of the 600.
+  const result = await cancelBalance(app, booking_id, when === 'late' ? 450 : 600);
   if (!result.ok) throw new Error(result.error);
   return booking_id;
 }
@@ -56,15 +57,15 @@ describe('cancellation emails of a booking paid from the balance', () => {
   it('states what a late cancellation kept and returned', async () => {
     const email = await render(await cancelled('en', 'late'), 'customer_cancelled_forfeited');
 
-    expect(email.subject).toBe('Booking Cancelled — 300 EGP Kept');
-    expect(email.html).toContain('Returned to your balance: <strong>300 EGP</strong>');
-    expect(email.html).toContain('Kept: <strong>300 EGP</strong>');
+    expect(email.subject).toBe('Booking Cancelled — 150 EGP Kept');
+    expect(email.html).toContain('Returned to your balance: <strong>450 EGP</strong>');
+    expect(email.html).toContain('Kept: <strong>150 EGP</strong>');
     expect(email.html + email.subject).not.toMatch(RECEIPT_WORDING);
   });
 
   it.each([
     ['in-time', 'customer_cancelled_refundable', 'تم إلغاء حجزك — المبلغ كله رجع لرصيدك', '٦٠٠ ج.م', '٠ ج.م'],
-    ['late', 'customer_cancelled_forfeited', 'تم إلغاء حجزك — اتخصم ٣٠٠ ج.م', '٣٠٠ ج.م', '٣٠٠ ج.م'],
+    ['late', 'customer_cancelled_forfeited', 'تم إلغاء حجزك — اتخصم ١٥٠ ج.م', '٤٥٠ ج.م', '١٥٠ ج.م'],
   ] as const)('says it in Arabic (%s)', async (when, type, subject, returned, kept) => {
     const email = await render(await cancelled('ar', when), type);
 
@@ -81,6 +82,8 @@ describe('cancellation emails of a booking paid from the balance', () => {
     try {
       await addMoney(app, 'user_a', 1000);
       const { booking_id } = await pay(app, 'user_a', futureHours(5), { p_expected_total: 200 });
+      // The deposit is 50 an hour now, so an old booking (100 an hour) stands for the case.
+      await app.db.query('UPDATE bookings SET deposit_amount_egp = 200 WHERE id = $1', [booking_id]);
       await pastDeadline(booking_id);
       expect(await cancelBalance(app, booking_id, 0)).toMatchObject({ ok: true });
 
@@ -108,14 +111,14 @@ describe('cancellation emails of a receipt booking', () => {
   it('still promises the InstaPay refund', async () => {
     const email = await render(await receiptBooking(), 'customer_cancelled_refundable');
     expect(email.subject).toBe('Booking Cancelled — Refund Pending');
-    expect(email.html).toContain('200 EGP will be refunded to your InstaPay account within 24–48 hours.');
+    expect(email.html).toContain('100 EGP will be refunded to your InstaPay account within 24–48 hours.');
     expect(email.html).not.toContain('balance');
   });
 
   it('still says the deposit is kept', async () => {
     const email = await render(await receiptBooking(), 'customer_cancelled_forfeited');
     expect(email.subject).toBe('Booking Cancelled — Deposit Non-Refundable');
-    expect(email.html).toContain('The 200 EGP deposit is non-refundable under our policy.');
+    expect(email.html).toContain('The 100 EGP deposit is non-refundable under our policy.');
     expect(email.html).not.toContain('balance');
   });
 });

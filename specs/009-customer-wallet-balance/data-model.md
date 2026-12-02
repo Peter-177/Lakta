@@ -22,7 +22,7 @@ All times are `timestamptz` in UTC. All amounts are whole Egyptian pounds (`inte
 ### `bookings` (changed)
 
 - `slot_start_utc` is the first session's start, `slot_end_utc` the last session's end, `operating_day_date` the first session's operating day.
-- `deposit_amount_egp` is 100 per booked hour.
+- `deposit_amount_egp` is 50 per booked hour (100 before migration 015, 2026-12-02; older bookings keep 100).
 - `idx_unique_active_studio_slot` is removed, replaced by the overlap rule.
 - Each existing row gets one session during the migration.
 
