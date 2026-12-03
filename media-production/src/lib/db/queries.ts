@@ -121,6 +121,7 @@ export async function findStudio(studioId: string): Promise<Studio | null> {
 
 /** Days of the week, 0 = Sunday, on which the studio is closed. */
 export async function listClosedWeekdays(studioId: string): Promise<number[]> {
+  if (!isUuid(studioId)) return [];
   const response = await createSupabaseServerClient()
     .from('studio_schedules')
     .select('day_of_week')

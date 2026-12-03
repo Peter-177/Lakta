@@ -1,6 +1,5 @@
 import { DateTime } from 'luxon';
 import { findStudio, listClosedWeekdays, listReservedSessions } from '@/lib/db/queries';
-import { releaseExpiredHolds } from '@/lib/booking/hold-expiry';
 import { generateHourSlots } from './generate-day-slots';
 import { rangesOverlap } from '@/lib/booking/sessions';
 import type { GetAvailabilityInput, GetAvailabilityResult, SlotWindow } from './types';
@@ -30,13 +29,15 @@ export async function getAvailability(
   }
 
   try {
-    await releaseExpiredHolds();
-    if (!(await findStudio(studioId))) {
+    // Nothing is expired here: the database does it every minute (migration 008), and a new
+    // booking expires overdue holds itself before it reserves.
+    const [studio, closedWeekdays] = await Promise.all([findStudio(studioId), listClosedWeekdays(studioId)]);
+    if (!studio) {
       return { ok: false, error: 'STUDIO_NOT_FOUND' };
     }
 
     // Friday is always closed; the studio's schedule can close more days.
-    const closedDays = new Set<number>([5, ...(await listClosedWeekdays(studioId))]);
+    const closedDays = new Set<number>([5, ...closedWeekdays]);
 
     // ── Build list of operating days in range ────────────────────────────
     const operatingDates: string[] = [];

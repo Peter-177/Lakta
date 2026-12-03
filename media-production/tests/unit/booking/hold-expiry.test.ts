@@ -42,8 +42,14 @@ describe('unpaid hold expiry', () => {
     expect(await status()).toBe('awaiting_payment');
   });
 
-  it('frees every hour as soon as the calendar is read after the grace', async () => {
+  // Reading the calendar writes nothing: the scheduled job of migration 008 expires holds.
+  it('frees every hour on the calendar once expiry has run, not by reading it', async () => {
     await ageHold(app, bookingId, 70);
+
+    expect(await reservedHours()).toBe(3);
+    expect(await status()).toBe('awaiting_payment');
+
+    await releaseExpiredHolds();
 
     expect(await reservedHours()).toBe(0);
     expect(await status()).toBe('expired');

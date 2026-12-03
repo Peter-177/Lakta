@@ -9,8 +9,8 @@ export const HOLD_GRACE_MS = 60_000;
 
 /**
  * Expires overdue unpaid holds in the database and returns how many changed. Call it
- * before reading booking state, so freed hours show as available without waiting for
- * the scheduled job (migration 008).
+ * before reading booking state, so it shows as expired without waiting for the scheduled
+ * job (migration 008). The public calendar does not call it: it relies on that job.
  */
 export async function releaseExpiredHolds(): Promise<number> {
   const { data, error } = await createSupabaseServerClient().rpc('booking_expire_overdue');
