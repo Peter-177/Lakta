@@ -2,7 +2,7 @@
 
 Studio booking site, Arabic (RTL) and English. App in `media-production/` (Next.js 16, Clerk, Supabase, Resend). Specs in `specs/`.
 
-**Last updated**: 2026-12-02. This file can be behind: check `git log` before relying on it. Update it at the end of each block of work.
+**Last updated**: 2026-12-03. This file can be behind: check `git log` before relying on it. Update it at the end of each block of work.
 
 ## ملخص بالعربي
 
@@ -16,7 +16,9 @@ Studio booking site, Arabic (RTL) and English. App in `media-production/` (Next.
 
 ## Where work stopped
 
-**Cloudflare Workers deploy (2026-12-02).** The owner's Cloudflare build failed twice: no packages installed, then no Worker config. Fixed: the root `build` script installs and builds with OpenNext (`@opennextjs/cloudflare` 1.20.19); `wrangler.jsonc` (Worker name `lakta`) sits at the repo root. **Cache Components were turned off** (OpenNext does not support them yet; open issue) and the 21 `export const instant = false` lines, which need them, were removed: every page was already dynamic, nothing used `use cache`. 1048 tests and the type check passed on a clean copy; the Worker is 2.4 MiB gzip (free plan limit about 3 MiB). **Not seen running on Cloudflare yet.** Not done: the two cron jobs of `vercel.json` do not run on Workers (email retry stops; hold expiry is in the database). Needs in the Cloudflare settings: the app's environment variables, `NEXT_PUBLIC_*` also as build variables. `proxy.ts` (Clerk) runs through OpenNext's experimental Node middleware.
+**Speed (2026-12-03).** The deployed site answers 200. Measured from the owner's machine, median of 5, noisy: `robots.txt` 0.55 s, `/ar/book` 0.78 s, single runs up to 2.7 s. The click on "Book a session" showed nothing until the page arrived, so `src/app/[locale]/loading.tsx` was added (a loading screen at once). Build, type check, 1048 tests passed. Open, owner decides (slot and hold logic): run the studio and closed-day reads of `getAvailability` in parallel, and stop calling `releaseExpiredHolds` on every view.
+
+**Cloudflare Workers deploy (2026-12-02).** The owner's Cloudflare build failed twice: no packages installed, then no Worker config. Fixed: the root `build` script installs and builds with OpenNext (`@opennextjs/cloudflare` 1.20.19); `wrangler.jsonc` (Worker name `lakta`) sits at the repo root. **Cache Components were turned off** (OpenNext does not support them yet; open issue) and the 21 `export const instant = false` lines, which need them, were removed: every page was already dynamic, nothing used `use cache`. 1048 tests and the type check passed on a clean copy; the Worker is 2.4 MiB gzip (free plan limit about 3 MiB). Not done: the two cron jobs of `vercel.json` do not run on Workers (email retry stops; hold expiry is in the database). Needs in the Cloudflare settings: the app's environment variables, `NEXT_PUBLIC_*` also as build variables. `proxy.ts` (Clerk) runs through OpenNext's experimental Node middleware.
 
 **Deposit 50 EGP per hour (2026-12-02), the owner's decision, written under a new Principle I exception for this one number.** It was 100. The deposit is stored by two database functions (`c_deposit_per_hour` in `booking_create` and `booking_pay_with_balance`), not by the app, so the change is the app constant `HOURLY_DEPOSIT_EGP` (`src/lib/booking/sessions.ts`) **and** migration `015_deposit_50.sql` with its rollback. 015 stops, changing nothing, unless both functions are exactly those of 014. A late cancellation of a balance booking keeps the same deposit (009 FR-020), so it keeps 50 an hour now. Old bookings keep the deposit stored on them. **The owner said they ran 013, 014 and 015 on Supabase (2026-12-02), but Claude checked read only the same day and none is applied:** `booking_create` has fingerprint `3c9b0df53f4274c0830ef27ed31dc970` and `booking_pay_with_balance` `cdbf8c9976909f0c3dc0eeb167e11a7c` (the functions of 009 and 011), and both still hold `c_deposit_per_hour := 100`. A run may have gone to another project, or failed and rolled back. **The site disagrees with itself** (screens say 50, the database stores 100): not for real customers. H1 stays open.
 
@@ -105,7 +107,7 @@ Phases 5 to 8 are finished in code (`phase5-validation.md` to `phase8-validation
 - **Remote database**: read first, back up first; the owner runs changes, or approves them. If a tool refuses a change, do not find another way around it.
 - **Tests** never touch the remote database or `media-production/data/`. Never touch the owner's installed PostgreSQL service (`postgresql-x64-19`); tests start their own temporary server.
 - **Secrets** stay in `.env.local`. Never print them.
-- Git has no remote. Work is on the branch `009-customer-wallet-balance`.
+- Work is on `main`, pushed to `github.com/Peter-177/Lakta`; a push deploys to `lakta.peterboshra133.workers.dev`. No `Co-Authored-By: Claude` trailer.
 
 ## How to check
 
