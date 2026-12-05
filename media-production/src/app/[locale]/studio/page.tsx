@@ -1,7 +1,6 @@
 import Link from 'next/link';
 import { studioFacts } from '@/components/studio/studio-facts';
 import { publicPageMetadata } from '@/lib/seo/metadata';
-import { DEFAULT_STUDIO_ID } from '@/lib/studio-id';
 
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
@@ -35,7 +34,26 @@ export default async function StudioInfoPage({
     ? ['اختار ميعاد متاح', 'ادفع العربون عبر إنستاباي', 'ارفع إثبات الدفع', 'استنى تأكيد الحجز']
     : ['Pick an available time', 'Pay the deposit via InstaPay', 'Upload the payment receipt', 'Wait for the booking to be confirmed'];
 
-  const bookHref = `/${locale}/studio/${DEFAULT_STUDIO_ID}`;
+  // Questions as people ask them, each answer whole on its own, so a search or AI answer can quote
+  // it. Every figure comes from studioFacts: nothing is stated here that the site does not show.
+  const { hours, length, deposit, hold } = facts;
+  const faq = isAr
+    ? [
+        ['استوديو لقطة فين؟', 'استوديو لقطة للإنتاج الإعلامي في القاهرة، مصر.'],
+        ['مواعيد الاستوديو إيه؟', `الاستوديو بيشتغل من ${hours.value}، ${hours.note}.`],
+        ['أقل مدة للحجز كام؟', `مدة الحجز في استوديو لقطة ${length.value}، ${length.note}.`],
+        ['العربون كام وبيتدفع إزاي؟', `العربون ${deposit.value}، ${deposit.note}.`],
+        ['إزاي أحجز استوديو لقطة؟', `${steps.join('، ثم ')}. ${hold.term}: ${hold.value}، ${hold.note}.`],
+      ]
+    : [
+        ['Where is the Lakta studio?', 'Lakta Media Production is a studio in Cairo, Egypt.'],
+        ['When is the studio open?', `The studio is open from ${hours.value}, ${hours.note}.`],
+        ['What is the shortest booking?', `A booking at the Lakta studio is ${length.value}. ${length.note}.`],
+        ['How much is the deposit and how is it paid?', `The deposit is ${deposit.value}. ${deposit.note}.`],
+        ['How do I book the Lakta studio?', `${steps.join('. ')}. ${hold.term}: ${hold.value}. ${hold.note}.`],
+      ];
+
+  const bookHref = `/${locale}/book`;
   const bookLabel = isAr ? 'احجز جلسة' : 'Book a session';
 
   return (
@@ -46,8 +64,8 @@ export default async function StudioInfoPage({
         </h1>
         <p className="max-w-[52ch] text-lg text-text-secondary">
           {isAr
-            ? 'استوديو تسجيل وإنتاج إعلامي في القاهرة، بتحجزه بالساعة.'
-            : 'A recording and media production studio in Cairo that you book by the hour.'}
+            ? `لقطة للإنتاج الإعلامي استوديو تسجيل وإنتاج إعلامي في القاهرة، بتحجزه بالساعة (${facts.length.value}) من ${facts.hours.value}.`
+            : `Lakta Media Production is a recording and media production studio in Cairo that you book by the hour (${facts.length.value}), from ${facts.hours.value}.`}
         </p>
       </header>
 
@@ -80,6 +98,18 @@ export default async function StudioInfoPage({
         <Link href={bookHref} className="btn btn-primary min-h-12 self-stretch px-7 text-base sm:self-start">
           {bookLabel}
         </Link>
+      </section>
+
+      <section className="flex flex-col gap-4">
+        <h2 className="text-2xl font-bold text-text-primary">{isAr ? 'أسئلة شائعة' : 'Common questions'}</h2>
+        <div className="divide-y divide-border-default border-y border-border-default">
+          {faq.map(([question, answer]) => (
+            <div key={question} className="flex flex-col gap-2 py-5">
+              <h3 className="text-lg font-semibold text-text-primary">{question}</h3>
+              <p className="max-w-[65ch] text-text-secondary">{answer}</p>
+            </div>
+          ))}
+        </div>
       </section>
     </main>
   );

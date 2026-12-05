@@ -49,3 +49,6 @@ next-env.d.ts
 
 # OpenNext Cloudflare build output
 .open-next/
+
+# Public build values, no secrets
+!.env.production

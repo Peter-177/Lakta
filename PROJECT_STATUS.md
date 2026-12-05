@@ -2,7 +2,7 @@
 
 Studio booking site, Arabic (RTL) and English. App in `media-production/` (Next.js 16, Clerk, Supabase, Resend). Specs in `specs/`.
 
-**Last updated**: 2026-12-03. This file can be behind: check `git log` before relying on it. Update it at the end of each block of work.
+**Last updated**: 2026-12-05. This file can be behind: check `git log` before relying on it. Update it at the end of each block of work.
 
 ## ملخص بالعربي
 
@@ -15,6 +15,8 @@ Studio booking site, Arabic (RTL) and English. App in `media-production/` (Next.
 - **حالات التزامن:** مفيش حجز مزدوج ولا رصيد غلط في أي اختبار. اتثبتت 3 ثغرات و**اتصلحوا كلهم في الكود**. الإيميل شغال خلاص. الـdeadlock النادر والساعة اللي بدأت اتصلحوا في الكود، و`014` لسه ماتطبّقتش على Supabase (فحص 2026-12-02).
 
 ## Where work stopped
+
+**Visibility in ChatGPT and other AI search (2026-12-05).** Found on the live site: every canonical link, sitemap line, robots `Sitemap:` line and schema address said `localhost:3000`. Fixed with `media-production/.env.production` (public `NEXT_PUBLIC_APP_URL`, the workers.dev address; change it for the real domain). The studio page now opens with a whole sentence of facts and has five questions and answers built from `studioFacts`; its description is the facts; its button goes to `/book`. Crawlers already got the full HTML (OAI-SearchBot checked); no `llms.txt`, on purpose. **Do not submit the site to Bing or Google yet**: the database still charges 100 an hour (checked 2026-12-05) while the site says 50. Type check and translations passed; 3 older tests (rollback 013, 014, 015) fail on some dates because two test days land on the same day when one is a Friday; not fixed. ChatGPT results not measured.
 
 **Speed (2026-12-03).** The deployed site answers 200. Measured from the owner's machine, median of 5, noisy: `robots.txt` 0.55 s, `/ar/book` 0.78 s, single runs up to 2.7 s. The click on "Book a session" showed nothing until the page arrived, so `src/app/[locale]/loading.tsx` was added (a loading screen at once). Build, type check, 1048 tests passed. Then, with the owner's approval (a Principle I exception for these two only): `getAvailability` reads the studio and the closed days together and no longer calls `releaseExpiredHolds`; four database round trips in a row became two. It relies on the pg_cron job of migration 008 (checked read only on Supabase: active, every minute, 60 runs and 0 failures in the last hour), so an expired hold can show as reserved for up to about a minute longer; booking still expires holds itself. 1048 tests and the type check passed. The gain on the deployed site is not measured.
 
