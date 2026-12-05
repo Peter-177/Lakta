@@ -71,6 +71,8 @@ A fourth change: migration 014 (`0d4bdde`), which moves the expiry of overdue ho
 
 A fifth change: migration 015 (2026-12-02), the owner's decision that the deposit is 50 EGP an hour instead of 100. It replaces `booking_create` and `booking_pay_with_balance` as 014 made them and changes the two `c_deposit_per_hour` lines, nothing else (a test compares them line by line). The independent review must cover it, and the two functions of 014 with it. The deposit it sets is also what a late cancellation of a balance booking keeps. It is on Supabase (read-only check 2026-12-05; `concurrency-edge-cases.md`, "Running 015").
 
+A sixth change (2026-12-05): `src/lib/auth/first-visit.ts`, called by `proxy.ts`. A GET of a public page with no Clerk cookie, Clerk parameter or `authorization` header reaches Clerk as a plain request, so the development keys serve it signed out instead of redirecting. It changes what Clerk sees on every first visit, so the independent review must cover it. Signing in after it has not been tried end to end.
+
 ## Small points, left as they are
 
 | Point | Why left |

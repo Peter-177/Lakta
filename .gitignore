@@ -30,3 +30,6 @@ graphify-out/
 .DS_Store
 Thumbs.db
 !media-production/.env.production
+
+# local Worker preview (wrangler dev)
+.wrangler/
