@@ -69,7 +69,7 @@ A third change came after that: the lost-answer fix (`af2d5e4`) in confirming, r
 
 A fourth change: migration 014 (`0d4bdde`), which moves the expiry of overdue holds below the locks in `booking_create` and `booking_pay_with_balance`, and checks the start time again in `booking_create`. The independent review must cover it too. It is on Supabase (read-only check 2026-12-05; `concurrency-edge-cases.md`, Gaps 1 and 2).
 
-A fifth change: migration 015 (2026-12-02), the owner's decision that the deposit is 50 EGP an hour instead of 100. It replaces `booking_create` and `booking_pay_with_balance` as 014 made them and changes the two `c_deposit_per_hour` lines, nothing else (a test compares them line by line). The independent review must cover it, and the two functions of 014 with it. The deposit it sets is also what a late cancellation of a balance booking keeps. It has not run on Supabase (`concurrency-edge-cases.md`, "Running 015").
+A fifth change: migration 015 (2026-12-02), the owner's decision that the deposit is 50 EGP an hour instead of 100. It replaces `booking_create` and `booking_pay_with_balance` as 014 made them and changes the two `c_deposit_per_hour` lines, nothing else (a test compares them line by line). The independent review must cover it, and the two functions of 014 with it. The deposit it sets is also what a late cancellation of a balance booking keeps. It is on Supabase (read-only check 2026-12-05; `concurrency-edge-cases.md`, "Running 015").
 
 ## Small points, left as they are
 
