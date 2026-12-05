@@ -21,7 +21,7 @@ export default async function StudioInfoPage({
   const rows = [
     {
       term: isAr ? 'المكان' : 'Location',
-      value: isAr ? 'القاهرة، مصر' : 'Cairo, Egypt',
+      value: isAr ? 'الإسكندرية، مصر' : 'Alexandria, Egypt',
       note: undefined,
     },
     facts.hours,
@@ -39,14 +39,14 @@ export default async function StudioInfoPage({
   const { hours, length, deposit, hold } = facts;
   const faq = isAr
     ? [
-        ['استوديو لقطة فين؟', 'استوديو لقطة للإنتاج الإعلامي في القاهرة، مصر.'],
+        ['استوديو لقطة فين؟', 'استوديو لقطة للإنتاج الإعلامي في الإسكندرية، مصر.'],
         ['مواعيد الاستوديو إيه؟', `الاستوديو بيشتغل من ${hours.value}، ${hours.note}.`],
         ['أقل مدة للحجز كام؟', `مدة الحجز في استوديو لقطة ${length.value}، ${length.note}.`],
         ['العربون كام وبيتدفع إزاي؟', `العربون ${deposit.value}، ${deposit.note}.`],
         ['إزاي أحجز استوديو لقطة؟', `${steps.join('، ثم ')}. ${hold.term}: ${hold.value}، ${hold.note}.`],
       ]
     : [
-        ['Where is the Lakta studio?', 'Lakta Media Production is a studio in Cairo, Egypt.'],
+        ['Where is the Lakta studio?', 'Lakta Media Production is a studio in Alexandria, Egypt.'],
         ['When is the studio open?', `The studio is open from ${hours.value}, ${hours.note}.`],
         ['What is the shortest booking?', `A booking at the Lakta studio is ${length.value}. ${length.note}.`],
         ['How much is the deposit and how is it paid?', `The deposit is ${deposit.value}. ${deposit.note}.`],
@@ -64,8 +64,8 @@ export default async function StudioInfoPage({
         </h1>
         <p className="max-w-[52ch] text-lg text-text-secondary">
           {isAr
-            ? `لقطة للإنتاج الإعلامي استوديو تسجيل وإنتاج إعلامي في القاهرة، بتحجزه بالساعة (${facts.length.value}) من ${facts.hours.value}.`
-            : `Lakta Media Production is a recording and media production studio in Cairo that you book by the hour (${facts.length.value}), from ${facts.hours.value}.`}
+            ? `لقطة للإنتاج الإعلامي استوديو تسجيل وإنتاج إعلامي في الإسكندرية، بتحجزه بالساعة (${facts.length.value}) من ${facts.hours.value}.`
+            : `Lakta Media Production is a recording and media production studio in Alexandria that you book by the hour (${facts.length.value}), from ${facts.hours.value}.`}
         </p>
       </header>
 

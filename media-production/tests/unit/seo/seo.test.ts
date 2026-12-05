@@ -60,7 +60,7 @@ describe('studio schema', () => {
       name: 'Lakta',
       alternateName: 'لقطة',
       url: 'https://example.test/en',
-      address: { addressLocality: 'Cairo', addressCountry: 'EG' },
+      address: { addressLocality: 'Alexandria', addressCountry: 'EG' },
     });
     expect(Object.keys(data)).not.toEqual(expect.arrayContaining(['telephone', 'priceRange', 'geo']));
     expect(Object.keys(data.address)).not.toContain('streetAddress');

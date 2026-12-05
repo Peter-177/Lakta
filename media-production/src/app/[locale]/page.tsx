@@ -64,8 +64,8 @@ export default async function HomePage(props: PageProps<'/[locale]'>) {
             )}
             <h1 className="text-[2rem] font-bold text-text-primary sm:text-[2.75rem]">
               {isAr
-                ? 'استوديو تسجيل وإنتاج إعلامي بالساعة في القاهرة'
-                : 'A recording and media production studio in Cairo, by the hour'}
+                ? 'استوديو تسجيل وإنتاج إعلامي بالساعة في الإسكندرية'
+                : 'A recording and media production studio in Alexandria, by the hour'}
             </h1>
             <p className="max-w-[46ch] text-lg text-text-secondary">
               {isAr
