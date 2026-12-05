@@ -10,7 +10,7 @@
 
 | # | Level | Finding | State |
 |---|---|---|---|
-| H1 | **High** | One signed-in customer can hold any number of studio hours at no cost | **Fixed in code (`79eaecb`); open until migration 013 runs on Supabase** |
+| H1 | **High** | One signed-in customer can hold any number of studio hours at no cost | **Fixed in code (`79eaecb`); migration 013 is on Supabase (read-only check 2026-12-05). Not tried from the site** |
 | L1 | Low | An admin can approve their own top-up, and record a payment back to themselves | Open: needs the owner's decision |
 | L2 | Low | The site sent no security header, so another site could show a page, such as an admin's approve button, inside its own | Fixed (`dde1c78`) |
 
@@ -67,7 +67,7 @@ Top-up approval without a typed amount, and migration 013, were checked by Claud
 
 A third change came after that: the lost-answer fix (`af2d5e4`) in confirming, rejecting and cancelling a receipt booking (features 004 and 005). The independent review must cover it too. Claude checked it with tests, including removing each match condition one at a time to see a test fail; that is not a review (`concurrency-edge-cases.md`, Gap 3).
 
-A fourth change: migration 014 (`0d4bdde`), which moves the expiry of overdue holds below the locks in `booking_create` and `booking_pay_with_balance`, and checks the start time again in `booking_create`. The independent review must cover it too. It has not run on Supabase (`concurrency-edge-cases.md`, Gaps 1 and 2).
+A fourth change: migration 014 (`0d4bdde`), which moves the expiry of overdue holds below the locks in `booking_create` and `booking_pay_with_balance`, and checks the start time again in `booking_create`. The independent review must cover it too. It is on Supabase (read-only check 2026-12-05; `concurrency-edge-cases.md`, Gaps 1 and 2).
 
 A fifth change: migration 015 (2026-12-02), the owner's decision that the deposit is 50 EGP an hour instead of 100. It replaces `booking_create` and `booking_pay_with_balance` as 014 made them and changes the two `c_deposit_per_hour` lines, nothing else (a test compares them line by line). The independent review must cover it, and the two functions of 014 with it. The deposit it sets is also what a late cancellation of a balance booking keeps. It has not run on Supabase (`concurrency-edge-cases.md`, "Running 015").
 

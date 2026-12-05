@@ -7,8 +7,10 @@
 -- Checked read only on 2026-12-05: 013 and 014 are applied (their fingerprints), the
 -- price is 200 and the deposit 100.
 --
--- Taking it back: run ../rollbacks/015_deposit_50_rollback.sql, then
+-- Taking it back, in this order (a price of 100 with a deposit of 100 would give nothing
+-- back on a late cancellation): first
 --   UPDATE studios SET hour_price_egp = 200 WHERE hour_price_egp = 100;
+-- then run ../rollbacks/015_deposit_50_rollback.sql.
 
 -- Migration 015: the deposit is 50 EGP for every hour (it was 100)
 -- Depends on: 011, 013 and 014. Rollback: ../rollbacks/015_deposit_50_rollback.sql
