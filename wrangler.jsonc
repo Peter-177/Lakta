@@ -5,7 +5,9 @@
   "main": "media-production/.open-next/worker.js",
   "compatibility_date": "2026-11-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
-  "assets": { "directory": "media-production/.open-next/assets", "binding": "ASSETS" },
+  // html_handling "none": the Search Console verification file in public/ must answer at its own
+  // .html address, not redirect to the address without it.
+  "assets": { "directory": "media-production/.open-next/assets", "binding": "ASSETS", "html_handling": "none" },
   "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "lakta" }],
   // Keeps the Worker's console output and errors, so a 500 can be read in the dashboard.
   "observability": { "enabled": true }
