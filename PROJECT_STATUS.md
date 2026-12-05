@@ -79,7 +79,6 @@ Phases 5 to 8 are finished in code (`phase5-validation.md` to `phase8-validation
 | Look at the redesigned customer and admin pages with real data (never opened; merged on a made-up-data check), without pressing buttons that write; send real photographs of the studio and one line on what it offers | Owner |
 | Clerk screens are in English on Arabic pages (needs `@clerk/localizations`) | Later |
 | **Run 013, then 014, then 015 on Supabase.** The owner said they ran them on 2026-12-02, but the read-only check shows none applied (fingerprints of 009/011, deposit 100). Find out why (another project? an error message?), then run the fingerprint query of `concurrency-edge-cases.md` again. H1 (`security-review.md`) closes after 013 | Owner |
-| Decide: the check of 011 that an hour price is at least 100 stays as it is (it was "never below the deposit"; the deposit is 50 now). Lower it only if a price under 100 is wanted | Owner decides |
 | Run `media-production/supabase/checks/compare_definitions.sql` on Supabase (read only) and compare with `expected_001_012.txt` | Owner |
 | L1: an admin can approve or pay back their own balance; refuse it, or accept it | Owner decides |
 | Turn on bot protection in Clerk for production (off on development; sign-up is open) | Owner |

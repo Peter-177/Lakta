@@ -56,8 +56,7 @@
       "cancelled-balance": "ملغي"
     },
     "booking": {
-      "reference": "رقم الحجز",
-      "deposit": "٢٠٠ ج.م"
+      "reference": "رقم الحجز"
     },
     "phone": {
       "label": "رقم هاتفك",

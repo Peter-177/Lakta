@@ -56,8 +56,7 @@
       "cancelled-balance": "Cancelled"
     },
     "booking": {
-      "reference": "Booking Reference",
-      "deposit": "200 EGP"
+      "reference": "Booking Reference"
     },
     "phone": {
       "label": "Your phone number",

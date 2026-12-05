@@ -3,7 +3,8 @@ import { depositForHours } from '@/lib/booking/sessions';
 
 /**
  * What the studio charges, as shown to visitors. The database charges its own
- * `studios.hour_price_egp` from the balance: change both together.
+ * `studios.hour_price_egp` from the balance: change both together, and the price and deposit
+ * written out in the `seo` descriptions of `messages/{ar,en}.json`.
  */
 export const HOURLY_PRICE_EGP = 100;
 
