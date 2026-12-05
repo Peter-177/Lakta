@@ -2,6 +2,12 @@ import { formatEgp } from '@/components/booking/session-list';
 import { depositForHours } from '@/lib/booking/sessions';
 
 /**
+ * What the studio charges, as shown to visitors. The database charges its own
+ * `studios.hour_price_egp` from the balance: change both together.
+ */
+export const HOURLY_PRICE_EGP = 100;
+
+/**
  * The studio facts shown on the public pages, written once. The hours are those of
  * generateHourSlots() and booking_hour_is_open(): 08:00 until 04:00 the next morning.
  */
@@ -9,6 +15,11 @@ export function studioFacts(locale: 'ar' | 'en') {
   const isAr = locale === 'ar';
   const hourlyDeposit = formatEgp(depositForHours(1), locale);
   return {
+    price: {
+      term: isAr ? 'سعر الساعة' : 'Price per hour',
+      value: formatEgp(HOURLY_PRICE_EGP, locale),
+      note: isAr ? 'شامل كل حاجة، ومعاها المونتاج' : 'Everything included, editing too',
+    },
     hours: {
       term: isAr ? 'مواعيد العمل' : 'Opening hours',
       value: isAr ? '٨ الصبح لـ ٤ الفجر' : '8 AM to 4 AM',
@@ -22,7 +33,7 @@ export function studioFacts(locale: 'ar' | 'en') {
     deposit: {
       term: isAr ? 'العربون' : 'Deposit',
       value: isAr ? `${hourlyDeposit} لكل ساعة` : `${hourlyDeposit} per hour`,
-      note: isAr ? 'تحويل عبر إنستاباي' : 'Paid by InstaPay',
+      note: isAr ? 'عبر إنستاباي، والباقي لما تيجي' : 'By InstaPay, the rest when you come',
     },
     hold: {
       term: isAr ? 'مهلة رفع الإيصال' : 'Time to upload the receipt',

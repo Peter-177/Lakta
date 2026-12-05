@@ -64,13 +64,13 @@ export default async function HomePage(props: PageProps<'/[locale]'>) {
             )}
             <h1 className="text-[2rem] font-bold text-text-primary sm:text-[2.75rem]">
               {isAr
-                ? 'استوديو تسجيل وإنتاج إعلامي بالساعة في الإسكندرية'
-                : 'A recording and media production studio in Alexandria, by the hour'}
+                ? 'استوديو تصوير حصص للمدرسين ومونتاجها، بالساعة، في الإسكندرية'
+                : 'A studio where teachers film their lessons, with editing, by the hour in Alexandria'}
             </h1>
             <p className="max-w-[46ch] text-lg text-text-secondary">
               {isAr
-                ? 'اختار مواعيدك أونلاين، وأكّد الحجز بعربون عبر إنستاباي.'
-                : 'Pick your times online, then confirm with an InstaPay deposit.'}
+                ? 'تعالى اشرح وصوّر حصتك، والمونتاج علينا. اختار مواعيدك أونلاين وأكّد الحجز بعربون عبر إنستاباي.'
+                : 'Come teach and film your lesson, and we edit it. Pick your times online, then confirm with an InstaPay deposit.'}
             </p>
             <div className="mt-1 flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
               <Link href={`/${locale}/book`} className="btn btn-primary min-h-12 px-7 text-base">
@@ -99,7 +99,7 @@ export default async function HomePage(props: PageProps<'/[locale]'>) {
           </div>
         </section>
 
-        <FactStrip facts={[facts.hours, facts.length, facts.deposit]} />
+        <FactStrip facts={[facts.price, facts.deposit, facts.hours]} />
 
         <section aria-label={isAr ? 'حسابك' : 'Your account'}>
           <ul className={`grid gap-3 ${showWallet ? 'sm:grid-cols-2' : ''}`}>

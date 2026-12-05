@@ -61,7 +61,7 @@ export async function BookingPageView({ locale, studioId }: { locale: 'ar' | 'en
                 : 'Choose your start and end time under each day, then secure it with an InstaPay deposit.'}
             </p>
           </div>
-          <FactStrip facts={[facts.hours, facts.length, facts.deposit, facts.hold]} />
+          <FactStrip facts={[facts.price, facts.deposit, facts.hours, facts.hold]} />
         </header>
 
         {result.ok ? (

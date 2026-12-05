@@ -3,8 +3,8 @@ import type { SeoLocale } from "./metadata";
 type Names = { ar: string; en: string };
 
 /**
- * What the site already says in public, as schema.org data. Nothing else goes here: no phone,
- * no street and no price (none is confirmed), so Google cannot offer a local-business panel
+ * What the site already says in public, as schema.org data. Nothing else goes here: no phone
+ * and no street (none is confirmed), so Google cannot offer a local-business panel
  * until the owner supplies an address. The hours repeat `studioFacts` (Sat to Thu, 08:00 until
  * 04:00 the next morning); change both together.
  */
