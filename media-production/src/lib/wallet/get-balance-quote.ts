@@ -1,7 +1,7 @@
 'use server';
 
 // AI-authored (Claude Code) under the Principle I exception for feature 009.
-import { auth } from '@clerk/nextjs/server';
+import { auth } from '@/lib/auth/session';
 import { findBalance, findHourPrice, findLatestTopup } from '@/lib/db/queries';
 import { readHours } from '@/lib/booking/order-input';
 import { computeFreeCancellationDeadline } from '@/lib/booking/cancellation-window';

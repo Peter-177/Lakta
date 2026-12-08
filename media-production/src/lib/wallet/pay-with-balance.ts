@@ -1,7 +1,7 @@
 'use server';
 
 // AI-authored (Claude Code) under the Principle I exception for feature 009.
-import { currentUser } from '@clerk/nextjs/server';
+import { currentUser } from '@/lib/auth/session';
 import { revalidatePath } from 'next/cache';
 import { findBookingByRequestId } from '@/lib/db/queries';
 import { callBookingFunction } from '@/lib/booking/rpc';

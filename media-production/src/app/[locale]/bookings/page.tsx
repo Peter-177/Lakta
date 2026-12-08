@@ -1,6 +1,6 @@
 
 import { redirect } from 'next/navigation';
-import { currentUser } from '@clerk/nextjs/server';
+import { currentUser } from '@/lib/auth/session';
 import { getTranslations } from 'next-intl/server';
 import { DateTime } from 'luxon';
 import Link from 'next/link';

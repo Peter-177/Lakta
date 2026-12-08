@@ -9,7 +9,7 @@ import { generateHourSlots } from '@/lib/slots/generate-day-slots';
 
 const STUDIO_ID = '00000000-0000-0000-0000-000000000001';
 
-vi.mock('@clerk/nextjs', () => ({ useAuth: () => ({ isLoaded: true, isSignedIn: false }) }));
+vi.mock('@/components/auth/use-auth', () => ({ useAuth: () => ({ isLoaded: true, isSignedIn: false }) }));
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }) }));
 vi.mock('@/lib/booking/create-booking', () => ({ createBooking: vi.fn() }));
 

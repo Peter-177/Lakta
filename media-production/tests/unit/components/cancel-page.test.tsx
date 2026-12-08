@@ -9,7 +9,7 @@ import { cancelBooking, type CancelBookingResult } from '@/lib/booking/cancel-bo
 const router = vi.hoisted(() => ({ push: vi.fn(), refresh: vi.fn() }));
 
 vi.mock('@/lib/booking/get-cancellation-preview', () => ({ getCancellationPreview: vi.fn() }));
-vi.mock('@clerk/nextjs/server', () => ({ currentUser: async () => ({ id: 'customer_1' }) }));
+vi.mock('@/lib/auth/session', () => ({ currentUser: async () => ({ id: 'customer_1' }) }));
 vi.mock('next/navigation', () => ({ redirect: vi.fn(), useRouter: () => router }));
 vi.mock('next/link', () => ({
   default: ({ href, children, ...rest }: React.AnchorHTMLAttributes<HTMLAnchorElement>) => (

@@ -22,7 +22,7 @@ vi.mock('next/navigation', () => ({
   notFound: vi.fn(),
 }));
 vi.mock('next-intl/server', async () => (await import('../../helpers/messages')).nextIntlServerMock);
-vi.mock('@clerk/nextjs/server', () => ({
+vi.mock('@/lib/auth/session', () => ({
   currentUser: async () => ({ id: 'user_a', publicMetadata: { role: 'admin' } }),
 }));
 vi.mock('@/lib/auth/require-admin', () => ({ requireAdmin: async () => ({ ok: true, userId: 'admin_1' }) }));

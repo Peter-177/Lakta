@@ -1,11 +1,15 @@
-import { SignInButton, Show, UserButton } from '@clerk/nextjs';
 import { Suspense } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { SignInLink } from '@/components/auth/sign-in-link';
 import { LanguageSwitcher } from '@/components/ui/language-switcher';
+import { signOut } from '@/lib/auth/actions';
+import { currentUser } from '@/lib/auth/session';
 import { walletEnabled } from '@/lib/wallet/enabled';
 
-export function Navbar({ locale }: { locale: string }) {
+export async function Navbar({ locale }: { locale: string }) {
+  const user = await currentUser();
+
   return (
     <header className="fixed inset-x-0 top-0 z-40 border-b border-border-default bg-bg-elevated">
       <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-4 sm:px-6">
@@ -24,26 +28,25 @@ export function Navbar({ locale }: { locale: string }) {
           <Suspense>
             <LanguageSwitcher />
           </Suspense>
-          <Suspense>
-            <Show when="signed-out">
-              <SignInButton mode="redirect">
-                <button className="btn btn-primary">
-                  {locale === 'ar' ? 'تسجيل الدخول' : 'Sign in'}
-                </button>
-              </SignInButton>
-            </Show>
-            <Show when="signed-in">
+          {user ? (
+            <>
               {walletEnabled() && (
-                <Link
-                  href={`/${locale}/wallet`}
-                  className="btn btn-secondary px-3.5"
-                >
+                <Link href={`/${locale}/wallet`} className="btn btn-secondary px-3.5">
                   {locale === 'ar' ? 'رصيدي' : 'My Balance'}
                 </Link>
               )}
-              <UserButton />
-            </Show>
-          </Suspense>
+              <form action={signOut}>
+                <input type="hidden" name="locale" value={locale} />
+                <button type="submit" className="btn btn-secondary px-3.5">
+                  {locale === 'ar' ? 'تسجيل الخروج' : 'Sign out'}
+                </button>
+              </form>
+            </>
+          ) : (
+            <Suspense>
+              <SignInLink locale={locale} label={locale === 'ar' ? 'تسجيل الدخول' : 'Sign in'} />
+            </Suspense>
+          )}
         </div>
       </div>
     </header>

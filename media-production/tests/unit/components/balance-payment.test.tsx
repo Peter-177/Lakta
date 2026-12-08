@@ -17,7 +17,7 @@ const KEY = `booking-selection:${STUDIO_ID}`;
 const clerk = vi.hoisted(() => ({ isLoaded: true, isSignedIn: true }));
 const router = vi.hoisted(() => ({ push: vi.fn(), refresh: vi.fn() }));
 
-vi.mock('@clerk/nextjs', () => ({ useAuth: () => clerk }));
+vi.mock('@/components/auth/use-auth', () => ({ useAuth: () => clerk }));
 vi.mock('next/navigation', () => ({ useRouter: () => router }));
 vi.mock('next/link', () => ({
   default: ({ href, children, ...rest }: React.AnchorHTMLAttributes<HTMLAnchorElement>) => (

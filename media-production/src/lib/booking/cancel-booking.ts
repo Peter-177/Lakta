@@ -1,6 +1,6 @@
 'use server';
 
-import { auth } from '@clerk/nextjs/server';
+import { auth } from '@/lib/auth/session';
 import { revalidatePath } from 'next/cache';
 import { findBooking, findRefundDestination } from '@/lib/db/queries';
 import { cancellationAmountsOf, type CancellationAmounts } from '@/lib/db/types';

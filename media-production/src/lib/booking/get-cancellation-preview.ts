@@ -1,6 +1,6 @@
 'use server';
 
-import { auth } from '@clerk/nextjs/server';
+import { auth } from '@/lib/auth/session';
 import { findBalanceCancellationAmounts, findBooking } from '@/lib/db/queries';
 import type { CancellationAmounts } from '@/lib/db/types';
 import type { TimeRange } from '@/lib/booking/sessions';

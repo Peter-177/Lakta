@@ -1,17 +1,11 @@
 <!--
 SYNC IMPACT REPORT (remove before commit)
 =========================================
-Version change: 1.0.0 → 1.1.0
-Bump type: MINOR — new principle (VII) and new section (Technology Stack) added.
-Added sections:
-  - Technology Stack (new: mandated libraries, Clerk/Supabase constraints, private storage rule)
-Added principles:
-  - VII. Internationalization via next-intl with Logical CSS (new)
-Modified sections:
-  - Security Requirements: added Clerk+Supabase RLS third-party auth rule
-  - Development Workflow: added i18n checklist item (Principle VII compliance)
-Removed sections: none
-Follow-up TODOs: none — all placeholders resolved
+Version change: 1.1.0 → 2.0.0
+Bump type: MAJOR — the mandated auth provider changed (owner's decision, 2026-12-08, feature 010).
+Modified: Principle IV wording; Technology Stack (Auth row, user id and data access rules);
+Security Requirements (identity and role rules). Clerk-specific rules removed.
+Follow-up TODOs: older specs (001 to 009) still describe Clerk; they are history.
 -->
 
 # Media Production Constitution
@@ -39,7 +33,7 @@ or API contracts.
 
 ### IV. Server-Side Authorization and Mutations
 Any operation that modifies a booking status or financial transaction MUST be executed on the
-server via a Next.js Server Action or API route. Authorization checks — including Clerk-based
+server via a Next.js Server Action or API route. Authorization checks — including
 admin access verification — MUST be performed server-side on every privileged action. Client-side
 checks (e.g., hiding UI elements by role) are permitted as UX enhancements only and MUST NOT be
 treated as security boundaries.
@@ -75,20 +69,18 @@ amendment.
 |---|---|
 | Framework | Next.js (App Router), TypeScript |
 | Styling | Tailwind CSS |
-| Auth | Clerk — role-based admin access stored in Clerk user metadata, checked server-side |
+| Auth | Supabase Auth, Google sign-in only — admin role in the account's `app_metadata`, checked server-side |
 | Database | Supabase (Postgres) |
 | File Storage | Supabase Storage — private buckets, signed URLs only |
 | Email | Resend — admin notifications on booking/proof-upload events, server-side only |
 | Server Logic | Next.js API routes and Server Actions — no separate backend service |
 | i18n | next-intl — Arabic (RTL) + English (LTR) |
 
-**Clerk user ID type constraint**: Clerk user IDs are strings, not UUIDs. Any Supabase column
-that references a Clerk user MUST be typed `text`, not `uuid`. Applying a `uuid` column type to
-a Clerk user ID is a silent data integrity failure that will cause FK lookups to fail at runtime.
+**User id columns**: columns that name a user are `text` and hold the Supabase Auth user id.
 
-**Supabase RLS + Clerk integration**: Row Level Security policies that reference the authenticated
-Clerk user MUST use Supabase's third-party auth (JWT) integration. The deprecated JWT template
-approach MUST NOT be used. This is the only supported integration path for Clerk + Supabase RLS.
+**Data access**: no row level security policy, view or function with the owner's rights gives the
+public roles (`anon`, `authenticated`) anything. Every read and write goes through the site's
+server. `supabase/checks/public_access.sql` and its test check this.
 
 **Private storage access**: Payment-proof uploads and any other sensitive files MUST be stored in
 private Supabase Storage buckets and accessed exclusively via server-generated signed URLs.
@@ -98,12 +90,13 @@ Direct public bucket URLs to sensitive uploads MUST NOT be generated or served t
 
 Principles IV and VI define the security floor. Additional requirements:
 
-- Server Actions and API routes MUST validate the caller's Clerk identity and role authorization
-  before performing any mutation.
+- Server Actions and API routes MUST validate the caller's identity and role authorization before
+  performing any mutation. The identity MUST be checked with Supabase, never read from a cookie
+  alone.
 - Security-relevant changes (auth logic, payment integration, booking mutations) MUST receive
   a dedicated security-focused review pass before merge.
-- Supabase RLS policies that check user identity MUST reference claims populated by Clerk's
-  third-party auth (JWT) integration. The deprecated JWT template integration MUST NOT be used.
+- A role MUST be read from the account's `app_metadata`, never from `user_metadata`, which the
+  account holder can change.
 - Resend email calls MUST be made exclusively from server-side code (Server Actions or API
   routes). Email dispatch logic MUST NOT exist in client components or be callable from the
   browser.
@@ -139,4 +132,4 @@ require:
 All PRs that touch flows governed by this constitution MUST include a checklist item confirming
 compliance with the relevant principles.
 
-**Version**: 1.1.0 | **Ratified**: 2026-11-24 | **Last Amended**: 2026-11-25
+**Version**: 2.0.0 | **Ratified**: 2026-11-24 | **Last Amended**: 2026-12-08

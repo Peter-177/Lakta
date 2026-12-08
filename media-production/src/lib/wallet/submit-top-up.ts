@@ -2,7 +2,7 @@
 
 // AI-authored (Claude Code) under the Principle I exception for feature 009.
 import { randomUUID } from 'crypto';
-import { auth, currentUser } from '@clerk/nextjs/server';
+import { auth, currentUser } from '@/lib/auth/session';
 import { revalidatePath } from 'next/cache';
 import { findLatestTopup, findTopupByStoragePath } from '@/lib/db/queries';
 import { createSupabaseServerClient } from '@/lib/supabase/server';

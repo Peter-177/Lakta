@@ -11,7 +11,7 @@ const KEY = `booking-selection:${STUDIO_ID}`;
 const clerk = vi.hoisted(() => ({ isLoaded: true, isSignedIn: false }));
 const router = vi.hoisted(() => ({ push: vi.fn(), refresh: vi.fn() }));
 
-vi.mock('@clerk/nextjs', () => ({ useAuth: () => clerk }));
+vi.mock('@/components/auth/use-auth', () => ({ useAuth: () => clerk }));
 vi.mock('next/navigation', () => ({ useRouter: () => router }));
 vi.mock('@/lib/booking/create-booking', () => ({ createBooking: vi.fn() }));
 

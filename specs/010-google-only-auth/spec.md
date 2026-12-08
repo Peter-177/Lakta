@@ -1,6 +1,6 @@
 # 010: Google-only sign-in through Supabase Auth (Clerk removed)
 
-**Status**: waiting for the owner's approval of the exception below. No code written.
+**Status**: the owner approved the exception below on 2026-12-08. Built and checked locally, **not pushed**. Waiting for the owner's steps and a real sign-in.
 
 **Owner's decision (2026-12-08)**: remove Clerk completely; people sign in with Google only, through Supabase Auth. Chosen knowing that it is a large change, touches booking and payment files, separates existing bookings and balances from their owners, and needs the admin role set up again. It also removes the need to buy a domain for Clerk's production keys.
 
@@ -14,7 +14,8 @@
 - Admin: `app_metadata.role = 'admin'` (a user cannot change it). The four admin pages that read the role themselves use `requireAdmin()`.
 - `@supabase/ssr` is installed again; `@clerk/nextjs` is removed. The service-role data client is unchanged.
 - Tests that mock Clerk mock `session.ts` instead.
-- Migration 016 (owner runs it): drop the two storage policies of 003. They never applied under Clerk; with Supabase users they would let a customer upload to `payment-proofs` directly, past the app's file check.
+- No migration is needed. This plan first asked for a 016 to drop the storage policies of 003, which was wrong: 007 already drops them. `supabase/checks/public_access.sql` (read only) shows what a signed-in person could reach directly; it returns nothing on a database built from the migrations.
+- The admin's receipt links are signed with the Supabase secret key (they used Clerk's).
 - Constitution: amend the auth provider and the Clerk-specific rules.
 
 ## Principle I exception asked for
@@ -30,6 +31,7 @@ AI-authored; the independent security review must cover the whole change.
 
 ## Owner's steps, before anything is pushed
 
+0. Run `media-production/supabase/checks/public_access.sql` in the SQL Editor (read only). It must return no rows.
 1. Run `media-production/supabase/checks/clear_test_data.sql` and delete the files in Storage `payment-proofs`. **This cannot be undone.** Old rows hold Clerk ids and would belong to nobody.
 2. Supabase, Authentication, URL Configuration: Site URL `https://lakta.peterboshra133.workers.dev`; Redirect URLs `https://lakta.peterboshra133.workers.dev/api/auth/callback` and `http://localhost:3000/api/auth/callback`.
 3. Supabase, Authentication, Providers: turn **Email** off. It is on today, with sign-ups open.

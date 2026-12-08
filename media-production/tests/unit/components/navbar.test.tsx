@@ -1,44 +1,58 @@
-// AI-authored (Claude Code), feature 009.
+// AI-authored (Claude Code), features 009 and 010.
 /** T052: signed-in users reach "My Balance" from the main navigation (FR-027). */
 import { render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { Navbar } from '@/components/ui/navbar/Navbar';
 
-const session = vi.hoisted(() => ({ signedIn: false }));
+const session = vi.hoisted(() => ({ signedIn: false, path: '/en/studio' }));
 
-vi.mock('@clerk/nextjs', () => ({
-  Show: ({ when, children }: { when: string; children: React.ReactNode }) =>
-    (when === 'signed-in') === session.signedIn ? <>{children}</> : null,
-  SignInButton: ({ children }: { children: React.ReactNode }) => <>{children}</>,
-  UserButton: () => <button type="button">account</button>,
+vi.mock('@/lib/auth/session', () => ({
+  currentUser: async () => (session.signedIn ? { id: 'customer_1' } : null),
 }));
+vi.mock('@/lib/auth/actions', () => ({ signOut: vi.fn() }));
+vi.mock('next/navigation', () => ({ usePathname: () => session.path }));
 vi.mock('@/components/ui/language-switcher', () => ({ LanguageSwitcher: () => null }));
 vi.mock('next/image', () => ({ default: () => null }));
 
+const show = async (locale: string) => render(await Navbar({ locale }));
+
 beforeEach(() => {
   session.signedIn = false;
+  session.path = '/en/studio';
   vi.stubEnv('WALLET_ENABLED', 'true');
 });
 
 describe('Navbar', () => {
-  it('shows no balance link to a visitor', () => {
-    render(<Navbar locale="en" />);
+  it('offers a visitor sign-in that comes back to this page, and no balance link', async () => {
+    await show('en');
+    expect(screen.getByRole('link', { name: 'Sign in' })).toHaveAttribute(
+      'href',
+      '/en/sign-in?redirect_url=%2Fen%2Fstudio',
+    );
     expect(screen.queryByRole('link', { name: 'My Balance' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Sign out' })).not.toBeInTheDocument();
   });
 
-  it('shows no balance link while the wallet is closed', () => {
+  it('does not send the sign-in page back to itself', async () => {
+    session.path = '/ar/sign-in';
+    await show('ar');
+    expect(screen.getByRole('link', { name: 'تسجيل الدخول' })).toHaveAttribute('href', '/ar/sign-in');
+  });
+
+  it('shows no balance link while the wallet is closed', async () => {
     vi.stubEnv('WALLET_ENABLED', '');
     session.signedIn = true;
-    render(<Navbar locale="en" />);
+    await show('en');
     expect(screen.queryByRole('link', { name: 'My Balance' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Sign out' })).toBeInTheDocument();
   });
 
   it.each([
     ['en', 'My Balance'],
     ['ar', 'رصيدي'],
-  ])('links a signed-in user to their balance (%s)', (locale, name) => {
+  ])('links a signed-in user to their balance (%s)', async (locale, name) => {
     session.signedIn = true;
-    render(<Navbar locale={locale} />);
+    await show(locale);
     expect(screen.getByRole('link', { name })).toHaveAttribute('href', `/${locale}/wallet`);
   });
 });

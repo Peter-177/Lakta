@@ -14,7 +14,7 @@ const session = vi.hoisted(() => ({ user: { id: 'customer_1' } as { id: string }
 vi.mock('@/lib/wallet/get-my-wallet', () => ({ getMyWallet: vi.fn() }));
 vi.mock('@/lib/wallet/submit-top-up', () => ({ submitTopUp: vi.fn() }));
 vi.mock('@/lib/db/queries', () => ({ findStudio: vi.fn() }));
-vi.mock('@clerk/nextjs/server', () => ({ currentUser: async () => session.user }));
+vi.mock('@/lib/auth/session', () => ({ currentUser: async () => session.user }));
 vi.mock('next-intl/server', async () => (await import('../../helpers/messages')).nextIntlServerMock);
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),

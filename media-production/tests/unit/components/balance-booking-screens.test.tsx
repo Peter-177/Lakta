@@ -26,7 +26,7 @@ vi.mock('@/lib/admin/get-admin-bookings', () => ({ getAdminBookings: vi.fn() }))
 vi.mock('@/lib/admin/get-dashboard-stats', () => ({ getDashboardStats: vi.fn() }));
 vi.mock('@/lib/admin/confirm-booking', () => ({ confirmBooking: vi.fn() }));
 vi.mock('@/lib/admin/reject-booking', () => ({ rejectBooking: vi.fn() }));
-vi.mock('@clerk/nextjs/server', () => ({
+vi.mock('@/lib/auth/session', () => ({
   currentUser: async () => ({ id: 'customer_1', publicMetadata: { role: 'admin' } }),
 }));
 vi.mock('next-intl/server', () => ({ getTranslations: async () => (key: string) => key }));

@@ -19,7 +19,7 @@ import {
 const clerk = vi.hoisted(() => ({ userId: null as string | null, role: undefined as string | undefined }));
 
 vi.mock('@/lib/supabase/server', async () => (await import('../../helpers/app-db')).supabaseServerMock);
-vi.mock('@clerk/nextjs/server', () => ({
+vi.mock('@/lib/auth/session', () => ({
   auth: async () => ({ userId: clerk.userId, sessionClaims: { metadata: { role: clerk.role } } }),
   currentUser: async () => ({ publicMetadata: { role: clerk.role } }),
 }));

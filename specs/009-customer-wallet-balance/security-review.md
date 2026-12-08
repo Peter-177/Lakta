@@ -73,6 +73,8 @@ A fifth change: migration 015 (2026-12-02), the owner's decision that the deposi
 
 A sixth change (2026-12-05): `src/lib/auth/first-visit.ts`, called by `proxy.ts`. A GET of a public page with no Clerk cookie, Clerk parameter or `authorization` header reaches Clerk as a plain request, so the development keys serve it signed out instead of redirecting. It changes what Clerk sees on every first visit, so the independent review must cover it. Signing in after it has not been tried end to end.
 
+A seventh change (2026-12-08, feature 010): Clerk removed, Google sign-in through Supabase Auth; the sixth change above is removed with it. The independent review must cover `src/lib/auth/` (who is signed in, Google only, admin role from `app_metadata`, where sign-in returns to), `/api/auth/callback`, the session refresh in `proxy.ts`, the new signing secret of the admin receipt links, and `supabase/checks/public_access.sql` (the `authenticated` role is real now). Booking, cancellation and wallet files changed only their import. Not on the live site yet.
+
 ## Small points, left as they are
 
 | Point | Why left |

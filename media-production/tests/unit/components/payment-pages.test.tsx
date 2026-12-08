@@ -10,7 +10,7 @@ import { getBooking, type BookingForCheckout } from '@/lib/booking/get-booking';
 
 vi.mock('@/lib/booking/get-booking', () => ({ getBooking: vi.fn() }));
 vi.mock('@/lib/booking/upload-proof', () => ({ uploadPaymentProof: vi.fn() }));
-vi.mock('@clerk/nextjs/server', () => ({ currentUser: async () => ({ id: 'customer_1' }) }));
+vi.mock('@/lib/auth/session', () => ({ currentUser: async () => ({ id: 'customer_1' }) }));
 vi.mock('next-intl/server', () => ({ getTranslations: async () => (key: string) => key }));
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),

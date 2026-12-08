@@ -1,6 +1,6 @@
 // AI-authored (Claude Code), feature 009.
 import { notFound, redirect } from 'next/navigation';
-import { currentUser } from '@clerk/nextjs/server';
+import { currentUser } from '@/lib/auth/session';
 import { getTranslations } from 'next-intl/server';
 import { getMyWallet } from '@/lib/wallet/get-my-wallet';
 import { walletEnabled } from '@/lib/wallet/enabled';

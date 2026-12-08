@@ -1,5 +1,5 @@
 
-import { currentUser } from '@clerk/nextjs/server';
+import { currentUser } from '@/lib/auth/session';
 import { redirect } from 'next/navigation';
 import { getCancellationPreview } from '@/lib/booking/get-cancellation-preview';
 import { formatCairoTime } from '@/lib/i18n/format-cairo-time';

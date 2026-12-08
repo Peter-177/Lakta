@@ -16,7 +16,7 @@ const clerk = vi.hoisted(() => ({ userId: 'user_a' }));
 vi.mock('@/lib/supabase/server', async () => (await import('../../helpers/app-db')).supabaseServerMock);
 vi.mock('@/lib/email/notify-booking', () => ({ queueBookingNotification: vi.fn() }));
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
-vi.mock('@clerk/nextjs/server', () => ({
+vi.mock('@/lib/auth/session', () => ({
   auth: async () => ({ userId: clerk.userId }),
   currentUser: async () => ({
     id: clerk.userId,

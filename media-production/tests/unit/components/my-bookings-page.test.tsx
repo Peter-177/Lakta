@@ -5,7 +5,7 @@ import { getCustomerBookings, type CustomerBooking } from '@/lib/booking/get-cus
 import { groupBookings } from '@/lib/booking/group-bookings';
 
 vi.mock('@/lib/booking/get-customer-bookings', () => ({ getCustomerBookings: vi.fn() }));
-vi.mock('@clerk/nextjs/server', () => ({ currentUser: async () => ({ id: 'customer_1' }) }));
+vi.mock('@/lib/auth/session', () => ({ currentUser: async () => ({ id: 'customer_1' }) }));
 vi.mock('next-intl/server', () => ({ getTranslations: async () => (key: string) => key }));
 vi.mock('next/navigation', () => ({ redirect: vi.fn() }));
 

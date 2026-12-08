@@ -3,7 +3,7 @@
 --
 -- Removes: bookings, sessions, audit logs, payment receipts rows, refund records,
 -- email logs, wallets, wallet entries and top-up requests.
--- Keeps: studios, schedules, settings (the studio itself) and every Clerk account.
+-- Keeps: studios, schedules, settings (the studio itself) and every sign-in account.
 --
 -- The wallet tables refuse delete and truncate by design. session_replication_role =
 -- replica switches those guards off for this one transaction only (SET LOCAL).

@@ -2,7 +2,7 @@
 
 import { useState, useTransition, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
-import { useAuth } from '@clerk/nextjs';
+import { useAuth } from '@/components/auth/use-auth';
 import { createBooking } from '@/lib/booking/create-booking';
 
 interface Labels {

@@ -4,7 +4,7 @@ import HomePage from '@/app/[locale]/page';
 
 const session = vi.hoisted(() => ({ user: null as null | { role?: string } }));
 
-vi.mock('@clerk/nextjs/server', () => ({
+vi.mock('@/lib/auth/session', () => ({
   auth: async () => ({ userId: session.user ? 'u' : null, sessionClaims: null }),
   currentUser: async () =>
     session.user && { firstName: 'Mona', emailAddresses: [], publicMetadata: { role: session.user.role } },

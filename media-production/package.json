@@ -14,8 +14,8 @@
     "test:db": "vitest run --config vitest.concurrency.config.ts"
   },
   "dependencies": {
-    "@clerk/nextjs": "^7.10.9",
     "@opennextjs/cloudflare": "^1.20.19",
+    "@supabase/ssr": "0.12.7",
     "@supabase/supabase-js": "^2.119.2",
     "file-type": "^21.3.4",
     "luxon": "^3.7.2",

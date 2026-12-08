@@ -1,5 +1,5 @@
 // AI-authored (Claude Code), feature 009.
-import { auth } from '@clerk/nextjs/server';
+import { auth } from '@/lib/auth/session';
 import { findLatestTopup, listBookingReferences, listWalletEntries } from '@/lib/db/queries';
 import type { TopupStatus, WalletEntryType } from './types';
 

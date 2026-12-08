@@ -1,6 +1,6 @@
 
 import Link from 'next/link';
-import { currentUser } from '@clerk/nextjs/server';
+import { currentUser } from '@/lib/auth/session';
 import { redirect } from 'next/navigation';
 import { getBooking } from '@/lib/booking/get-booking';
 import { BookingSummary, PaymentShell } from '@/components/checkout/payment-shell';

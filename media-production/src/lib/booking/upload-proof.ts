@@ -1,6 +1,6 @@
 'use server';
 
-import { auth } from '@clerk/nextjs/server';
+import { auth } from '@/lib/auth/session';
 import { revalidatePath } from 'next/cache';
 import { randomUUID } from 'crypto';
 import { findBooking, findProofByStoragePath } from '@/lib/db/queries';

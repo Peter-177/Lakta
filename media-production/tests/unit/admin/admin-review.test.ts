@@ -23,7 +23,7 @@ const clerk = vi.hoisted(() => ({
 }));
 
 vi.mock('@/lib/supabase/server', async () => (await import('../../helpers/app-db')).supabaseServerMock);
-vi.mock('@clerk/nextjs/server', () => ({
+vi.mock('@/lib/auth/session', () => ({
   auth: async () => ({ userId: clerk.userId, sessionClaims: { metadata: { role: clerk.role } } }),
   currentUser: async () => ({ publicMetadata: { role: clerk.role } }),
 }));
@@ -73,7 +73,7 @@ function open(link: string) {
 }
 
 beforeAll(async () => {
-  vi.stubEnv('CLERK_SECRET_KEY', 'test-secret');
+  vi.stubEnv('SUPABASE_SERVICE_ROLE_KEY', 'test-secret');
   app = await createAppDb();
 }, 60_000);
 afterAll(() => vi.unstubAllEnvs());

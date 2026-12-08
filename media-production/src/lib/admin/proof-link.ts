@@ -7,8 +7,9 @@ export const PROOF_LINK_TTL_SECONDS = 15 * 60;
 type LinkKind = 'payment-proof' | 'topup-receipt';
 
 function sign(kind: LinkKind, subject: string, expires: number): string {
-  const secret = process.env.CLERK_SECRET_KEY;
-  if (!secret) throw new Error('CLERK_SECRET_KEY is required to sign receipt links');
+  // A secret the server already holds. Only a signature made with it leaves the server.
+  const secret = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!secret) throw new Error('SUPABASE_SERVICE_ROLE_KEY is required to sign receipt links');
   return createHmac('sha256', secret).update(`${kind}:${subject}:${expires}`).digest('hex');
 }
 

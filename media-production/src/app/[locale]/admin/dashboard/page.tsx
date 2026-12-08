@@ -1,5 +1,5 @@
 
-import { currentUser } from '@clerk/nextjs/server';
+import { currentUser } from '@/lib/auth/session';
 import { redirect } from 'next/navigation';
 import { getDashboardStats } from '@/lib/admin/get-dashboard-stats';
 import { getAdminBookings, type AdminStatusFilter } from '@/lib/admin/get-admin-bookings';

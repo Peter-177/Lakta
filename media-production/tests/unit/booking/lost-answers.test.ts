@@ -16,7 +16,7 @@ import { confirmedBooking, createAppDb, futureHours, reserve, submitProof, type 
 
 const clerk = vi.hoisted(() => ({ userId: 'user_a' as string }));
 
-vi.mock('@clerk/nextjs/server', () => ({
+vi.mock('@/lib/auth/session', () => ({
   auth: async () => ({ userId: clerk.userId }),
   currentUser: async () => ({
     id: clerk.userId,

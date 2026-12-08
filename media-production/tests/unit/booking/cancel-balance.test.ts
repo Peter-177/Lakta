@@ -12,7 +12,7 @@ import { addMoney, balanceOf, moneySnapshot, pay } from '../../helpers/wallet-db
 const clerk = vi.hoisted(() => ({ userId: 'user_a' as string | null }));
 
 vi.mock('@/lib/supabase/server', async () => (await import('../../helpers/app-db')).supabaseServerMock);
-vi.mock('@clerk/nextjs/server', () => ({ auth: async () => ({ userId: clerk.userId }) }));
+vi.mock('@/lib/auth/session', () => ({ auth: async () => ({ userId: clerk.userId }) }));
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
 vi.mock('@/lib/email/notify-booking', () => ({ queueBookingNotification: vi.fn() }));
 

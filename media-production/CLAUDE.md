@@ -61,7 +61,7 @@ Routing, layouts, and server components all use App Router (`src/app/`). There i
 ### Data (Supabase)
 - All booking data is in Supabase Postgres; receipts are in the private `payment-proofs` bucket. There is no ORM. `data/` holds the old JSON store as a backup and no code reads it.
 - Reads go through `src/lib/db/queries.ts`. A failed read throws; never replace it with empty data.
-- Every booking status change is one database function (`supabase/migrations/`), called through `src/lib/booking/rpc.ts`. Check the Clerk identity or admin role first.
+- Every booking status change is one database function (`supabase/migrations/`), called through `src/lib/booking/rpc.ts`. Check the identity or admin role first.
 - `SUPABASE_SERVICE_ROLE_KEY` is the project's secret key. Server only; it bypasses row level security. Row level security has no policies, so the public key reads nothing.
 - Migrations on the remote database are applied by the project owner or with their approval. Read `specs/009-customer-wallet-balance/research.md` first: the remote migration history does not match the files yet, so do not run `supabase db push`.
 - The customer's wallet screens and actions work only when `WALLET_ENABLED` is `true` (`src/lib/wallet/enabled.ts`); new ones must check it. Admin top-up and pay-back screens and actions do not: money a customer already sent must stay decidable and returnable. Cancelling an existing balance booking does not either: it only gives back what was paid.
@@ -75,7 +75,8 @@ Routing, layouts, and server components all use App Router (`src/app/`). There i
 - `tests/helpers/fake-supabase.ts` implements only the part of supabase-js the app uses. A new query method or table relationship must be added there. It is not PostgREST, so try new query syntax against a Supabase project too.
 
 ### Other
-- Authentication is Clerk; emails go through Resend; environment variables are listed in `.env.example`.
+- Authentication is Supabase Auth, Google only (`src/lib/auth/session.ts`: `currentUser()`, `auth()`, `requireAdmin()` in `require-admin.ts`). The admin role is the account's `app_metadata.role`. Never trust a session read from the cookie alone. Client components learn only whether someone is signed in (`src/components/auth/use-auth.tsx`).
+- Emails go through Resend; environment variables are listed in `.env.example`.
 - ESLint v9 flat config (not legacy `.eslintrc.*`) — do not convert it
 
 ## Common Pitfalls

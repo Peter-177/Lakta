@@ -18,7 +18,7 @@ const clerk = vi.hoisted(() => ({
 }));
 
 vi.mock('@/lib/supabase/server', async () => (await import('../../helpers/app-db')).supabaseServerMock);
-vi.mock('@clerk/nextjs/server', () => ({
+vi.mock('@/lib/auth/session', () => ({
   auth: async () => ({ userId: clerk.userId, sessionClaims: { metadata: { role: clerk.role } } }),
   currentUser: async () => ({ publicMetadata: { role: clerk.role } }),
 }));
@@ -38,7 +38,7 @@ beforeAll(async () => {
 
 beforeEach(async () => {
   // Receipt links are signed with it. A made-up value.
-  vi.stubEnv('CLERK_SECRET_KEY', 'test-secret');
+  vi.stubEnv('SUPABASE_SERVICE_ROLE_KEY', 'test-secret');
   await app.fake.reset();
   asCustomer();
   // One of each: 3 hours from the balance (600), and 2 hours by receipt (deposit 100).

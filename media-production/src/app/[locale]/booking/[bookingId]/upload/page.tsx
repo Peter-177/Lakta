@@ -1,6 +1,6 @@
 
 import { getTranslations } from 'next-intl/server';
-import { currentUser } from '@clerk/nextjs/server';
+import { currentUser } from '@/lib/auth/session';
 import { redirect, notFound } from 'next/navigation';
 import { getBooking } from '@/lib/booking/get-booking';
 import { ProofUploadForm } from '@/components/checkout/proof-upload-form';

@@ -16,7 +16,7 @@ const clerk = vi.hoisted(() => ({
 }));
 
 vi.mock('@/lib/supabase/server', async () => (await import('../../helpers/app-db')).supabaseServerMock);
-vi.mock('@clerk/nextjs/server', () => ({
+vi.mock('@/lib/auth/session', () => ({
   auth: async () => ({ userId: clerk.userId }),
   currentUser: async () => {
     await clerk.beforeStore?.();

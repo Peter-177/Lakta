@@ -1,7 +1,7 @@
 
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
-import { currentUser } from '@clerk/nextjs/server';
+import { currentUser } from '@/lib/auth/session';
 import { getTranslations } from 'next-intl/server';
 import { getBooking, type BookingStatus } from '@/lib/booking/get-booking';
 import { CheckoutView } from '@/components/checkout/checkout-view';

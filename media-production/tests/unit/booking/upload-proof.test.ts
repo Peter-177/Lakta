@@ -10,7 +10,7 @@ const CUSTOMER = 'user_clerk_customer';
 const clerk = vi.hoisted(() => ({ userId: null as string | null }));
 
 vi.mock('@/lib/supabase/server', async () => (await import('../../helpers/app-db')).supabaseServerMock);
-vi.mock('@clerk/nextjs/server', () => ({ auth: async () => ({ userId: clerk.userId }) }));
+vi.mock('@/lib/auth/session', () => ({ auth: async () => ({ userId: clerk.userId }) }));
 vi.mock('@/lib/email/notify-booking', () => ({ queueBookingNotification: vi.fn() }));
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
 

@@ -1,10 +1,10 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { cancelBooking } from '@/lib/booking/cancel-booking';
-import * as clerkServer from '@clerk/nextjs/server';
+import * as clerkServer from '@/lib/auth/session';
 import * as rpcModule from '@/lib/booking/rpc';
 import * as notifyModule from '@/lib/email/notify-booking';
 
-vi.mock('@clerk/nextjs/server', () => ({
+vi.mock('@/lib/auth/session', () => ({
   auth: vi.fn(),
 }));
 

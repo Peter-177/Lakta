@@ -1,6 +1,6 @@
 'use server';
 
-import { currentUser } from '@clerk/nextjs/server';
+import { currentUser } from '@/lib/auth/session';
 import { revalidatePath } from 'next/cache';
 import { callBookingFunction } from './rpc';
 import { isUuid } from './validation';
