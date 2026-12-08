@@ -36,7 +36,12 @@ export default async function RootLayout({ children }: LayoutProps<'/'>) {
       <body className="min-h-full flex flex-col antialiased">
         {/* Clerk's own screens take the site's accent, face and corners. */}
         <ClerkProvider
+          // With several providers Clerk shows bare icons, or the name alone in one row. Here each
+          // is a full-width button of its own that says "Continue with ...".
+          localization={{ socialButtonsBlockButtonManyInView: 'Continue with {{provider|titleize}}' }}
           appearance={{
+            options: { socialButtonsVariant: 'blockButton' },
+            elements: { socialButtons: { display: 'flex', flexDirection: 'column' } },
             variables: {
               colorPrimary: '#6D28D9',
               fontFamily: 'var(--font-face-text), system-ui, sans-serif',
