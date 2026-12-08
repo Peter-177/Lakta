@@ -36,6 +36,10 @@ export default async function RootLayout({ children }: LayoutProps<'/'>) {
       <body className="min-h-full flex flex-col antialiased">
         {/* Clerk's own screens take the site's accent, face and corners. */}
         <ClerkProvider
+          // The site's own pages, in the reader's language. Without these, a host with no
+          // NEXT_PUBLIC_CLERK_SIGN_IN_URL sends "Sign in" to Clerk's hosted page on another site.
+          signInUrl={`/${locale}/sign-in`}
+          signUpUrl={`/${locale}/sign-up`}
           // With several providers Clerk shows bare icons, or the name alone in one row. Here each
           // is a full-width button of its own that says "Continue with ...".
           localization={{ socialButtonsBlockButtonManyInView: 'Continue with {{provider|titleize}}' }}
