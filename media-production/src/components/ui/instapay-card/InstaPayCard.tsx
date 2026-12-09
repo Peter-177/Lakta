@@ -32,7 +32,7 @@ export function InstaPayCard({
   const isAr = locale === 'ar';
 
   return (
-    <section className="flex flex-col gap-5 rounded-3xl border border-border-default bg-bg-elevated p-5 sm:p-6">
+    <section className="flex flex-col gap-5 rounded-3xl border border-border-default bg-bg-elevated shadow-card p-5 sm:p-6">
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-lg font-bold text-text-primary">{labels.instructionsHeading}</h2>
         <span className="shrink-0 rounded-full border border-accent-violet/40 bg-accent-violet/15 px-3 py-0.5 text-xs font-bold text-text-primary">

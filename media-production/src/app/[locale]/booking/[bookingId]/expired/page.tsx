@@ -26,7 +26,7 @@ export default async function BookingExpiredPage({
         <p className="max-w-prose text-sm text-text-secondary">{t('expired.message')}</p>
       </section>
 
-      <section className="rounded-3xl border border-border-default bg-bg-elevated p-5 text-sm text-text-secondary">
+      <section className="rounded-3xl border border-border-default bg-bg-elevated shadow-card p-5 text-sm text-text-secondary">
         <ul className="flex list-disc flex-col gap-2 ps-5">
           <li>
             {isAr

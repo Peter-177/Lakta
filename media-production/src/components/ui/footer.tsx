@@ -9,7 +9,7 @@ export function Footer({ locale }: { locale: string }) {
 
   return (
     <footer className="mt-auto bg-brand-night text-white">
-      <div className="mx-auto flex max-w-6xl flex-col gap-8 px-4 py-10 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
+      <div className="mx-auto flex max-w-7xl flex-col gap-8 px-4 py-10 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex items-center gap-3">
           <Image src="/logo.jpg" alt="" width={48} height={48} className="h-12 w-12 rounded-full" />
           <div className="flex flex-col leading-tight">
@@ -39,7 +39,7 @@ export function Footer({ locale }: { locale: string }) {
       </div>
 
       <div className="border-t border-white/10">
-        <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-4 px-4 py-5 sm:flex-row sm:items-center sm:px-6">
+        <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-4 px-4 py-5 sm:flex-row sm:items-center sm:px-6">
           <p className="text-sm text-white/75">
             {isAr ? '© لقطة. جميع الحقوق محفوظة' : '© Lakta. All rights reserved'}
           </p>

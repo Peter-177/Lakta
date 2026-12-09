@@ -173,7 +173,7 @@ export function CancelBalanceForm({
           value={reason}
           onChange={(e) => setReason(e.target.value)}
           rows={3}
-          className="w-full rounded-lg border border-border-default bg-bg-elevated px-4 py-2 text-text-primary focus:border-accent-violet focus:outline-none"
+          className="w-full rounded-lg border border-border-default bg-bg-elevated shadow-card px-4 py-2 text-text-primary focus:border-accent-violet focus:outline-none"
         />
       </div>
 

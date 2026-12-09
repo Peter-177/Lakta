@@ -108,7 +108,7 @@ export function SlotCalendar({
 
   if (weeks.length === 0) {
     return (
-      <div className="rounded-3xl border border-border-default bg-bg-elevated p-10 text-center">
+      <div className="rounded-3xl border border-border-default bg-bg-elevated shadow-card p-10 text-center">
         <p className="text-base text-text-muted">{labels.noSlots}</p>
       </div>
     );
@@ -188,7 +188,7 @@ export function SlotCalendar({
         </p>
       )}
 
-      <div className="rounded-3xl border border-border-default bg-bg-elevated p-4 sm:p-5">
+      <div className="rounded-3xl border border-border-default bg-bg-elevated shadow-card p-4 sm:p-5">
         <div className="mb-3 flex items-center justify-between gap-3 border-b border-border-subtle pb-4">
           <button
             type="button"

@@ -85,7 +85,7 @@ export default async function UploadProofPage({
         />
       )}
 
-      <section className="flex flex-col gap-4 rounded-3xl border border-border-default bg-bg-elevated p-5 sm:p-6">
+      <section className="flex flex-col gap-4 rounded-3xl border border-border-default bg-bg-elevated shadow-card p-5 sm:p-6">
         <div>
           <h2 className="text-base font-bold text-text-primary">
             {isAr ? 'تأكد إن الصورة باين فيها' : 'Make sure the image shows'}

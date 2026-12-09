@@ -67,7 +67,7 @@ export default async function SubmittedPage({
         </p>
       </section>
 
-      <section className="rounded-3xl border border-border-default bg-bg-elevated p-5 sm:p-6">
+      <section className="rounded-3xl border border-border-default bg-bg-elevated shadow-card p-5 sm:p-6">
         <h2 className="mb-3 text-base font-bold text-text-primary">{isAr ? 'اللي هيحصل بعد كده' : 'What happens next'}</h2>
         <ol className="flex flex-col gap-3 text-sm text-text-secondary">
           {nextSteps.map((text, index) => (

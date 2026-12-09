@@ -42,7 +42,7 @@ export default async function AdminTopUpsPage({ params }: { params: Promise<{ lo
           {result.requests.map((request) => (
             <li
               key={request.id}
-              className="grid gap-4 rounded-2xl border border-border-default bg-bg-elevated p-4 sm:grid-cols-[minmax(0,14rem)_minmax(0,1fr)] sm:p-5"
+              className="grid gap-4 rounded-2xl border border-border-default bg-bg-elevated shadow-card p-4 sm:grid-cols-[minmax(0,14rem)_minmax(0,1fr)] sm:p-5"
             >
               <div className="flex flex-col gap-2">
                 {/* A private, signed, same-origin link: the image optimiser must not fetch or cache it. */}
@@ -109,7 +109,7 @@ export default async function AdminTopUpsPage({ params }: { params: Promise<{ lo
         ) : balances.customers.length === 0 ? (
           <p className="text-sm text-text-muted">{t('balances-empty')}</p>
         ) : (
-          <ul className="divide-y divide-border-subtle rounded-2xl border border-border-default bg-bg-elevated">
+          <ul className="divide-y divide-border-subtle rounded-2xl border border-border-default bg-bg-elevated shadow-card">
             {balances.customers.map((customer) => (
               <li key={customer.customerId}>
                 <Link

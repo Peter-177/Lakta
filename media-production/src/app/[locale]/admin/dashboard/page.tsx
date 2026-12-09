@@ -88,7 +88,7 @@ export default async function AdminDashboardPage({
   ];
 
   const inputClass =
-    'min-h-11 rounded-lg border border-border-default bg-bg-elevated px-3 py-2 text-sm text-text-primary focus:border-accent-violet focus:outline-none';
+    'min-h-11 rounded-lg border border-border-default bg-bg-elevated shadow-card px-3 py-2 text-sm text-text-primary focus:border-accent-violet focus:outline-none';
 
   return (
     <AdminShell locale={safeLocale} active="dashboard" title={isAr ? 'لوحة التحكم' : 'Dashboard'}>
@@ -107,7 +107,7 @@ export default async function AdminDashboardPage({
               <span className="text-xs text-text-muted">{card.hint}</span>
             </>
           );
-          const cardClass = 'flex flex-col gap-1 rounded-2xl border border-border-default bg-bg-elevated p-5';
+          const cardClass = 'flex flex-col gap-1 rounded-2xl border border-border-default bg-bg-elevated shadow-card p-5';
           return card.href ? (
             <Link key={card.label} href={card.href} className={`${cardClass} transition-colors hover:border-accent-violet/60`}>
               {body}

@@ -31,7 +31,7 @@ export function AdminWalletHistory({
           {t('history-empty')}
         </p>
       ) : (
-        <ol className="divide-y divide-border-subtle rounded-2xl border border-border-default bg-bg-elevated">
+        <ol className="divide-y divide-border-subtle rounded-2xl border border-border-default bg-bg-elevated shadow-card">
           {history.map((entry) => {
             const added = entry.amountEgp > 0;
             return (

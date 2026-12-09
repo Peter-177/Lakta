@@ -71,7 +71,7 @@ export function BookingFlowClient({
       typeof window !== 'undefined' ? window.location.href : '/',
     );
     return (
-      <div className="flex flex-col gap-3 rounded-xl border border-border-default bg-bg-elevated p-4">
+      <div className="flex flex-col gap-3 rounded-xl border border-border-default bg-bg-elevated shadow-card p-4">
         <p className="text-sm text-text-secondary">
           {locale === 'ar'
             ? 'يرجى تسجيل الدخول أولاً لتأكيد الحجز وتخصيص الموعد لك.'
@@ -169,7 +169,7 @@ export function BookingFlowClient({
           value={phone}
           onChange={(e) => setPhone(e.target.value)}
           placeholder={labels.phonePlaceholder}
-          className="min-h-11 rounded-xl border border-border-default bg-bg-elevated px-3 py-2.5 text-sm text-text-primary placeholder:text-text-muted focus:border-accent-violet focus:outline-none"
+          className="min-h-11 rounded-xl border border-border-default bg-bg-elevated shadow-card px-3 py-2.5 text-sm text-text-primary placeholder:text-text-muted focus:border-accent-violet focus:outline-none"
         />
         <span className="text-xs text-text-muted">
           {locale === 'ar'

@@ -14,7 +14,7 @@ function useIsHome(locale: string) {
 }
 
 const pillBase =
-  'inline-flex min-h-11 items-center rounded-full px-4 text-sm font-semibold transition-colors';
+  'inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-3 text-sm font-semibold transition-colors';
 
 /** The links of the bar, from the large-screen width up. */
 export function DesktopLinks({ locale, links, label }: { locale: string; links: NavLink[]; label: string }) {
@@ -22,7 +22,7 @@ export function DesktopLinks({ locale, links, label }: { locale: string; links: 
 
   return (
     <nav aria-label={label} className="hidden xl:block">
-      <ul className="flex items-center gap-1">
+      <ul className="flex items-center gap-0.5">
         {links.map((link, index) => {
           const active = index === 0 && isHome;
           return (

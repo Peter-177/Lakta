@@ -29,7 +29,7 @@ export async function Navbar({ locale }: { locale: string }) {
   const showWallet = Boolean(user) && walletEnabled();
 
   const bookLink = (
-    <Link href={`/${locale}/book`} className="btn btn-primary px-5">
+    <Link href={`/${locale}/book`} className="btn btn-primary whitespace-nowrap px-4">
       <LuCalendarCheck aria-hidden="true" className="h-4 w-4" />
       {isAr ? 'احجز الآن' : 'Book now'}
     </Link>
@@ -40,18 +40,18 @@ export async function Navbar({ locale }: { locale: string }) {
     <>
       {user ? (
         <>
-          <Link href={`/${locale}/bookings`} className="btn btn-secondary px-4">
+          <Link href={`/${locale}/bookings`} className="btn btn-secondary whitespace-nowrap px-3.5">
             {isAr ? 'حجوزاتي' : 'My Bookings'}
           </Link>
           {showWallet && (
-            <Link href={`/${locale}/wallet`} className="btn btn-secondary px-4">
+            <Link href={`/${locale}/wallet`} className="btn btn-secondary whitespace-nowrap px-3.5">
               <LuWallet aria-hidden="true" className="h-4 w-4" />
               {isAr ? 'رصيدي' : 'My Balance'}
             </Link>
           )}
           <form action={signOut} className="contents">
             <input type="hidden" name="locale" value={locale} />
-            <button type="submit" className="btn btn-secondary px-4">
+            <button type="submit" className="btn btn-secondary whitespace-nowrap px-3.5">
               {isAr ? 'تسجيل الخروج' : 'Sign out'}
             </button>
           </form>
@@ -66,7 +66,7 @@ export async function Navbar({ locale }: { locale: string }) {
 
   return (
     <header className="fixed inset-x-0 top-0 z-40 border-b border-border-default bg-bg-elevated/95 backdrop-blur supports-[backdrop-filter]:bg-bg-elevated/85">
-      <div className="relative mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
+      <div className="relative mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
         <Link
           href={`/${locale}`}
           aria-label={isAr ? 'لقطة - الصفحة الرئيسية' : 'Lakta - Home page'}

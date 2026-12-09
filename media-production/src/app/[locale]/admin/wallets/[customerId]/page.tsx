@@ -37,7 +37,7 @@ export default async function AdminCustomerWalletPage({
         <EmptyState title={t('none')} />
       ) : (
         <>
-          <div className="flex flex-wrap items-end justify-between gap-3 rounded-2xl border border-border-default bg-bg-elevated p-5">
+          <div className="flex flex-wrap items-end justify-between gap-3 rounded-2xl border border-border-default bg-bg-elevated shadow-card p-5">
             <div className="min-w-0">
               <p className="truncate font-bold text-text-primary">{name}</p>
               {wallet.customerEmail && (

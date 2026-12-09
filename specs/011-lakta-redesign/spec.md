@@ -20,3 +20,14 @@ AI-authored. The one change in a booking file: `booking-page-view.tsx`, a `min-h
 ## Not done on purpose
 
 The mock-up's film strip and 3D clapperboard, and "free consultation" (the site has no such flow). The wordmark is set in the site's display font, not the logo image (no transparent logo exists).
+
+## Part 2 (2026-12-09): signed-in and admin pages
+
+Look only again: the diffs of the booking, checkout, wallet and admin component files are the added class `shadow-card` and nothing else (checked line by line). Two pages changed more, in markup only: `bookings/page.tsx` and `wallet/page.tsx` (title block is the new `ui/page-heading.tsx`; the balance is a violet card with white text). Both are booking or wallet files under Principle I: no logic, query or text changed.
+
+- **Weights:** the text face now loads 700 (it stopped at 600, so bold was faked); `--font-weight-bold` 700, `--font-weight-extrabold` 800 (real in the display face).
+- **Cards:** soft shadow (`shadow-card`, `shadow-lift` tokens) on every white card; the admin section tabs are pills like the bar; `PageHeading` gives every page the same title and violet rule.
+- **Bar fix found by the preview:** signed in, the desktop bar wrapped its words onto two lines (links, "Book now"). Now `whitespace-nowrap`, tighter pills, and the bar and footer are `max-w-7xl`.
+- **How it was looked at:** a temporary Turbopack alias (`PREVIEW_MOCK=1`) swapped the session and eight data functions for made-up data, then it was deleted (`next.config.ts` is unchanged in git). One list, "customers with a balance" on the top-ups page, still came from the real database (a read); nothing was written.
+- **Checked:** the bookings, wallet, review queue, dashboard, top-ups, refunds, checkout, upload and submitted pages, in Arabic at 390 and 1440 px (English on bookings and wallet): no sideways scroll, no console error, axe clean. 1077 tests, type check, `cf:build` (Worker 1941 KiB gzip).
+- **Not looked at:** the cancel page, the admin booking page, the admin customer-wallet page (their data was not mocked; they only took the shadow class), and everything with real data and a real Google session.

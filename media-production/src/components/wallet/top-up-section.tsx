@@ -56,7 +56,7 @@ export function TopUpSection({
             steps={[t('step-send'), t('step-screenshot'), t('step-upload')]}
           />
 
-          <div className="rounded-3xl border border-border-default bg-bg-elevated p-5 sm:p-6">
+          <div className="rounded-3xl border border-border-default bg-bg-elevated shadow-card p-5 sm:p-6">
             <TopUpForm
               locale={locale}
               labels={{

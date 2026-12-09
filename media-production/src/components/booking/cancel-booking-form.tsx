@@ -98,7 +98,7 @@ export function CancelBookingForm({
             value={instapayDestination}
             onChange={(e) => setInstapayDestination(e.target.value)}
             placeholder={isAr ? '01xxxxxxxxx أو username' : '01xxxxxxxxx or username'}
-            className="w-full rounded-lg border border-border-default bg-bg-elevated px-4 py-2.5 text-text-primary placeholder:text-text-muted focus:border-accent-violet focus:outline-none"
+            className="w-full rounded-lg border border-border-default bg-bg-elevated shadow-card px-4 py-2.5 text-text-primary placeholder:text-text-muted focus:border-accent-violet focus:outline-none"
             dir="ltr"
           />
           <p className="mt-1 text-xs text-text-muted">
@@ -117,7 +117,7 @@ export function CancelBookingForm({
           onChange={(e) => setReason(e.target.value)}
           placeholder={isAr ? 'سبب الإلغاء لمساعدتنا في تحسين خدماتنا' : 'Tell us why you are cancelling...'}
           rows={3}
-          className="w-full rounded-lg border border-border-default bg-bg-elevated px-4 py-2 text-text-primary placeholder:text-text-muted focus:border-accent-violet focus:outline-none"
+          className="w-full rounded-lg border border-border-default bg-bg-elevated shadow-card px-4 py-2 text-text-primary placeholder:text-text-muted focus:border-accent-violet focus:outline-none"
         />
       </div>
 

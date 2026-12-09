@@ -28,7 +28,7 @@ export function HistoryList({
           {t('empty')}
         </p>
       ) : (
-        <ol className="divide-y divide-border-subtle rounded-3xl border border-border-default bg-bg-elevated">
+        <ol className="divide-y divide-border-subtle rounded-3xl border border-border-default bg-bg-elevated shadow-card">
           {history.map((entry) => {
             const added = entry.amountEgp > 0;
             return (

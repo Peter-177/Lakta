@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { DateTime } from 'luxon';
+import { PageHeading } from '@/components/ui/page-heading';
 import { StatusBadge } from '@/components/ui/status-badge/StatusBadge';
 import { describeSession, formatHours } from '@/components/booking/session-list';
 import { totalHours, type TimeRange } from '@/lib/booking/sessions';
@@ -90,17 +91,17 @@ export function AdminShell({
     <main className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-8 sm:px-6">
       <nav
         aria-label={isAr ? 'أقسام الإدارة' : 'Admin sections'}
-        className="flex gap-1 overflow-x-auto border-b border-border-default"
+        className="flex flex-wrap gap-2"
       >
         {tabs.map((tab) => (
           <Link
             key={tab.key}
             href={tab.href}
             aria-current={tab.key === active ? 'page' : undefined}
-            className={`-mb-px inline-flex min-h-11 shrink-0 items-center border-b-2 px-4 text-sm font-semibold transition-colors ${
+            className={`inline-flex min-h-11 shrink-0 items-center rounded-full border px-4 text-sm font-semibold transition-colors ${
               tab.key === active
-                ? 'border-accent-violet text-text-primary'
-                : 'border-transparent text-text-secondary hover:text-text-primary'
+                ? 'border-brand-indigo bg-brand-indigo text-text-inverse'
+                : 'border-border-default bg-bg-elevated text-text-primary hover:border-accent-violet hover:text-accent-purple'
             }`}
           >
             {tab.label}
@@ -108,10 +109,7 @@ export function AdminShell({
         ))}
       </nav>
 
-      <header className="flex flex-col gap-1">
-        <h1 className="text-2xl font-extrabold tracking-tight text-text-primary sm:text-3xl">{title}</h1>
-        {description && <p className="max-w-prose text-sm text-text-secondary">{description}</p>}
-      </header>
+      <PageHeading title={title} description={description} />
 
       {children}
     </main>
@@ -204,4 +202,4 @@ export function BookingRow({
 }
 
 export const bookingListClass =
-  'divide-y divide-border-subtle overflow-hidden rounded-2xl border border-border-default bg-bg-elevated';
+  'divide-y divide-border-subtle overflow-hidden rounded-2xl border border-border-default bg-bg-elevated shadow-card';

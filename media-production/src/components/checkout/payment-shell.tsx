@@ -34,7 +34,7 @@ function PaymentSteps({ current, locale }: { current: 1 | 2 | 3; locale: Locale 
 export function BookingSummary({ booking, locale }: { booking: BookingForCheckout; locale: Locale }) {
   const isAr = locale === 'ar';
   return (
-    <section className="flex flex-col gap-4 rounded-3xl border border-border-default bg-bg-elevated p-5">
+    <section className="flex flex-col gap-4 rounded-3xl border border-border-default bg-bg-elevated shadow-card p-5">
       <h2 className="text-base font-bold text-text-primary">{isAr ? 'ملخص الحجز' : 'Booking summary'}</h2>
       {booking.referenceCode && (
         <div className="flex items-center justify-between gap-3 rounded-2xl border border-border-subtle bg-bg-base/80 px-4 py-3">

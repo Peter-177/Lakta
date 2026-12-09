@@ -34,7 +34,7 @@ const primary =
 const secondary =
   'btn btn-secondary';
 const field =
-  'w-full rounded-lg border border-border-default bg-bg-elevated px-4 py-2.5 text-text-primary focus:border-accent-violet focus:outline-none';
+  'w-full rounded-lg border border-border-default bg-bg-elevated shadow-card px-4 py-2.5 text-text-primary focus:border-accent-violet focus:outline-none';
 
 /** The decision on one request. Money is added only from the confirmation step. */
 export function TopUpActions({

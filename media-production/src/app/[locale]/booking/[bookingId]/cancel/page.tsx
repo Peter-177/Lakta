@@ -56,7 +56,7 @@ export default async function CancelBookingPage({
       </h1>
 
       {/* Slot info */}
-      <div className="mb-6 rounded-xl border border-border-default bg-bg-elevated p-5">
+      <div className="mb-6 rounded-xl border border-border-default bg-bg-elevated shadow-card p-5">
         <p className="mb-2 text-xs text-text-muted">
           {isAr ? 'سيتم إلغاء كل مواعيد الطلب' : 'Every session in this order will be cancelled'}
         </p>

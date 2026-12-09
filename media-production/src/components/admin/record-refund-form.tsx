@@ -115,7 +115,7 @@ export function RecordRefundForm({
             setReference(e.target.value);
             if (error === 'REFERENCE_REQUIRED') setError(null);
           }}
-          className="w-full rounded-lg border border-border-default bg-bg-elevated px-4 py-2.5 font-mono text-text-primary focus:border-accent-violet focus:outline-none"
+          className="w-full rounded-lg border border-border-default bg-bg-elevated shadow-card px-4 py-2.5 font-mono text-text-primary focus:border-accent-violet focus:outline-none"
         />
       </div>
 

@@ -71,10 +71,10 @@
   --radius-3xl:  1.75rem;
   --radius-full: 9999px;
 
-  /* The text face loads up to 600; headings use the display face, which is variable, so
-     they can go to 800 with font-black. */
-  --font-weight-bold: 600;
-  --font-weight-extrabold: 600;
+  /* The text face loads up to 700 and the display face is variable, so these are real weights
+     (no faux bold). 800 exists only in the display face: use it on headings. */
+  --font-weight-bold: 700;
+  --font-weight-extrabold: 800;
   --font-weight-black: 800;
 
   --shadow-card: 0 1px 2px rgb(67 45 142 / 0.06), 0 8px 24px -12px rgb(67 45 142 / 0.18);

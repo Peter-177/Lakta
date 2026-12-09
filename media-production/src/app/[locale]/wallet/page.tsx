@@ -5,6 +5,7 @@ import { getTranslations } from 'next-intl/server';
 import { getMyWallet } from '@/lib/wallet/get-my-wallet';
 import { walletEnabled } from '@/lib/wallet/enabled';
 import { formatEgp } from '@/components/booking/session-list';
+import { PageHeading } from '@/components/ui/page-heading';
 import { TopUpSection } from '@/components/wallet/top-up-section';
 import { HistoryList } from '@/components/wallet/history-list';
 import { findStudio } from '@/lib/db/queries';
@@ -54,10 +55,7 @@ export default async function WalletPage({ params }: { params: Promise<{ locale:
 
   return (
     <main className="mx-auto flex w-full max-w-lg flex-col gap-5 px-4 py-8 sm:px-6">
-      <header className="flex flex-col gap-1">
-        <h1 className="text-2xl font-extrabold text-text-primary sm:text-3xl">{t('title')}</h1>
-        <p className="text-sm text-text-secondary">{t('intro')}</p>
-      </header>
+      <PageHeading title={t('title')} description={t('intro')} />
 
       {!wallet.ok ? (
         // A balance that cannot be read is never shown as zero.
@@ -66,16 +64,17 @@ export default async function WalletPage({ params }: { params: Promise<{ locale:
         </p>
       ) : (
         <>
-          <section className="rounded-3xl border border-accent-violet/50 bg-accent-violet/10 p-6 text-center">
-            <p className="text-sm font-medium text-text-secondary">{t('balance-label')}</p>
-            <p className="mt-1 text-4xl font-extrabold text-text-primary">
+          <section className="relative overflow-hidden rounded-3xl bg-brand-gradient p-6 text-center text-white shadow-lift">
+            <div aria-hidden="true" className="pointer-events-none absolute -end-12 -top-12 h-40 w-40 rounded-full bg-white/10 blur-2xl" />
+            <p className="relative text-sm font-medium text-white/85">{t('balance-label')}</p>
+            <p className="relative mt-1 font-heading text-4xl font-black">
               {formatEgp(wallet.balanceEgp, safeLocale)}
             </p>
             {/* The form below is long: this leads past it. */}
             {wallet.history.length > 0 && (
               <a
                 href="#wallet-history"
-                className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-accent-violet hover:underline"
+                className="relative mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-white underline-offset-4 hover:underline"
               >
                 {tHistory('see')}
               </a>

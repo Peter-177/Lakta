@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { getCustomerBookings, type CustomerBooking } from '@/lib/booking/get-customer-bookings';
 import { canCancel, groupBookings } from '@/lib/booking/group-bookings';
 import { totalHours } from '@/lib/booking/sessions';
+import { PageHeading } from '@/components/ui/page-heading';
 import { StatusBadge } from '@/components/ui/status-badge/StatusBadge';
 import { SessionList, formatEgp, formatHours } from '@/components/booking/session-list';
 import { describeReturn } from '@/components/booking/cancellation-amounts';
@@ -78,14 +79,13 @@ export default async function CustomerBookingsPage({
 
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-col gap-8 px-4 py-8 sm:px-6 sm:py-10">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-extrabold tracking-tight text-text-primary sm:text-3xl">{t('list.title')}</h1>
+      <PageHeading title={t('list.title')}>
         {bookings.length > 0 && (
           <Link href={`/${locale}/book`} className={secondaryButton}>
             {isAr ? '+ احجز ميعاد جديد' : '+ New booking'}
           </Link>
         )}
-      </header>
+      </PageHeading>
 
       {bookings.length === 0 && (
         <div className="flex flex-col items-center gap-4 rounded-3xl border border-dashed border-border-default bg-bg-elevated/60 px-6 py-14 text-center">

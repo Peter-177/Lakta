@@ -23,7 +23,7 @@ export default async function SignInPage({
 
   return (
     <main className="flex min-h-[calc(100vh-4rem)] items-center justify-center p-4">
-      <div className="flex w-full max-w-sm flex-col gap-5 rounded-2xl border border-border-default bg-bg-elevated p-6">
+      <div className="flex w-full max-w-sm flex-col gap-5 rounded-2xl border border-border-default bg-bg-elevated shadow-card p-6">
         <div className="flex flex-col gap-2 text-center">
           <h1 className="text-2xl font-bold text-text-primary">
             {isAr ? 'تسجيل الدخول' : 'Sign in'}

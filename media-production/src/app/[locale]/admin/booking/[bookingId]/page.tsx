@@ -78,7 +78,7 @@ export default async function AdminBookingDetailPage({
       ? isAr ? 'في انتظار أن يرفع العميل الإيصال.' : 'Waiting for the customer to upload a receipt.'
       : isAr ? 'لا يوجد إيصال حالي لهذا الحجز.' : 'This booking has no current receipt.';
 
-  const cardClass = 'rounded-2xl border border-border-default bg-bg-elevated p-5';
+  const cardClass = 'rounded-2xl border border-border-default bg-bg-elevated shadow-card p-5';
 
   return (
     <AdminShell locale={safeLocale} active="queue" title={booking.customerName ?? (isAr ? 'بدون اسم' : 'No name')}>
