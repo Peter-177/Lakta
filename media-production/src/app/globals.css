@@ -7,39 +7,41 @@
 }
 
 @theme {
-  /* The 60/30/10 light theme (specs/008, amendments 2026-11-26 and 2026-12-01). */
+  /* The Lakta palette, taken from the owner's design (2026-12-09): lavender-white ground,
+     navy ink, and one violet that runs from magenta-violet to indigo. */
 
-  /* === 60% — warm off-white background === */
-  --color-bg-base: #F7F6F4;
-
-  /* === 30% — white cards, stone surfaces, navy-ink text === */
+  /* === Grounds === */
+  --color-bg-base: #F8F7FE;
   --color-bg-elevated: #FFFFFF;
   --color-bg-overlay: #FFFFFF;
-  --color-bg-subtle: #F1EFEC;
-  --color-bg-surface: #EFEDE9;
+  --color-bg-subtle: #F2EEFC;
+  --color-bg-surface: #EDE4FA;
 
   /* The neutral scale runs light to dark: 900 is the lightest fill. */
-  --color-neutral-900: #EFEDE9;
-  --color-neutral-800: #E7E4DF;
-  --color-neutral-700: #DCD8D2;
-  --color-neutral-600: #C9C4BC;
-  --color-neutral-500: #77727C;
-  --color-neutral-400: #605B66;
-  --color-neutral-300: #504B57;
-  --color-neutral-200: #3B3743;
-  --color-neutral-100: #292631;
-  --color-neutral-50:  #1A1822;
+  --color-neutral-900: #EDE9F8;
+  --color-neutral-800: #E4DEF3;
+  --color-neutral-700: #D6CFE9;
+  --color-neutral-600: #C3BADB;
+  --color-neutral-500: #77708F;
+  --color-neutral-400: #5F5878;
+  --color-neutral-300: #4E4868;
+  --color-neutral-200: #3A3556;
+  --color-neutral-100: #26234A;
+  --color-neutral-50:  #14123A;
 
-  /* === 10% — the logo's violet, the only accent === */
-  --color-accent-violet:  #6D28D9;
-  --color-accent-purple:  #5B21B6;
-  --color-accent-magenta: #6D28D9;
-  --color-accent-indigo:  #6D28D9;
-  --color-accent-rose:    #6D28D9;
-  --color-cta-hover:      #5B21B6;
+  /* === The accent: violet. Solid for text and borders, the gradient for filled buttons === */
+  --color-accent-violet:  #5A2D9C;
+  --color-accent-purple:  #432D8E;
+  --color-accent-magenta: #5A2D9C;
+  --color-accent-indigo:  #5A2D9C;
+  --color-accent-rose:    #5A2D9C;
+  --color-cta-hover:      #432D8E;
+  --color-brand-magenta:  #9428B2;
+  --color-brand-indigo:   #432D8E;
 
-  /* The ground the logo is drawn on: one dark panel on the home page. */
-  --color-brand-night: #130C2B;
+  /* Navy: the footer and the dark panels. Red is the dot of the logo, never a UI colour. */
+  --color-brand-night: #0B1146;
+  --color-brand-red:   #F2152B;
 
   /* === Semantic: red is only for errors === */
   --color-success:  #046C4E;
@@ -48,34 +50,51 @@
   --color-info:     #1D4ED8;
 
   /* === Text === */
-  --color-text-primary:   #1C1A26;
-  --color-text-secondary: #4B4756;
-  --color-text-muted:     #65606E;
-  --color-text-disabled:  #AFAAB5;
+  --color-text-primary:   #0B1240;
+  --color-text-secondary: #3F3D5E;
+  --color-text-muted:     #5D5A78;
+  --color-text-disabled:  #AFAAC5;
   --color-text-inverse:   #FFFFFF;
 
   /* === Border === */
-  --color-border-default: #E1DED8;
-  --color-border-subtle:  #EBE9E4;
-  --color-border-strong:  #CAC5BD;
-  --color-border-accent:  #6D28D9;
+  --color-border-default: #E0DAF0;
+  --color-border-subtle:  #EBE7F6;
+  --color-border-strong:  #CBC3E0;
+  --color-border-accent:  #5A2D9C;
 
-  /* === One radius family === */
-  --radius-sm:   0.375rem;
-  --radius-md:   0.5rem;
-  --radius-lg:   0.625rem;
-  --radius-xl:   0.75rem;
-  --radius-2xl:  0.875rem;
-  --radius-3xl:  1.125rem;
+  /* === Radius: softer than before, as in the design's cards === */
+  --radius-sm:   0.5rem;
+  --radius-md:   0.625rem;
+  --radius-lg:   0.75rem;
+  --radius-xl:   1rem;
+  --radius-2xl:  1.25rem;
+  --radius-3xl:  1.75rem;
   --radius-full: 9999px;
 
-  /* Headings carry weight by size, not by heavy faces. 600 is the heaviest loaded. */
+  /* The text face loads up to 600; headings use the display face, which is variable, so
+     they can go to 800 with font-black. */
   --font-weight-bold: 600;
   --font-weight-extrabold: 600;
+  --font-weight-black: 800;
+
+  --shadow-card: 0 1px 2px rgb(67 45 142 / 0.06), 0 8px 24px -12px rgb(67 45 142 / 0.18);
+  --shadow-lift: 0 2px 4px rgb(67 45 142 / 0.08), 0 18px 36px -14px rgb(67 45 142 / 0.28);
 }
 
 :root {
   color-scheme: light;
+}
+
+/* The violet of the design: magenta-violet into indigo. */
+@utility bg-brand-gradient {
+  background-color: var(--color-brand-indigo);
+  background-image: linear-gradient(100deg, var(--color-brand-magenta), var(--color-brand-indigo));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 }
 
 @layer base {
@@ -143,12 +162,14 @@
   }
 
   .btn-primary {
-    background-color: var(--color-accent-violet);
+    background-color: var(--color-brand-indigo);
+    background-image: linear-gradient(100deg, var(--color-brand-magenta), var(--color-brand-indigo));
     color: var(--color-text-inverse);
+    box-shadow: 0 6px 16px -8px rgb(67 45 142 / 0.7);
   }
 
   .btn-primary:hover:not(:disabled) {
-    background-color: var(--color-cta-hover);
+    background-image: linear-gradient(100deg, #7E1F99, #36247A);
   }
 
   .btn-secondary {

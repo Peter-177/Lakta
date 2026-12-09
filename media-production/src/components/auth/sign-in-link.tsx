@@ -10,7 +10,7 @@ export function SignInLink({ locale, label }: { locale: string; label: string })
     pathname && !pathname.endsWith('/sign-in') ? `?redirect_url=${encodeURIComponent(pathname)}` : '';
 
   return (
-    <Link href={`/${locale}/sign-in${back}`} prefetch={false} className="btn btn-primary">
+    <Link href={`/${locale}/sign-in${back}`} prefetch={false} className="btn btn-secondary">
       {label}
     </Link>
   );

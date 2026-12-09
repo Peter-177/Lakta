@@ -2,6 +2,7 @@ import { NextIntlClientProvider } from 'next-intl';
 import { getMessages, getTranslations } from 'next-intl/server';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { Footer } from '@/components/ui/footer';
 import { Navbar } from '@/components/ui/navbar';
 import { seoLocale } from '@/lib/seo/metadata';
 
@@ -31,7 +32,8 @@ export default async function LocaleLayout(props: LayoutProps<'/[locale]'>) {
   return (
     <NextIntlClientProvider messages={messages}>
       <Navbar locale={locale} />
-      <div className="pt-14">{props.children}</div>
+      <div className="flex-1 pt-16">{props.children}</div>
+      <Footer locale={locale} />
     </NextIntlClientProvider>
   );
 }

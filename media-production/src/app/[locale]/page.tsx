@@ -1,7 +1,7 @@
 import { currentUser } from '@/lib/auth/session';
-import Image from 'next/image';
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
+import { About, ContactBand, Hero, Pricing, Services, WhyUs, Works } from '@/components/home/sections';
 import { FactStrip, studioFacts } from '@/components/studio/studio-facts';
 import { Chevron } from '@/components/ui/booking-calendar/calendar-format';
 import { requireAdmin } from '@/lib/auth/require-admin';
@@ -52,55 +52,22 @@ export default async function HomePage(props: PageProps<'/[locale]'>) {
   const facts = studioFacts(safeLocale);
 
   return (
-    <main className="min-h-[calc(100vh-3.5rem)]">
+    <main className="min-h-[calc(100vh-4rem)]">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(schema) }} />
-      <div className="mx-auto flex w-full max-w-5xl flex-col gap-10 px-4 py-10 sm:gap-12 sm:px-6 sm:py-14">
-        <section className="grid items-center gap-10 lg:grid-cols-[7fr_5fr] lg:gap-14">
-          <div className="flex flex-col items-start gap-5">
-            {user && (
-              <p className="text-base font-medium text-text-secondary">
-                {isAr ? `أهلاً، ${firstName ?? ''}` : `Welcome, ${firstName ?? ''}`}
-              </p>
-            )}
-            <h1 className="text-[2rem] font-bold text-text-primary sm:text-[2.75rem]">
-              {isAr
-                ? 'استوديو تصوير حصص للمدرسين ومونتاجها، بالساعة، في الإسكندرية'
-                : 'A studio where teachers film their lessons, with editing, by the hour in Alexandria'}
-            </h1>
-            <p className="max-w-[46ch] text-lg text-text-secondary">
-              {isAr
-                ? 'تعالى اشرح وصوّر حصتك، والمونتاج علينا. اختار مواعيدك أونلاين وأكّد الحجز بعربون عبر إنستاباي.'
-                : 'Come teach and film your lesson, and we edit it. Pick your times online, then confirm with an InstaPay deposit.'}
-            </p>
-            <div className="mt-1 flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
-              <Link href={`/${locale}/book`} className="btn btn-primary min-h-12 px-7 text-base">
-                {isAr ? 'احجز جلسة' : 'Book a session'}
-              </Link>
-              <Link href={`/${locale}/studio`} className="btn btn-secondary min-h-12 px-6 text-base">
-                {isAr ? 'معلومات الاستوديو' : 'Studio info'}
-              </Link>
-            </div>
-          </div>
-
-          {/* The logo on its own ground, framed like the viewfinder drawn in it. */}
-          <div className="relative hidden aspect-square rounded-3xl bg-brand-night p-14 lg:block">
-            <span aria-hidden="true" className="absolute start-6 top-6 h-10 w-10 rounded-ss-lg border-s-2 border-t-2 border-white/60" />
-            <span aria-hidden="true" className="absolute end-6 top-6 h-10 w-10 rounded-se-lg border-e-2 border-t-2 border-white/60" />
-            <span aria-hidden="true" className="absolute bottom-6 start-6 h-10 w-10 rounded-es-lg border-b-2 border-s-2 border-white/60" />
-            <span aria-hidden="true" className="absolute bottom-6 end-6 h-10 w-10 rounded-ee-lg border-b-2 border-e-2 border-white/60" />
-            <Image
-              src="/logo.jpg"
-              alt={isAr ? 'لوجو لقطة للإنتاج الإعلامي' : 'Lakta Media Production logo'}
-              width={320}
-              height={320}
-              loading="eager"
-              className="h-full w-full rounded-full object-cover"
-            />
-          </div>
-        </section>
-
+      <Hero
+        isAr={isAr}
+        locale={locale}
+        greeting={user ? (isAr ? `أهلاً، ${firstName ?? ''}` : `Welcome, ${firstName ?? ''}`) : undefined}
+      />
+      <Services isAr={isAr} />
+      <About isAr={isAr} />
+      <Works isAr={isAr} />
+      <WhyUs isAr={isAr} />
+      <Pricing isAr={isAr}>
         <FactStrip facts={[facts.price, facts.deposit, facts.hours]} />
+      </Pricing>
 
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-10 px-4 pb-4 sm:px-6">
         <section aria-label={isAr ? 'حسابك' : 'Your account'}>
           <ul className={`grid gap-3 ${showWallet ? 'sm:grid-cols-2' : ''}`}>
             <PageRow
@@ -153,6 +120,8 @@ export default async function HomePage(props: PageProps<'/[locale]'>) {
           </section>
         )}
       </div>
+
+      <ContactBand isAr={isAr} locale={locale} />
     </main>
   );
 }
@@ -174,7 +143,7 @@ function PageRow({
     <li>
       <Link
         href={href}
-        className="group flex h-full items-center gap-4 rounded-2xl border border-border-default bg-bg-elevated px-5 py-4 transition-colors hover:border-accent-violet"
+        className="group flex h-full items-center gap-4 rounded-2xl border border-border-default bg-bg-elevated px-5 py-4 shadow-[var(--shadow-card)] transition-[border-color,box-shadow] hover:border-accent-violet hover:shadow-[var(--shadow-lift)]"
       >
         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6 shrink-0 text-accent-violet">
           <path d={ICON_PATHS[icon]} />

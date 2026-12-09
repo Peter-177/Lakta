@@ -47,7 +47,7 @@ export async function BookingPageView({ locale, studioId }: { locale: 'ar' | 'en
 
   return (
     // overflow-clip (not hidden) lets the selection bar stay sticky.
-    <main className="relative min-h-[calc(100vh-3.5rem)] overflow-clip bg-bg-base">
+    <main className="relative min-h-[calc(100vh-4rem)] overflow-clip bg-bg-base">
 
       <div className="mx-auto flex w-full max-w-5xl flex-col gap-8 px-4 py-8 sm:px-6 sm:py-12">
         <header className="flex flex-col gap-5">

@@ -2,7 +2,7 @@
 
 Studio booking site, Arabic (RTL) and English. App in `media-production/` (Next.js 16, Clerk, Supabase, Resend). Specs in `specs/`.
 
-**Last updated**: 2026-12-05. This file can be behind: check `git log` before relying on it. Update it at the end of each block of work.
+**Last updated**: 2026-12-09. This file can be behind: check `git log` before relying on it. Update it at the end of each block of work.
 
 ## ملخص بالعربي
 
@@ -15,6 +15,8 @@ Studio booking site, Arabic (RTL) and English. App in `media-production/` (Next.
 - **حالات التزامن:** مفيش حجز مزدوج ولا رصيد غلط في أي اختبار. اتثبتت 3 ثغرات و**اتصلحوا كلهم في الكود**، و`014` اتطبّقت على Supabase (فحص 2026-12-05).
 
 ## Where work stopped
+
+**Redesign from the owner's mock-up (feature 011, 2026-12-09): built on branch `011-lakta-redesign`, NOT pushed, not merged.** Look only (plan and checks: `specs/011-lakta-redesign/spec.md`). New palette, bar, footer and home page on every page, `react-icons`, the `ui-ux-pro-max` skill installed. Checked: 1075 tests, type check, translations, `cf:build`, the home page in both languages at 390/768/1440 px, axe clean. **Not checked:** signed-in and admin pages in the new look, a real phone. The photos are cut from the mock-up (small): the owner should send originals. Contact icons appear only when the `NEXT_PUBLIC_*_URL` variables are set.
 
 **Google-only sign-in through Supabase Auth, Clerk removed (feature 010, 2026-12-08): built and committed locally, NOT pushed.** The live site still runs Clerk. Plan and the owner's steps: `specs/010-google-only-auth/spec.md` (do them **before** the push, or nobody can sign in). Checked: 1075 tests, type check, translations, `cf:build` (Worker 1.9 MiB gzip); on the dev server and the built Worker, public pages answer 200 with no redirect, private pages send a visitor away with no private text, and the one button reaches Google. **Not checked: a completed sign-in** (needs the redirect URL in Supabase), so no signed-in or admin page has been seen; the remote `public_access.sql` run (the Supabase tool did not connect). AI-authored; security review needed. Google's page opened normally for the project's client (no error). Admin: after the first sign-in set `app_metadata.role` (SQL in the spec); it counts on the next page load.
 
