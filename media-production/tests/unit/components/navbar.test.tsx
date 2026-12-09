@@ -4,10 +4,12 @@ import { render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { Navbar } from '@/components/ui/navbar/Navbar';
 
-const session = vi.hoisted(() => ({ signedIn: false, path: '/en/studio' }));
+const session = vi.hoisted(() => ({ signedIn: false, admin: false, path: '/en/studio' }));
 
 vi.mock('@/lib/auth/session', () => ({
-  currentUser: async () => (session.signedIn ? { id: 'customer_1' } : null),
+  currentUser: async () =>
+    session.signedIn ? { id: 'customer_1', publicMetadata: session.admin ? { role: 'admin' } : {} } : null,
+  auth: async () => ({ userId: session.signedIn ? 'customer_1' : null }),
 }));
 vi.mock('@/lib/auth/actions', () => ({ signOut: vi.fn() }));
 vi.mock('next/navigation', () => ({ usePathname: () => session.path }));
@@ -18,6 +20,7 @@ const show = async (locale: string) => render(await Navbar({ locale }));
 
 beforeEach(() => {
   session.signedIn = false;
+  session.admin = false;
   session.path = '/en/studio';
   vi.stubEnv('WALLET_ENABLED', 'true');
 });
@@ -54,5 +57,23 @@ describe('Navbar', () => {
     session.signedIn = true;
     await show(locale);
     expect(screen.getByRole('link', { name })).toHaveAttribute('href', `/${locale}/wallet`);
+  });
+
+  it.each([
+    ['en', 'Admin'],
+    ['ar', 'الإدارة'],
+  ])('links an admin to the admin pages (%s)', async (locale, name) => {
+    session.signedIn = true;
+    session.admin = true;
+    await show(locale);
+    expect(screen.getAllByRole('link', { name })[0]).toHaveAttribute('href', `/${locale}/admin`);
+  });
+
+  it('shows no admin link to a customer or a visitor', async () => {
+    await show('en');
+    expect(screen.queryByRole('link', { name: 'Admin' })).not.toBeInTheDocument();
+    session.signedIn = true;
+    await show('en');
+    expect(screen.queryByRole('link', { name: 'Admin' })).not.toBeInTheDocument();
   });
 });

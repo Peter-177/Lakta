@@ -1,10 +1,11 @@
 import { Suspense } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { LuCalendarCheck, LuWallet } from 'react-icons/lu';
+import { LuCalendarCheck, LuLayoutDashboard, LuWallet } from 'react-icons/lu';
 import { SignInLink } from '@/components/auth/sign-in-link';
 import { LanguageSwitcher } from '@/components/ui/language-switcher';
 import { signOut } from '@/lib/auth/actions';
+import { requireAdmin } from '@/lib/auth/require-admin';
 import { currentUser } from '@/lib/auth/session';
 import { walletEnabled } from '@/lib/wallet/enabled';
 import { DesktopLinks, MobileMenu, type NavLink } from './nav-links';
@@ -27,6 +28,8 @@ export async function Navbar({ locale }: { locale: string }) {
   const user = await currentUser();
   const isAr = locale === 'ar';
   const showWallet = Boolean(user) && walletEnabled();
+  // Only decides whether the link is shown; every admin page checks the role again itself.
+  const isAdmin = user ? (await requireAdmin()).ok : false;
 
   const bookLink = (
     <Link href={`/${locale}/book`} className="btn btn-primary whitespace-nowrap px-4">
@@ -40,6 +43,15 @@ export async function Navbar({ locale }: { locale: string }) {
     <>
       {user ? (
         <>
+          {isAdmin && (
+            <Link
+              href={`/${locale}/admin`}
+              className="btn btn-secondary whitespace-nowrap border-accent-violet px-3.5 text-accent-purple"
+            >
+              <LuLayoutDashboard aria-hidden="true" className="h-4 w-4" />
+              {isAr ? 'الإدارة' : 'Admin'}
+            </Link>
+          )}
           <Link href={`/${locale}/bookings`} className="btn btn-secondary whitespace-nowrap px-3.5">
             {isAr ? 'حجوزاتي' : 'My Bookings'}
           </Link>
