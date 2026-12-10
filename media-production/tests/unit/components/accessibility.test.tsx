@@ -185,7 +185,6 @@ describe('Accessibility (axe-core) — T812', () => {
         onReject={async () => {}}
         isConfirming={false}
         isRejecting={false}
-        locale="en"
         labels={modalLabels}
       />
     );

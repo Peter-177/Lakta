@@ -159,7 +159,6 @@ export function AdminBookingActions({
         onReject={handleReject}
         isConfirming={isConfirming}
         isRejecting={isRejecting}
-        locale={locale}
         labels={labels}
       />
     </div>

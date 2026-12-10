@@ -38,7 +38,6 @@ function makeProps(overrides = {}) {
     onReject: vi.fn().mockResolvedValue(undefined),
     isConfirming: false,
     isRejecting: false,
-    locale: 'en' as const,
     labels,
     ...overrides,
   };

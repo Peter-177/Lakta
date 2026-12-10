@@ -30,7 +30,6 @@ interface AdminActionModalProps {
   onReject: (reason: string) => Promise<void>;
   isConfirming: boolean;
   isRejecting: boolean;
-  locale: 'ar' | 'en';
   labels: AdminActionModalLabels;
 }
 
@@ -47,21 +46,17 @@ export function AdminActionModal({
   onReject,
   isConfirming,
   isRejecting,
-  locale,
   labels,
 }: AdminActionModalProps) {
   const [reason, setReason] = useState('');
   const [showReasonError, setShowReasonError] = useState(false);
-  const [mode, setMode] = useState<'confirm' | 'reject' | null>(null);
 
   if (!isOpen) return null;
 
   const busy = isConfirming || isRejecting;
 
   const handleConfirm = async () => {
-    setMode('confirm');
     await onConfirm();
-    setMode(null);
   };
 
   const handleReject = async () => {
@@ -69,9 +64,7 @@ export function AdminActionModal({
       setShowReasonError(true);
       return;
     }
-    setMode('reject');
     await onReject(reason.trim());
-    setMode(null);
     setReason('');
     setShowReasonError(false);
   };
@@ -80,7 +73,6 @@ export function AdminActionModal({
     if (busy) return;
     setReason('');
     setShowReasonError(false);
-    setMode(null);
     onClose();
   };
 
