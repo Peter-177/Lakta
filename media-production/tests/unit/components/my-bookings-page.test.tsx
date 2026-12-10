@@ -17,7 +17,6 @@ function booking(id: string, status: string, day: number, over: Partial<Customer
   return {
     id,
     status,
-    referenceCode: `LK-${id}`,
     slotStartUtc: startUtc,
     sessions: [{ startUtc, endUtc }],
     depositAmountEgp: 200,

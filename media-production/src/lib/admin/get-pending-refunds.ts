@@ -6,7 +6,6 @@ import { listPendingRefunds } from '@/lib/db/queries';
 export interface PendingRefund {
   id: string;
   bookingId: string;
-  referenceCode: string | null;
   customerName: string | null;
   customerPhone: string | null;
   amountEgp: number;
@@ -27,7 +26,6 @@ export async function getPendingRefunds(): Promise<GetPendingRefundsResult> {
     const refunds: PendingRefund[] = (await listPendingRefunds()).map((r) => ({
       id: r.id,
       bookingId: r.booking_id,
-      referenceCode: r.reference_code,
       customerName: r.customer_name,
       customerPhone: r.customer_phone,
       amountEgp: r.amount_egp,

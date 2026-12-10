@@ -190,9 +190,9 @@ const entry = (
 /** One of each kind, newest first. */
 const HISTORY: HistoryEntry[] = [
   entry({ id: 'e5', type: 'pay_back', amountEgp: -300, balanceAfterEgp: 100, reason: 'You asked for it back' }),
-  entry({ id: 'e4', type: 'booking_payment', amountEgp: -600, balanceAfterEgp: 400, booking: { id: SECOND, referenceCode: 'LK-SECOND' } }),
-  entry({ id: 'e3', type: 'cancellation_return', amountEgp: 400, balanceAfterEgp: 1000, booking: { id: FIRST, referenceCode: 'LK-FIRST' } }),
-  entry({ id: 'e2', type: 'booking_payment', amountEgp: -400, balanceAfterEgp: 600, booking: { id: FIRST, referenceCode: 'LK-FIRST' } }),
+  entry({ id: 'e4', type: 'booking_payment', amountEgp: -600, balanceAfterEgp: 400, booking: { id: SECOND } }),
+  entry({ id: 'e3', type: 'cancellation_return', amountEgp: 400, balanceAfterEgp: 1000, booking: { id: FIRST } }),
+  entry({ id: 'e2', type: 'booking_payment', amountEgp: -400, balanceAfterEgp: 600, booking: { id: FIRST } }),
   entry({ id: 'e1', type: 'top_up', amountEgp: 1000, balanceAfterEgp: 1000, createdAtUtc: '2030-12-01T22:30:00.000Z' }),
 ];
 
@@ -240,15 +240,6 @@ describe('the balance history on My Balance (US5)', () => {
     expect(links).toEqual([null, to(SECOND), to(FIRST), to(FIRST), null]);
     expect(text(list[1]!)).toContain(translate(locale, 'wallet.history')('view-booking'));
     expect(list.join('')).not.toContain('LK-');
-  });
-
-  it('links a booking that has no reference code', async () => {
-    seed(0, null, [
-      entry({ id: 'x', type: 'booking_payment', amountEgp: -400, balanceAfterEgp: 0, booking: { id: FIRST, referenceCode: null } }),
-    ]);
-    const row = rows(await html())[0]!;
-    expect(row).toContain('/en/booking/' + FIRST + '/checkout');
-    expect(text(row)).toContain(translate('en', 'wallet.history')('view-booking'));
   });
 
   it('shows the reason of a payment back as plain text, in its own direction', async () => {

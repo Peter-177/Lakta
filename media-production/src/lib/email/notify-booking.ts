@@ -13,7 +13,6 @@ export interface NotifiableBooking {
   customer_locale: string | null;
   slot_start_utc: string;
   sessions: TimeRange[];
-  reference_code: string | null;
   deposit_amount_egp: number;
   free_cancellation_deadline_utc: string | null;
   last_rejection_reason: string | null;
@@ -37,7 +36,6 @@ export async function loadNotifiableBooking(bookingId: string): Promise<Notifiab
     customer_locale: b.customer_locale,
     slot_start_utc: b.slot_start_utc,
     sessions: b.sessions,
-    reference_code: b.reference_code,
     deposit_amount_egp: b.deposit_amount_egp,
     free_cancellation_deadline_utc: b.free_cancellation_deadline_utc,
     last_rejection_reason: b.last_rejection_reason,
@@ -99,7 +97,6 @@ export async function buildPayload(
     customerLocale: locale,
     slotStartUtc: booking.slot_start_utc,
     sessions: booking.sessions,
-    referenceCode: booking.reference_code ?? undefined,
     depositAmountEgp: Number(booking.deposit_amount_egp),
     freeCancellationDeadlineUtc: booking.free_cancellation_deadline_utc,
     rejectionReason: booking.last_rejection_reason ?? undefined,

@@ -5,7 +5,6 @@ import { cancellationAmountsOf, paidFromBalanceOf, type CancellationAmounts } fr
 
 export interface CustomerBooking {
   id: string;
-  referenceCode: string | null;
   status: string;
   slotStartUtc: string;
   sessions: TimeRange[];
@@ -26,7 +25,6 @@ export async function getCustomerBookings(customerId: string): Promise<CustomerB
 
   return bookings.map((b) => ({
     id: b.id,
-    referenceCode: b.reference_code,
     status: b.status,
     slotStartUtc: b.slot_start_utc,
     sessions: b.sessions,

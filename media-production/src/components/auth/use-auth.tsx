@@ -10,5 +10,5 @@ export function SignedInProvider({ signedIn, children }: { signedIn: boolean; ch
 }
 
 export function useAuth() {
-  return { isLoaded: true, isSignedIn: useContext(SignedIn) };
+  return { isSignedIn: useContext(SignedIn) };
 }

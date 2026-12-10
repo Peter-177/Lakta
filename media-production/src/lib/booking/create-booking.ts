@@ -28,7 +28,7 @@ export type CreateBookingError =
   | 'INTERNAL';
 
 export type CreateBookingResult =
-  | { ok: true; bookingId: string; referenceCode: string; expiresAtUtc: string }
+  | { ok: true; bookingId: string; expiresAtUtc: string }
   | { ok: false; error: CreateBookingError; existingBookingId?: string };
 
 /**
@@ -49,7 +49,6 @@ export async function createBooking(input: CreateBookingInput): Promise<CreateBo
 
   const result = await callBookingFunction<{
     booking_id: string;
-    reference_code: string;
     expires_at: string;
   }>('booking_create', {
     p_studio_id: input.studioId,
@@ -74,7 +73,6 @@ export async function createBooking(input: CreateBookingInput): Promise<CreateBo
   return {
     ok: true,
     bookingId: result.booking_id,
-    referenceCode: result.reference_code,
     expiresAtUtc: new Date(result.expires_at).toISOString(),
   };
 }

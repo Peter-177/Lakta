@@ -31,7 +31,6 @@ const FILTER_STATUSES: Record<AdminStatusFilter, BookingStatus[]> = {
 
 export interface AdminBookingRow {
   id: string;
-  referenceCode: string | null;
   status: string;
   customerName: string | null;
   slotStartUtc: string;
@@ -67,7 +66,6 @@ export async function getAdminBookings(input: {
 
   const toRow = (b: Booking): AdminBookingRow => ({
     id: b.id,
-    referenceCode: b.reference_code,
     status: b.status,
     customerName: b.customer_name,
     slotStartUtc: b.slot_start_utc,

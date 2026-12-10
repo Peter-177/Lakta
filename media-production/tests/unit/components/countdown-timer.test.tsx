@@ -82,4 +82,30 @@ describe('CountdownTimer', () => {
     );
     expect(screen.getByRole('timer')).toBeInTheDocument();
   });
+
+  // Test 7: the time it counts to changes
+  it('counts to the new time right away when the expiry changes', async () => {
+    vi.useFakeTimers();
+    const { rerender } = render(
+      <CountdownTimer expiresAtUtc={futureIso(10 * 60 * 1000)} locale="en" labels={labels} />
+    );
+    expect(screen.getByText(/^(09|10):\d\d$/)).toBeInTheDocument();
+
+    rerender(<CountdownTimer expiresAtUtc={futureIso(30 * 60 * 1000)} locale="en" labels={labels} />);
+    // Well under the one second of the ticking interval.
+    await act(async () => { vi.advanceTimersByTime(10); });
+    expect(screen.getByText(/^(29:5\d|30:00)$/)).toBeInTheDocument();
+  });
+
+  // Test 8: it stops ticking once the time is up, and reports it once
+  it('reports the end once and shows the expired text', async () => {
+    vi.useFakeTimers();
+    const onExpired = vi.fn();
+    render(
+      <CountdownTimer expiresAtUtc={futureIso(1500)} locale="en" labels={labels} onExpired={onExpired} />
+    );
+    await act(async () => { vi.advanceTimersByTime(5000); });
+    expect(onExpired).toHaveBeenCalledTimes(1);
+    expect(screen.getByText('Booking Expired')).toBeInTheDocument();
+  });
 });

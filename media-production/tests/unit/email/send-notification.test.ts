@@ -30,7 +30,6 @@ const basePayload: Omit<NotificationPayload, 'bookingId'> = {
   customerName: 'Test Customer',
   customerLocale: 'en',
   slotStartUtc: '2026-12-05T10:00:00Z',
-  referenceCode: 'LK-ABCDEF',
 };
 
 const reply = (status: number, body: unknown = {}, headers?: HeadersInit) =>

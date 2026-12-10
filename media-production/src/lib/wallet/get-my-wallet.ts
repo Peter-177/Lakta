@@ -1,6 +1,6 @@
 // AI-authored (Claude Code), feature 009.
 import { auth } from '@/lib/auth/session';
-import { findLatestTopup, listBookingReferences, listWalletEntries } from '@/lib/db/queries';
+import { findLatestTopup, listWalletEntries } from '@/lib/db/queries';
 import type { TopupStatus, WalletEntryType } from './types';
 
 /** What a customer sees of a request. No receipt path and no studio reference. */
@@ -23,7 +23,7 @@ export interface HistoryEntry {
   balanceAfterEgp: number;
   createdAtUtc: string;
   /** Set for a payment and for a return. */
-  booking: { id: string; referenceCode: string | null } | null;
+  booking: { id: string } | null;
   /** Set for a payment back: what the studio wrote. */
   reason: string | null;
 }
@@ -51,10 +51,6 @@ export async function getMyWallet(): Promise<MyWalletResult> {
       listWalletEntries(userId),
       findLatestTopup(userId),
     ]);
-    // Read after the entries, so every booking they name is already saved.
-    const references = entries.some((entry) => entry.booking_id)
-      ? await listBookingReferences(userId)
-      : new Map<string, string>();
     return {
       ok: true,
       // The balance after the newest change, from the same read as the list: the two
@@ -66,9 +62,7 @@ export async function getMyWallet(): Promise<MyWalletResult> {
         amountEgp: entry.amount_egp,
         balanceAfterEgp: entry.balance_after_egp,
         createdAtUtc: entry.created_at,
-        booking: entry.booking_id
-          ? { id: entry.booking_id, referenceCode: references.get(entry.booking_id) ?? null }
-          : null,
+        booking: entry.booking_id ? { id: entry.booking_id } : null,
         reason: entry.reason,
       })),
       latestTopUp: topup && {

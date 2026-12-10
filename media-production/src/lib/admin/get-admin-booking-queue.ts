@@ -6,7 +6,6 @@ import type { TimeRange } from '@/lib/booking/sessions';
 
 export interface AdminQueueBooking {
   id: string;
-  referenceCode: string | null;
   customerName: string | null;
   customerEmail: string | null;
   slotStartUtc: string;
@@ -42,7 +41,6 @@ export async function getAdminBookingQueue(): Promise<GetAdminBookingQueueResult
 
   const bookings: AdminQueueBooking[] = queue.map((b) => ({
     id: b.id,
-    referenceCode: b.reference_code,
     customerName: b.customer_name,
     customerEmail: b.customer_email,
     slotStartUtc: b.slot_start_utc,

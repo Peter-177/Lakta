@@ -25,7 +25,6 @@ export interface BookingForCheckout {
   /** Set once a balance booking is cancelled. */
   balanceCancellation: CancellationAmounts | null;
   expiresAtUtc: string | null;
-  referenceCode: string | null;
   rejectionCount: number;
   lastRejectionReason: string | null;
   freeCancellationDeadlineUtc: string | null;
@@ -63,7 +62,6 @@ export async function getBooking(bookingId: string): Promise<GetBookingResult> {
         paidFromBalanceEgp: paidFromBalanceOf(booking),
         balanceCancellation: cancellationAmountsOf(booking),
         expiresAtUtc: booking.expires_at,
-        referenceCode: booking.reference_code,
         rejectionCount: booking.rejection_count,
         lastRejectionReason: booking.last_rejection_reason,
         freeCancellationDeadlineUtc: booking.free_cancellation_deadline_utc,

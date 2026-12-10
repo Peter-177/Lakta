@@ -84,9 +84,9 @@ describe('the balance history', () => {
     const { first, second } = await oneOfEach();
     expect((await wallet()).history.map((e) => e.booking)).toEqual([
       null,
-      { id: second.booking_id, referenceCode: second.reference_code },
-      { id: first.booking_id, referenceCode: first.reference_code },
-      { id: first.booking_id, referenceCode: first.reference_code },
+      { id: second.booking_id },
+      { id: first.booking_id },
+      { id: first.booking_id },
       null,
     ]);
   });
@@ -130,10 +130,10 @@ describe('the balance history', () => {
   });
 
   // A history that cannot be read must never look like an empty one.
-  it.each(['select:wallet_entries', 'select:bookings'])('fails when %s fails', async (operation) => {
+  it('fails when the wallet entries cannot be read', async () => {
     await addMoney(app, 'user_a', 1000);
     await pay(app, 'user_a', futureHours(8, 4, 2));
-    app.fake.failNext(operation);
+    app.fake.failNext('select:wallet_entries');
     expect(await getMyWallet()).toEqual({ ok: false, error: 'INTERNAL' });
   });
 
@@ -145,7 +145,7 @@ describe('the balance history', () => {
       const { balanceEgp, history } = await wallet();
       expect(history).toHaveLength(5);
       expect(history.reduce((sum, e) => sum + e.amountEgp, 0)).toBe(balanceEgp);
-      expect(history[2]!.booking!.referenceCode).not.toBeNull();
+      expect(history[2]!.booking).toEqual({ id: expect.any(String) });
     } finally {
       app.fake.settings.maxRows = 1000;
     }

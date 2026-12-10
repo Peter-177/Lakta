@@ -8,7 +8,7 @@ import { generateHourSlots } from '@/lib/slots/generate-day-slots';
 
 const STUDIO_ID = '00000000-0000-0000-0000-000000000001';
 const KEY = `booking-selection:${STUDIO_ID}`;
-const person = vi.hoisted(() => ({ isLoaded: true, isSignedIn: false }));
+const person = vi.hoisted(() => ({ isSignedIn: false }));
 const router = vi.hoisted(() => ({ push: vi.fn(), refresh: vi.fn() }));
 
 vi.mock('@/components/auth/use-auth', () => ({ useAuth: () => person }));
@@ -27,7 +27,7 @@ const stored = () => parseSelection(window.localStorage.getItem(KEY), Date.now()
 describe('keeping the chosen times across sign-in', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    Object.assign(person, { isLoaded: true, isSignedIn: false });
+    Object.assign(person, { isSignedIn: false });
     saveSelection(STUDIO_ID, { hours: [], resume: false });
   });
   afterEach(cleanup);
@@ -84,7 +84,7 @@ describe('keeping the chosen times across sign-in', () => {
     person.isSignedIn = true;
     saveSelection(STUDIO_ID, { hours: hours(2, 3), resume: true });
     vi.mocked(createBooking).mockResolvedValue({
-      ok: true, bookingId: 'abc', referenceCode: 'LK-1', expiresAtUtc: '2030-12-01T00:00:00.000Z',
+      ok: true, bookingId: 'abc', expiresAtUtc: '2030-12-01T00:00:00.000Z',
     });
     const user = userEvent.setup();
     open();
@@ -105,13 +105,6 @@ describe('keeping the chosen times across sign-in', () => {
     await user.click(screen.getByRole('button', { name: 'phoneSubmit' }));
     await screen.findByText('Enter a valid phone number.');
     expect(stored().hours).toEqual(hours(2, 2));
-  });
-
-  it('does not ask to sign in while the sign-in state is still loading', () => {
-    person.isLoaded = false;
-    saveSelection(STUDIO_ID, { hours: hours(2, 2), resume: true });
-    open();
-    expect(screen.queryByRole('button', { name: 'Sign in to continue' })).toBeNull();
   });
 });
 

@@ -24,7 +24,6 @@ export interface NotificationPayload {
   slotStartUtc: string;
   /** Every session in the order. */
   sessions?: { startUtc: string; endUtc: string }[];
-  referenceCode?: string;
   depositAmountEgp?: number;
   /** Set for a booking paid from the balance: the deposit wording does not apply (009). */
   balancePayment?: { totalPaidEgp: number; balanceAfterEgp: number };

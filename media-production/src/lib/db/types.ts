@@ -40,7 +40,6 @@ export interface Booking {
   sessions: TimeRange[];
   status: BookingStatus;
   deposit_amount_egp: number;
-  reference_code: string;
   rejection_count: number;
   last_rejection_reason: string | null;
   last_rejection_at: string | null;
@@ -103,7 +102,6 @@ export interface PendingRefundRecord {
   amount_egp: number;
   instapay_destination: string | null;
   created_at: string;
-  reference_code: string | null;
   customer_name: string | null;
   customer_phone: string | null;
 }

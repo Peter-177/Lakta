@@ -14,7 +14,7 @@ import en from '../../../messages/en.json';
 
 const STUDIO_ID = '00000000-0000-0000-0000-000000000001';
 const KEY = `booking-selection:${STUDIO_ID}`;
-const person = vi.hoisted(() => ({ isLoaded: true, isSignedIn: true }));
+const person = vi.hoisted(() => ({ isSignedIn: true }));
 const router = vi.hoisted(() => ({ push: vi.fn(), refresh: vi.fn() }));
 
 vi.mock('@/components/auth/use-auth', () => ({ useAuth: () => person }));
@@ -74,7 +74,7 @@ const sentIds = () => vi.mocked(payWithBalance).mock.calls.map(([input]) => inpu
 describe('paying from the balance in the booking dialog', () => {
   beforeEach(() => {
     vi.resetAllMocks();
-    Object.assign(person, { isLoaded: true, isSignedIn: true });
+    Object.assign(person, { isSignedIn: true });
     saveSelection(STUDIO_ID, { hours: [], resume: false });
     answers(quote());
   });

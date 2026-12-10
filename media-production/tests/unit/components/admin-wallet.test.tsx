@@ -53,7 +53,7 @@ const wallet = (over: Partial<CustomerWallet> = {}): CustomerWallet => ({
     },
     {
       id: 'e2', type: 'booking_payment', amountEgp: -400, balanceAfterEgp: 800, createdAtUtc: '2030-12-02T10:00:00.000Z',
-      booking: { id: 'b-1', referenceCode: 'LK-ABC123' }, reason: null, transferReference: null, recordedBy: null,
+      booking: { id: 'b-1' }, reason: null, transferReference: null, recordedBy: null,
     },
     {
       id: 'e1', type: 'top_up', amountEgp: 1200, balanceAfterEgp: 1200, createdAtUtc: '2030-12-01T10:00:00.000Z',

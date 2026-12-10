@@ -11,7 +11,6 @@ import {
   findEntryByRequestId,
   findLatestTopup,
   listApprovedTopupContacts,
-  listBookingReferences,
   listWalletEntries,
   listWalletsWithMoney,
   type TopupContact,
@@ -28,7 +27,7 @@ export interface AdminHistoryEntry {
   amountEgp: number;
   balanceAfterEgp: number;
   createdAtUtc: string;
-  booking: { id: string; referenceCode: string | null } | null;
+  booking: { id: string } | null;
   /** Both set for a payment back. */
   reason: string | null;
   transferReference: string | null;
@@ -67,10 +66,6 @@ export async function getCustomerWallet(customerId: string): Promise<GetCustomer
       findLatestTopup(customerId),
     ]);
     if (!topup && entries.length === 0) return { ok: true, wallet: null };
-    // Read after the entries, so every booking they name is already saved.
-    const references = entries.some((entry) => entry.booking_id)
-      ? await listBookingReferences(customerId)
-      : new Map<string, string>();
 
     return {
       ok: true,
@@ -86,9 +81,7 @@ export async function getCustomerWallet(customerId: string): Promise<GetCustomer
           amountEgp: entry.amount_egp,
           balanceAfterEgp: entry.balance_after_egp,
           createdAtUtc: entry.created_at,
-          booking: entry.booking_id
-            ? { id: entry.booking_id, referenceCode: references.get(entry.booking_id) ?? null }
-            : null,
+          booking: entry.booking_id ? { id: entry.booking_id } : null,
           reason: entry.reason,
           transferReference: entry.transfer_reference,
           recordedBy:

@@ -29,7 +29,6 @@ export interface AuditLogEntry {
 
 export interface AdminBookingDetailData {
   id: string;
-  referenceCode: string | null;
   status: string;
   customerId: string;
   customerName: string | null;
@@ -86,7 +85,6 @@ export async function getAdminBookingDetail(input: {
       ok: true,
       booking: {
         id: b.id,
-        referenceCode: b.reference_code,
         status: b.status,
         customerId: b.customer_id,
         customerName: b.customer_name,

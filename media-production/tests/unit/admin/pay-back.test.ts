@@ -241,7 +241,7 @@ describe('one customer’s balance for the admin', () => {
     });
     expect(payment).toMatchObject({
       type: 'booking_payment',
-      booking: { id: bookingId, referenceCode: expect.stringMatching(/^LK-/) },
+      booking: { id: bookingId },
       recordedBy: null,
     });
     expect(topUp).toMatchObject({ type: 'top_up', recordedBy: { adminId: 'admin_1', isMe: false } });

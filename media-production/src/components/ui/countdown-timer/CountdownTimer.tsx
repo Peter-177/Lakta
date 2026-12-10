@@ -43,7 +43,9 @@ export function CountdownTimer({
 
   useEffect(() => {
     expiredCalledRef.current = false;
-    setRemainingMs(getRemainingMs(expiresAtUtc));
+    // A reading right away: the page may have waited a while before it came alive, or the
+    // time it counts to may have changed. Taken from a timer, not set inside the effect itself.
+    const firstReading = setTimeout(() => setRemainingMs(getRemainingMs(expiresAtUtc)), 0);
 
     const id = setInterval(() => {
       const ms = getRemainingMs(expiresAtUtc);
@@ -55,7 +57,10 @@ export function CountdownTimer({
       }
     }, 1000);
 
-    return () => clearInterval(id);
+    return () => {
+      clearTimeout(firstReading);
+      clearInterval(id);
+    };
   }, [expiresAtUtc, onExpired]);
 
   const isExpired = remainingMs <= 0;

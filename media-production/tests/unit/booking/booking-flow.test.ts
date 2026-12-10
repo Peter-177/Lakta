@@ -50,12 +50,11 @@ beforeEach(async () => {
 });
 
 describe('createBooking on the database', () => {
-  it('returns the reference code and the 12-hour hold, which the booking pages show', async () => {
+  it('returns the 12-hour hold, which the booking pages show', async () => {
     const before = Date.now();
     const result = await bookAs('user_a', hours(2, 3), 'en');
     if (!result.ok) throw new Error(result.error);
 
-    expect(result.referenceCode).toMatch(/^LK-[0-9A-F]{6}$/);
     const holdMs = Date.parse(result.expiresAtUtc) - before;
     expect(Math.abs(holdMs - 12 * 60 * 60 * 1000)).toBeLessThan(60_000);
 
@@ -65,7 +64,6 @@ describe('createBooking on the database', () => {
         customerId: 'user_a',
         status: 'awaiting_payment',
         depositAmountEgp: 150,
-        referenceCode: result.referenceCode,
         expiresAtUtc: result.expiresAtUtc,
         sessions: [{ startUtc: hours(2, 1)[0], endUtc: hours(5, 1)[0] }],
         studioInstapayDestination: '@lakta.studio',

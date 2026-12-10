@@ -79,7 +79,6 @@ function toBooking(row: BookingRow): Booking {
       .sort((a, b) => a.startUtc.localeCompare(b.startUtc)),
     status: row.status,
     deposit_amount_egp: Number(row.deposit_amount_egp),
-    reference_code: row.reference_code,
     rejection_count: row.rejection_count,
     last_rejection_reason: row.last_rejection_reason,
     last_rejection_at: isoOrNull(row.last_rejection_at),
@@ -302,7 +301,7 @@ type RefundRow = Pick<
   PendingRefundRecord,
   'id' | 'booking_id' | 'amount_egp' | 'instapay_destination' | 'created_at'
 > & {
-  bookings: Pick<PendingRefundRecord, 'reference_code' | 'customer_name' | 'customer_phone'> | null;
+  bookings: Pick<PendingRefundRecord, 'customer_name' | 'customer_phone'> | null;
 };
 
 /** Refunds the admin still has to send, oldest first. */
@@ -311,7 +310,7 @@ export async function listPendingRefunds(): Promise<PendingRefundRecord[]> {
     createSupabaseServerClient()
       .from('refund_records')
       .select(
-        'id, booking_id, amount_egp, instapay_destination, created_at, bookings(reference_code, customer_name, customer_phone)',
+        'id, booking_id, amount_egp, instapay_destination, created_at, bookings(customer_name, customer_phone)',
         { count: 'exact' },
       )
       .eq('status', 'pending')
@@ -322,7 +321,6 @@ export async function listPendingRefunds(): Promise<PendingRefundRecord[]> {
   return rows.map(({ bookings, ...refund }) => ({
     ...refund,
     created_at: iso(refund.created_at),
-    reference_code: bookings?.reference_code ?? null,
     customer_name: bookings?.customer_name ?? null,
     customer_phone: bookings?.customer_phone ?? null,
   }));
@@ -370,22 +368,6 @@ export async function listWalletEntries(customerId: string): Promise<WalletEntry
       .range(from, to),
   );
   return rows.map((row) => ({ ...row, created_at: iso(row.created_at) }));
-}
-
-/** The reference code of each of a customer's bookings, by booking id. */
-export async function listBookingReferences(customerId: string): Promise<Map<string, string>> {
-  const rows = await readAll<{ id: string; reference_code: string }>(
-    'reading booking references',
-    (from, to) =>
-      createSupabaseServerClient()
-        .from('bookings')
-        .select('id, reference_code', { count: 'exact' })
-        .eq('customer_id', customerId)
-        // A fixed order, so no row is skipped between two requests.
-        .order('id')
-        .range(from, to),
-  );
-  return new Map(rows.map((row) => [row.id, row.reference_code]));
 }
 
 /** The history entry that added an approved request's money, or null. */

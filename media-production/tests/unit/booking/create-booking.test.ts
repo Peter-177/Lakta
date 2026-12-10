@@ -88,7 +88,6 @@ describe('createBooking Server Action', () => {
     vi.mocked(rpcModule.callBookingFunction).mockResolvedValue({
       ok: true,
       booking_id: 'bk-123',
-      reference_code: 'LK-ABC123',
       expires_at: '2026-12-05T20:00:00.000Z',
     });
 
@@ -112,7 +111,6 @@ describe('createBooking Server Action', () => {
     expect(result).toEqual({
       ok: true,
       bookingId: 'bk-123',
-      referenceCode: 'LK-ABC123',
       expiresAtUtc: '2026-12-05T20:00:00.000Z',
     });
   });

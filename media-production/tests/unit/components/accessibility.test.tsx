@@ -39,7 +39,7 @@ vi.mock('@/lib/wallet/get-my-wallet', () => ({
     latestTopUp: null,
     history: [
       { id: 'e2', type: 'pay_back', amountEgp: -500, balanceAfterEgp: 100, createdAtUtc: '2030-12-02T10:00:00.000Z', booking: null, reason: 'Asked' },
-      { id: 'e1', type: 'booking_payment', amountEgp: -400, balanceAfterEgp: 600, createdAtUtc: '2030-12-01T10:00:00.000Z', booking: { id: 'b1', referenceCode: 'LK-ABC123' }, reason: null },
+      { id: 'e1', type: 'booking_payment', amountEgp: -400, balanceAfterEgp: 600, createdAtUtc: '2030-12-01T10:00:00.000Z', booking: { id: 'b1' }, reason: null },
     ],
   }),
 }));

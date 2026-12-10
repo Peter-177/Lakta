@@ -63,7 +63,6 @@ function seedBooking(over: Partial<BookingForCheckout> = {}) {
       paidFromBalanceEgp: 600,
       balanceCancellation: null,
       expiresAtUtc: null,
-      referenceCode: 'LK-ABC123',
       rejectionCount: 0,
       lastRejectionReason: null,
       freeCancellationDeadlineUtc: '2030-12-06T06:00:00.000Z',
@@ -78,7 +77,6 @@ function seedBooking(over: Partial<BookingForCheckout> = {}) {
 const listed = (over: Partial<CustomerBooking> = {}): CustomerBooking => ({
   id: ID,
   status: 'confirmed',
-  referenceCode: 'LK-ABC123',
   slotStartUtc: SESSIONS[0]!.startUtc,
   sessions: SESSIONS,
   depositAmountEgp: 300,
@@ -100,7 +98,6 @@ function seedAdminBooking(over: Partial<AdminBookingDetailData> = {}) {
     ok: true,
     booking: {
       id: ID,
-      referenceCode: 'LK-ABC123',
       status: 'confirmed',
       customerId: 'user_mona',
       customerName: 'Mona',
@@ -320,7 +317,7 @@ describe('the admin pages', () => {
       total: 1,
       bookings: [
         {
-          id: ID, referenceCode: 'LK-1', status: 'confirmed', customerName: 'Mona',
+          id: ID, status: 'confirmed', customerName: 'Mona',
           slotStartUtc: SESSIONS[0]!.startUtc, sessions: SESSIONS, operatingDayDate: '2030-12-07',
           depositAmountEgp: 300, paidFromBalanceEgp: 600, balanceCancellation: null, createdAt: SESSIONS[0]!.startUtc,
         },

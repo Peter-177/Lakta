@@ -75,7 +75,7 @@ export function ProofUploadForm({ bookingId, locale, labels }: ProofUploadFormPr
       setUploadSuccess(true);
       router.push(`/${locale}/booking/${bookingId}/submitted`);
       router.refresh();
-    } catch (err) {
+    } catch {
       setUploadError(
         locale === 'ar'
           ? 'حدث خطأ غير متوقع. يرجى المحاولة مرة أخرى.'

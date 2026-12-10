@@ -39,7 +39,6 @@ function seed(over: Partial<BookingForCheckout> = {}) {
       depositAmountEgp: 300,
       paidFromBalanceEgp: null,
       expiresAtUtc: new Date(Date.now() + 12 * 3_600_000).toISOString(),
-      referenceCode: 'LK-ABC123',
       rejectionCount: 0,
       lastRejectionReason: null,
       freeCancellationDeadlineUtc: null,
@@ -63,7 +62,7 @@ describe('checkout and upload pages', () => {
     for (const text of ['300 EGP', 'studio@instapay', 'Studio Owner', '3 hours']) {
       expect(page).toContain(text);
     }
-    expect(page).not.toContain('LK-ABC123');
+    expect(page).not.toMatch(/LK-[0-9A-Z]{4,}/);
     // The studio record's mobile number is not offered as a place to send money.
     expect(page).not.toContain('+201000000000');
   });
@@ -111,7 +110,7 @@ describe('checkout and upload pages', () => {
     seed({ status: 'proof_uploaded', expiresAtUtc: null });
     const page = await html(SubmittedPage);
     expect(page).toContain('Payment proof submitted');
-    expect(page).not.toContain('LK-ABC123');
+    expect(page).not.toMatch(/LK-[0-9A-Z]{4,}/);
     for (const status of ['awaiting_payment', 'confirmed'] as const) {
       seed({ status });
       await expect(html(SubmittedPage)).rejects.toThrow(`REDIRECT /en/booking/${ID}/checkout`);
