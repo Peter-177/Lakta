@@ -64,7 +64,6 @@ export default async function AdminQueuePage({
                 locale={safeLocale}
                 href={`/${locale}/admin/booking/${booking.id}`}
                 status="proof_uploaded"
-                reference={booking.referenceCode ?? booking.id.slice(0, 8)}
                 customerName={booking.customerName}
                 sessions={booking.sessions}
                 depositAmountEgp={booking.depositAmountEgp}

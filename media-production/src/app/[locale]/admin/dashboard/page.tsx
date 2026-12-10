@@ -186,7 +186,6 @@ export default async function AdminDashboardPage({
                   locale={safeLocale}
                   href={`/${locale}/admin/booking/${booking.id}`}
                   status={booking.status}
-                  reference={booking.referenceCode ?? booking.id.slice(0, 8)}
                   customerName={booking.customerName}
                   sessions={booking.sessions}
                   depositAmountEgp={booking.depositAmountEgp}

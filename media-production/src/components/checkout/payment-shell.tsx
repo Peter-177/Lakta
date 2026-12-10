@@ -1,5 +1,4 @@
 import { SessionList, formatEgp, formatHours } from '@/components/booking/session-list';
-import { CopyButton } from '@/components/ui/copy-button';
 import { totalHours } from '@/lib/booking/sessions';
 import type { BookingForCheckout } from '@/lib/booking/get-booking';
 
@@ -36,17 +35,6 @@ export function BookingSummary({ booking, locale }: { booking: BookingForCheckou
   return (
     <section className="flex flex-col gap-4 rounded-3xl border border-border-default bg-bg-elevated shadow-card p-5">
       <h2 className="text-base font-bold text-text-primary">{isAr ? 'ملخص الحجز' : 'Booking summary'}</h2>
-      {booking.referenceCode && (
-        <div className="flex items-center justify-between gap-3 rounded-2xl border border-border-subtle bg-bg-base/80 px-4 py-3">
-          <div>
-            <p className="text-xs text-text-muted">{isAr ? 'رمز الحجز' : 'Booking reference'}</p>
-            <p className="font-mono text-lg font-bold tracking-wider text-text-primary">
-              <span dir="ltr">{booking.referenceCode}</span>
-            </p>
-          </div>
-          <CopyButton value={booking.referenceCode} label={isAr ? 'رمز الحجز' : 'booking reference'} locale={locale} />
-        </div>
-      )}
       <SessionList sessions={booking.sessions} locale={locale} />
       <dl className="divide-y divide-border-subtle border-t border-border-subtle text-sm">
         <div className="flex justify-between gap-3 py-2.5">

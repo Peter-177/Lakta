@@ -126,7 +126,6 @@ function balanceConfirmation(
   paid: NonNullable<NotificationPayload['balancePayment']>,
   parts: {
     locale: Locale;
-    referenceLine: string;
     sessionLine: string;
     bookingUrl: string;
     when: (utc: string) => string;
@@ -159,7 +158,6 @@ function balanceConfirmation(
       locale,
       [
         paragraph(isAr ? 'تم تأكيد حجزك.' : 'Your booking is confirmed.'),
-        parts.referenceLine,
         parts.sessionLine,
         paragraph(`${isAr ? 'اتدفع من رصيدك' : 'Paid from your balance'}: <strong>${total}</strong>`),
         paragraph(
@@ -178,7 +176,7 @@ function balanceConfirmation(
 /** A cancelled balance booking: what went back to the balance and what was kept. */
 function balanceCancellation(
   amounts: NonNullable<NotificationPayload['balanceCancellation']>,
-  parts: { locale: Locale; referenceLine: string; sessionLine: string },
+  parts: { locale: Locale; sessionLine: string },
 ): RenderedEmail {
   const { locale } = parts;
   const isAr = locale === 'ar';
@@ -203,7 +201,6 @@ function balanceCancellation(
           `${isAr ? 'رجع لرصيدك' : 'Returned to your balance'}: <strong>${money(amounts.returnedEgp)}</strong>`,
         ),
         paragraph(`${isAr ? 'اتخصم' : 'Kept'}: <strong>${money(amounts.keptEgp)}</strong>`),
-        parts.referenceLine,
         parts.sessionLine,
       ].join('\n'),
     ),
@@ -215,14 +212,10 @@ export function renderEmail(payload: NotificationPayload): RenderedEmail {
   const locale: Locale =
     payload.type === 'admin_proof_uploaded' ? 'en' : payload.customerLocale;
   const isAr = locale === 'ar';
-  const reference = payload.referenceCode ?? payload.bookingId;
   const when = (utc: string) => escapeHtml(formatCairoTime(utc, { locale, format: 'date-time' }));
   const deposit = payload.depositAmountEgp ?? 200;
   const money = isAr ? `${deposit.toLocaleString('ar-EG')} ج.م` : `${deposit} EGP`;
 
-  const referenceLine = paragraph(
-    `${isAr ? 'رمز الحجز' : 'Booking reference'}: <strong>${ltr(reference)}</strong>`,
-  );
   const sessionLabel = isAr ? 'موعد الجلسة' : 'Session';
   const sessionLine = payload.sessions?.length
     ? payload.sessions
@@ -237,12 +230,11 @@ export function renderEmail(payload: NotificationPayload): RenderedEmail {
   switch (payload.type) {
     case 'admin_proof_uploaded':
       return {
-        subject: `[Lakta Media] New Payment Proof Uploaded - Booking #${reference}`,
+        subject: `[Lakta Media] New Payment Proof Uploaded - ${payload.customerName.replace(/\s+/g, ' ')}`,
         html: layout(
           'en',
           [
             paragraph('A new payment proof is waiting for review.'),
-            referenceLine,
             paragraph(`Customer: ${escapeHtml(payload.customerName)}`),
             paragraph(`Phone: ${ltr(payload.customerPhone ?? 'not provided')}`),
             sessionLine,
@@ -255,7 +247,7 @@ export function renderEmail(payload: NotificationPayload): RenderedEmail {
     case 'customer_confirmed': {
       if (payload.balancePayment) {
         return balanceConfirmation(payload, payload.balancePayment, {
-          locale, referenceLine, sessionLine, bookingUrl, when,
+          locale, sessionLine, bookingUrl, when,
         });
       }
       const deadline = payload.freeCancellationDeadlineUtc;
@@ -270,7 +262,6 @@ export function renderEmail(payload: NotificationPayload): RenderedEmail {
           locale,
           [
             paragraph(isAr ? 'تم تأكيد حجزك.' : 'Your booking is confirmed.'),
-            referenceLine,
             sessionLine,
             paragraph(`${isAr ? 'العربون' : 'Deposit'}: ${money}`),
             section(locale, isAr ? 'الموقع والاتجاهات' : 'Location and directions', payload.studioDirections),
@@ -297,7 +288,6 @@ export function renderEmail(payload: NotificationPayload): RenderedEmail {
           locale,
           [
             paragraph(isAr ? 'تعذر قبول إثبات الدفع.' : 'We could not accept your payment proof.'),
-            referenceLine,
             sessionLine,
             paragraph(
               `${isAr ? 'السبب' : 'Reason'}: <span dir="auto">${multiline(payload.rejectionReason ?? '')}</span>`,
@@ -318,7 +308,7 @@ export function renderEmail(payload: NotificationPayload): RenderedEmail {
     case 'customer_cancelled_refundable':
     case 'customer_cancelled_forfeited': {
       if (payload.balanceCancellation) {
-        return balanceCancellation(payload.balanceCancellation, { locale, referenceLine, sessionLine });
+        return balanceCancellation(payload.balanceCancellation, { locale, sessionLine });
       }
       const refundable = payload.type === 'customer_cancelled_refundable';
       const outcome = refundable
@@ -336,7 +326,7 @@ export function renderEmail(payload: NotificationPayload): RenderedEmail {
           : isAr
             ? 'تم إلغاء حجزك — العربون غير قابل للاسترداد'
             : 'Booking Cancelled — Deposit Non-Refundable',
-        html: layout(locale, [paragraph(outcome), referenceLine, sessionLine].join('\n')),
+        html: layout(locale, [paragraph(outcome), sessionLine].join('\n')),
       };
     }
   }

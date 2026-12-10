@@ -10,7 +10,6 @@ vi.mock('react-zoom-pan-pinch', () => ({
 }));
 
 const bookingDetails = {
-  bookingRef: 'BK-001',
   customerName: 'Test Customer',
   slotUtc: '2026-12-01T10:00:00Z',
   depositAmount: '200 EGP',
@@ -47,7 +46,7 @@ describe('AdminActionModal', () => {
   it('renders when isOpen is true', () => {
     render(<AdminActionModal {...makeProps()} />);
     expect(screen.getByRole('dialog')).toBeInTheDocument();
-    expect(screen.getByText('BK-001 — Test Customer')).toBeInTheDocument();
+    expect(screen.getByText('Test Customer')).toBeInTheDocument();
   });
 
   it('does not render when isOpen is false', () => {

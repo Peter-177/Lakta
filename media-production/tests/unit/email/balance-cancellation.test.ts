@@ -50,7 +50,7 @@ describe('cancellation emails of a booking paid from the balance', () => {
     expect(email.subject).toBe('Booking Cancelled — Full Amount Returned to Your Balance');
     expect(email.html).toContain('Returned to your balance: <strong>600 EGP</strong>');
     expect(email.html).toContain('Kept: <strong>0 EGP</strong>');
-    expect(email.html).toContain('Booking reference');
+    expect(email.html + email.subject).not.toMatch(/Booking reference|LK-/);
     expect(email.html + email.subject).not.toMatch(RECEIPT_WORDING);
   });
 

@@ -37,12 +37,12 @@ const UNKNOWN: Record<Locale, string> = {
 /** Records a transfer the admin has already sent by hand. Sends no money. */
 export function RecordRefundForm({
   refundId,
-  bookingRef,
+  customerName,
   amountLabel,
   locale,
 }: {
   refundId: string;
-  bookingRef: string;
+  customerName: string;
   amountLabel: string;
   locale: Locale;
 }) {
@@ -60,7 +60,7 @@ export function RecordRefundForm({
       <button
         type="button"
         onClick={() => setIsOpen(true)}
-        aria-label={`${openLabel}: ${bookingRef}`}
+        aria-label={`${openLabel}: ${customerName} (${amountLabel})`}
         className="btn btn-secondary w-full sm:w-auto"
       >
         {openLabel}

@@ -49,7 +49,6 @@ export default async function AdminBookingDetailPage({
   }
 
   const { booking } = result;
-  const reference = booking.referenceCode ?? bookingId.slice(0, 8);
   const sessionSummary = booking.sessions
     .map((session) => {
       const text = describeSession(session, safeLocale);
@@ -89,7 +88,6 @@ export default async function AdminBookingDetailPage({
           size="md"
           paidFromBalance={fromBalance !== null}
         />
-        <span className="font-mono text-sm text-text-secondary" dir="ltr">{reference}</span>
         <Link href={`/${locale}/admin`} className="ms-auto inline-flex min-h-11 items-center text-sm text-accent-violet hover:underline">
           {isAr ? 'العودة إلى القائمة' : 'Back to queue'}
         </Link>
@@ -181,7 +179,6 @@ export default async function AdminBookingDetailPage({
               bookingId={booking.id}
               currentProofId={booking.currentProofId}
               signedProofUrl={booking.currentProofSignedUrl}
-              bookingRef={reference}
               customerName={booking.customerName ?? '—'}
               sessionLabel={sessionSummary}
               depositLabel={deposit}

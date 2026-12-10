@@ -182,11 +182,6 @@ function BookingCard({
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <StatusBadge status={status} label={statusLabel} size="sm" />
-        {booking.referenceCode && (
-          <span className="font-mono text-sm font-bold tracking-wider text-text-secondary">
-            <span dir="ltr">{booking.referenceCode}</span>
-          </span>
-        )}
       </div>
 
       {rejected && (

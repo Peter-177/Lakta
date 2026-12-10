@@ -77,13 +77,7 @@ export function AdminWalletHistory({
                       href={`/${locale}/admin/booking/${entry.booking.id}`}
                       className="inline-flex min-h-11 items-center text-sm font-semibold text-accent-violet hover:underline"
                     >
-                      {entry.booking.referenceCode ? (
-                        <>
-                          {t('booking')} <bdi dir="ltr">{entry.booking.referenceCode}</bdi>
-                        </>
-                      ) : (
-                        t('view-booking')
-                      )}
+                      {t('view-booking')}
                     </Link>
                   )}
                 </div>

@@ -10,7 +10,6 @@ interface AdminBookingActionsProps {
   bookingId: string;
   currentProofId: string;
   signedProofUrl: string | null;
-  bookingRef: string;
   customerName: string;
   sessionLabel: string;
   depositLabel: string;
@@ -25,7 +24,6 @@ export function AdminBookingActions({
   bookingId,
   currentProofId,
   signedProofUrl,
-  bookingRef,
   customerName,
   sessionLabel,
   depositLabel,
@@ -149,7 +147,6 @@ export function AdminBookingActions({
         isOpen={modalOpen}
         onClose={() => setModalOpen(false)}
         bookingDetails={{
-          bookingRef,
           customerName,
           slotUtc: sessionLabel,
           depositAmount: depositLabel,

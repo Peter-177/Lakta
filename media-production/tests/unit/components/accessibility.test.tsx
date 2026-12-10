@@ -126,7 +126,6 @@ const modalLabels = {
 };
 
 const modalBooking = {
-  bookingRef: 'BK-001',
   customerName: 'Customer',
   slotUtc: '2026-12-01T10:00:00Z',
   depositAmount: '200 EGP',

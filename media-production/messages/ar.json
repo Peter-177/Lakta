@@ -55,9 +55,6 @@
       "cancelled-forfeited": "ملغى - غير قابل للاسترداد",
       "cancelled-balance": "ملغي"
     },
-    "booking": {
-      "reference": "رقم الحجز"
-    },
     "phone": {
       "label": "رقم هاتفك",
       "placeholder": "01xxxxxxxxx",
@@ -254,7 +251,6 @@
       "added": "اتضاف {amount}",
       "taken": "اتخصم {amount}",
       "balance-after": "الرصيد بعدها: {amount}",
-      "booking": "الحجز",
       "view-booking": "عرض الحجز",
       "reason": "السبب"
     }
@@ -313,7 +309,6 @@
     "added": "اتضاف {amount}",
     "taken": "اتخصم {amount}",
     "balance-after": "الرصيد بعدها: {amount}",
-    "booking": "الحجز",
     "view-booking": "عرض الحجز",
     "reference": "رقم التحويل",
     "reason": "السبب اللي ظاهر للعميل",

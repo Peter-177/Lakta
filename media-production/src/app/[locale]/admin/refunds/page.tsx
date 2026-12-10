@@ -58,9 +58,9 @@ export default async function AdminRefundsPage({
                   </p>
                   <Link
                     href={`/${locale}/admin/booking/${refund.bookingId}`}
-                    className="inline-flex min-h-11 items-center font-mono text-xs text-accent-violet hover:underline"
+                    className="inline-flex min-h-11 items-center text-sm text-accent-violet hover:underline"
                   >
-                    <span dir="ltr">{refund.referenceCode ?? refund.bookingId.slice(0, 8)}</span>
+                    {isAr ? 'تفاصيل الحجز' : 'Booking details'}
                   </Link>
                 </div>
                 <dl className="text-sm">
@@ -94,7 +94,7 @@ export default async function AdminRefundsPage({
                 <div className="sm:col-span-3 sm:flex sm:justify-end">
                   <RecordRefundForm
                     refundId={refund.id}
-                    bookingRef={refund.referenceCode ?? refund.bookingId.slice(0, 8)}
+                    customerName={refund.customerName ?? (isAr ? 'بدون اسم' : 'No name')}
                     amountLabel={formatMoney(refund.amountEgp, safeLocale)}
                     locale={safeLocale}
                   />

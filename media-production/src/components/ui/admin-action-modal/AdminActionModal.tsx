@@ -3,7 +3,6 @@ import { useState } from 'react';
 import { TransformWrapper, TransformComponent } from 'react-zoom-pan-pinch';
 
 export interface AdminBookingDetail {
-  bookingRef: string;
   customerName: string;
   slotUtc: string;
   depositAmount: string;
@@ -94,7 +93,7 @@ export function AdminActionModal({
         <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border-subtle pb-3">
           <div>
             <h2 id="admin-modal-title" className="text-lg font-bold text-text-primary">
-              {bookingDetails.bookingRef} — {bookingDetails.customerName}
+              {bookingDetails.customerName}
             </h2>
             <p className="text-sm text-text-secondary">{bookingDetails.slotUtc}</p>
           </div>

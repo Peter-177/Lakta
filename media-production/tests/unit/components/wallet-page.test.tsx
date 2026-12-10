@@ -238,10 +238,11 @@ describe('the balance history on My Balance (US5)', () => {
     const to = (id: string) => '/' + locale + '/booking/' + id + '/checkout';
 
     expect(links).toEqual([null, to(SECOND), to(FIRST), to(FIRST), null]);
-    expect(list[1]).toContain('<bdi dir="ltr">LK-SECOND</bdi>');
+    expect(text(list[1]!)).toContain(translate(locale, 'wallet.history')('view-booking'));
+    expect(list.join('')).not.toContain('LK-');
   });
 
-  it('still links a booking that has no reference code', async () => {
+  it('links a booking that has no reference code', async () => {
     seed(0, null, [
       entry({ id: 'x', type: 'booking_payment', amountEgp: -400, balanceAfterEgp: 0, booking: { id: FIRST, referenceCode: null } }),
     ]);

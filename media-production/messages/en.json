@@ -55,9 +55,6 @@
       "cancelled-forfeited": "Cancelled — Forfeited",
       "cancelled-balance": "Cancelled"
     },
-    "booking": {
-      "reference": "Booking Reference"
-    },
     "phone": {
       "label": "Your phone number",
       "placeholder": "01xxxxxxxxx",
@@ -254,7 +251,6 @@
       "added": "Added {amount}",
       "taken": "Taken {amount}",
       "balance-after": "Balance after: {amount}",
-      "booking": "Booking",
       "view-booking": "View booking",
       "reason": "Reason"
     }
@@ -313,7 +309,6 @@
     "added": "Added {amount}",
     "taken": "Taken {amount}",
     "balance-after": "Balance after: {amount}",
-    "booking": "Booking",
     "view-booking": "View booking",
     "reference": "Transfer reference",
     "reason": "Reason shown to the customer",

@@ -10,8 +10,8 @@ vi.mock('@/lib/admin/mark-refund-complete', () => ({ markRefundComplete: vi.fn()
 
 const open = async () => {
   const user = userEvent.setup();
-  render(<RecordRefundForm refundId="r1" bookingRef="LK-1" amountLabel="500 EGP" locale="en" />);
-  await user.click(screen.getByRole('button', { name: 'Record refund: LK-1' }));
+  render(<RecordRefundForm refundId="r1" customerName="Mona" amountLabel="500 EGP" locale="en" />);
+  await user.click(screen.getByRole('button', { name: 'Record refund: Mona (500 EGP)' }));
   return user;
 };
 const reference = () => screen.getByLabelText('InstaPay transfer reference');

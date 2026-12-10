@@ -57,12 +57,13 @@ describe('checkout and upload pages', () => {
   beforeEach(() => vi.clearAllMocks());
   afterEach(cleanup);
 
-  it('shows the amount, account, holder and reference of an unpaid booking', async () => {
+  it('shows the amount, account and holder of an unpaid booking, and no booking code', async () => {
     seed();
     const page = await html(CheckoutPage);
-    for (const text of ['300 EGP', 'studio@instapay', 'Studio Owner', 'LK-ABC123', '3 hours']) {
+    for (const text of ['300 EGP', 'studio@instapay', 'Studio Owner', '3 hours']) {
       expect(page).toContain(text);
     }
+    expect(page).not.toContain('LK-ABC123');
     // The studio record's mobile number is not offered as a place to send money.
     expect(page).not.toContain('+201000000000');
   });
@@ -110,7 +111,7 @@ describe('checkout and upload pages', () => {
     seed({ status: 'proof_uploaded', expiresAtUtc: null });
     const page = await html(SubmittedPage);
     expect(page).toContain('Payment proof submitted');
-    expect(page).toContain('LK-ABC123');
+    expect(page).not.toContain('LK-ABC123');
     for (const status of ['awaiting_payment', 'confirmed'] as const) {
       seed({ status });
       await expect(html(SubmittedPage)).rejects.toThrow(`REDIRECT /en/booking/${ID}/checkout`);

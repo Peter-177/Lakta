@@ -138,7 +138,6 @@ export function BookingRow({
   locale,
   href,
   status,
-  reference,
   customerName,
   sessions,
   depositAmountEgp,
@@ -148,7 +147,6 @@ export function BookingRow({
   locale: Locale;
   href: string;
   status: string;
-  reference: string;
   customerName: string | null;
   sessions: TimeRange[];
   depositAmountEgp: number;
@@ -168,9 +166,6 @@ export function BookingRow({
         <div className="min-w-0">
           <p className="truncate font-semibold text-text-primary">
             {customerName ?? (isAr ? 'بدون اسم' : 'No name')}
-          </p>
-          <p className="font-mono text-xs text-text-muted">
-            <span dir="ltr">{reference}</span>
           </p>
         </div>
         <div>
