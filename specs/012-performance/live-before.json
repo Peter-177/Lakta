@@ -1,0 +1,486 @@
+{
+  "base": "https://lakta.peterboshra133.workers.dev",
+  "takenAt": "2026-12-10T14:24:33.808Z",
+  "phone": {
+    "latencyMs": 150,
+    "downloadBps": 1600000,
+    "uploadBps": 750000,
+    "cpuSlowdown": 4
+  },
+  "runs": 7,
+  "blocked": [],
+  "pages": {
+    "/ar": {
+      "median": {
+        "lcp": 3304,
+        "firstPaint": 1916,
+        "serverFirstByte": 422,
+        "htmlComplete": 533,
+        "cls": 0.061,
+        "tap": 40,
+        "totalKb": 582,
+        "fontsKb": 256,
+        "scriptsKb": 161,
+        "imagesKb": 125,
+        "htmlKb": 22,
+        "cssKb": 13
+      },
+      "lcpElement": "IMG hero-camera.jpg&w=1200&q=75",
+      "lcpOfEachRun": [
+        3868,
+        3988,
+        3304,
+        3764,
+        3196,
+        3184,
+        3244
+      ],
+      "filesOfMiddleRun": [
+        {
+          "url": "https://lakta.peterboshra133.workers.dev/ar",
+          "type": "Document",
+          "priority": "VeryHigh",
+          "from": 0,
+          "to": 532,
+          "bytes": 22042
+        },
+        {
+          "url": "https://lakta.peterboshra133.workers.dev/_next/static/media/06265ba6950e841c-s.p.1rne3a59172go.woff2",
+          "type": "Font",
+          "priority": "High",
+          "from": 443,
+          "to": 2718,
+          "bytes": 30466
+        },
+        {
+          "url": "https://lakta.peterboshra133.workers.dev/_next/static/media/1f5d786b20a99255-s.p.0iritm8hg8q1a.woff2",
+          "type": "Font",
+          "priority": "High",
+          "from": 444,
+          "to": 1766,
+          "bytes": 14602
+        },
+        {
+          "url": "https://lakta.peterboshra133.workers.dev/_next/static/media/35a31ebad3e15f14-s.p.0c7ha31nuacbu.woff2",
+          "type": "Font",
+          "priority": "High",
+          "from": 445,
+          "to": 1999,
+          "bytes": 15111
+        },
+        {
+          "url": "https://lakta.peterboshra133.workers.dev/_next/static/media/3b5f3cdc08f76084-s.p.2vs72h_x6qrve.woff2",
+          "type": "Font",
+          "priority": "High",
+          "from": 445,
+          "to": 1782,
+          "bytes": 14264
+        },
+        {
+          "url": "https://lakta.peterboshra133.workers.dev/_next/static/media/420d6ef977b34540-s.p.0-uv4l43gdmt7.woff2",
+          "type": "Font",
+          "priority": "High",
+          "from": 445,
+          "to": 2919,
+          "bytes": 34006
+        },
+        {
+          "url": "https://lakta.peterboshra133.workers.dev/_next/static/media/4237cb37ca93cea7-s.p.1fbvi_fot8u4l.woff2",
+          "type": "Font",
+          "priority": "High",
+          "from": 446,
+          "to": 1952,
+          "bytes": 15416
+        },
+        {
+          "url": "https://lakta.peterboshra133.workers.dev/_next/static/media/861d9be630ba44be-s.p.0da8nscnv1nkd.woff2",
+          "type": "Font",
+          "priority": "High",
+          "from": 446,
+          "to": 3014,
+          "bytes": 36358
+        },
+        {
+          "url": "https://lakta.peterboshra133.workers.dev/_next/static/media/8a0c322f60e47dd1-s.p.3ihiqn4pviisd.woff2",
+          "type": "Font",
+          "priority": "High",
+          "from": 446,
+          "to": 3029,
+          "bytes": 36236
+        },
+        {
+          "url": "https://lakta.peterboshra133.workers.dev/_next/static/media/941d061a2bd9e7fe-s.p.3ik2qu-u9tgho.woff2",
+          "type": "Font",
+          "priority": "High",
+          "from": 447,
+          "to": 2934,
+          "bytes": 33857
+        },
+        {
+          "url": "https://lakta.peterboshra133.workers.dev/_next/static/media/ae8a6189deba2b59-s.p.29a202atpp3ye.woff2",
+          "type": "Font",
+          "priority": "High",
+          "from": 447,
+          "to": 2794,
+          "bytes": 31527
+        },
+        {
+          "url": "https://lakta.peterboshra133.workers.dev/_next/image?url=%2Flogo.jpg&w=96&q=75",
+          "type": "Image",
+          "priority": "High",
+          "from": 472,
+          "to": 3232,
+          "bytes": 43701
+        },
+        {
+          "url": "https://lakta.peterboshra133.workers.dev/_next/image?url=%2Fimages%2Fhero-camera.jpg&w=1200&q=75",
+          "type": "Image",
+          "priority": "High",
+          "from": 472,
+          "to": 3295,
+          "bytes": 47023
+        },
+        {
+          "url": "https://lakta.peterboshra133.workers.dev/_next/static/chunks/0of2lrm_xwnv3.css",
+          "type": "Stylesheet",
+          "priority": "VeryHigh",
+          "from": 472,
+          "to": 1828,
+          "bytes": 12877
+        },
+        {
+          "url": "https://lakta.peterboshra133.workers.dev/_next/static/chunks/1pcw6gskne7pf.js",
+          "type": "Script",
+          "priority": "Low",
+          "from": 473,
+          "to": 904,
+          "bytes": 2440
+        },
+        {
+          "url": "https://lakta.peterboshra133.workers.dev/_next/static/chunks/2urr6-fm2smyv.js",
+          "type": "Script",
+          "priority": "Low",
+          "from": 473,
+          "to": 1610,
+          "bytes": 9630
+        },
+        {
+          "url": "https://lakta.peterboshra133.workers.dev/_next/static/chunks/092r-mewpaf3q.js",
+          "type": "Script",
+          "priority": "Low",
+          "from": 473,
+          "to": 3531,
+          "bytes": 73895
+        },
+        {
+          "url": "https://lakta.peterboshra133.workers.dev/_next/static/chunks/2-k1bp-mzg57u.js",
+          "type": "Script",
+          "priority": "Low",
+          "from": 473,
+          "to": 3327,
+          "bytes": 46899
+        },
+        {
+          "url": "https://lakta.peterboshra133.workers.dev/_next/static/chunks/turbopack-2u1d16houkiyo.js",
+          "type": "Script",
+          "priority": "Low",
+          "from": 474,
+          "to": 1124,
+          "bytes": 4444
+        },
+        {
+          "url": "https://lakta.peterboshra133.workers.dev/_next/static/chunks/10zpwbqclbwz8.js",
+          "type": "Script",
+          "priority": "Low",
+          "from": 474,
+          "to": 1124,
+          "bytes": 4137
+        },
+        {
+          "url": "https://lakta.peterboshra133.workers.dev/_next/static/chunks/1mf6yrhtlmzj2.js",
+          "type": "Script",
+          "priority": "Low",
+          "from": 474,
+          "to": 1674,
+          "bytes": 9053
+        },
+        {
+          "url": "https://lakta.peterboshra133.workers.dev/_next/static/chunks/1cerx15y41try.js",
+          "type": "Script",
+          "priority": "Low",
+          "from": 474,
+          "to": 2030,
+          "bytes": 14381
+        },
+        {
+          "url": "https://lakta.peterboshra133.workers.dev/_next/image?url=%2Fimages%2Fstudio.jpg&w=1200&q=75",
+          "type": "Image",
+          "priority": "Low",
+          "from": 2343,
+          "to": 3469,
+          "bytes": 37038
+        },
+        {
+          "url": "https://lakta.peterboshra133.workers.dev/ar/book?_rsc=uHqCsj4SQR6vibxi",
+          "type": "Fetch",
+          "priority": "Low",
+          "from": 3819,
+          "to": 4000,
+          "bytes": 755
+        },
+        {
+          "url": "https://lakta.peterboshra133.workers.dev/ar/studio?_rsc=uHqCsj4SQR6vibxi",
+          "type": "Fetch",
+          "priority": "Low",
+          "from": 3820,
+          "to": 4000,
+          "bytes": 747
+        },
+        {
+          "url": "https://lakta.peterboshra133.workers.dev/ar/studio?_rsc=SDmtiWM5AYQMkhhI",
+          "type": "Fetch",
+          "priority": "Low",
+          "from": 4009,
+          "to": 4203,
+          "bytes": 1736
+        },
+        {
+          "url": "https://lakta.peterboshra133.workers.dev/ar/book?_rsc=SDmtiWM5AYQMkhhI",
+          "type": "Fetch",
+          "priority": "Low",
+          "from": 4013,
+          "to": 4203,
+          "bytes": 1675
+        }
+      ]
+    },
+    "/ar/book": {
+      "median": {
+        "lcp": 2320,
+        "firstPaint": 1904,
+        "serverFirstByte": 303,
+        "htmlComplete": 1108,
+        "cls": 0.016,
+        "tap": 48,
+        "totalKb": 528,
+        "fontsKb": 256,
+        "scriptsKb": 195,
+        "imagesKb": 43,
+        "htmlKb": 19,
+        "cssKb": 13
+      },
+      "lcpElement": "P اختار تحت كل يوم من الساعة كام",
+      "lcpOfEachRun": [
+        2384,
+        2340,
+        2272,
+        2320,
+        2304,
+        2224,
+        2348
+      ],
+      "filesOfMiddleRun": [
+        {
+          "url": "https://lakta.peterboshra133.workers.dev/ar/book",
+          "type": "Document",
+          "priority": "VeryHigh",
+          "from": 0,
+          "to": 1108,
+          "bytes": 19876
+        },
+        {
+          "url": "https://lakta.peterboshra133.workers.dev/_next/static/media/06265ba6950e841c-s.p.1rne3a59172go.woff2",
+          "type": "Font",
+          "priority": "High",
+          "from": 351,
+          "to": 2713,
+          "bytes": 30467
+        },
+        {
+          "url": "https://lakta.peterboshra133.workers.dev/_next/static/media/1f5d786b20a99255-s.p.0iritm8hg8q1a.woff2",
+          "type": "Font",
+          "priority": "High",
+          "from": 353,
+          "to": 1310,
+          "bytes": 14583
+        },
+        {
+          "url": "https://lakta.peterboshra133.workers.dev/_next/static/media/35a31ebad3e15f14-s.p.0c7ha31nuacbu.woff2",
+          "type": "Font",
+          "priority": "High",
+          "from": 354,
+          "to": 1466,
+          "bytes": 15111
+        },
+        {
+          "url": "https://lakta.peterboshra133.workers.dev/_next/static/media/3b5f3cdc08f76084-s.p.2vs72h_x6qrve.woff2",
+          "type": "Font",
+          "priority": "High",
+          "from": 354,
+          "to": 1868,
+          "bytes": 14259
+        },
+        {
+          "url": "https://lakta.peterboshra133.workers.dev/_next/static/media/420d6ef977b34540-s.p.0-uv4l43gdmt7.woff2",
+          "type": "Font",
+          "priority": "High",
+          "from": 354,
+          "to": 2636,
+          "bytes": 33972
+        },
+        {
+          "url": "https://lakta.peterboshra133.workers.dev/_next/static/media/4237cb37ca93cea7-s.p.1fbvi_fot8u4l.woff2",
+          "type": "Font",
+          "priority": "High",
+          "from": 355,
+          "to": 1978,
+          "bytes": 15415
+        },
+        {
+          "url": "https://lakta.peterboshra133.workers.dev/_next/static/media/861d9be630ba44be-s.p.0da8nscnv1nkd.woff2",
+          "type": "Font",
+          "priority": "High",
+          "from": 356,
+          "to": 2889,
+          "bytes": 36277
+        },
+        {
+          "url": "https://lakta.peterboshra133.workers.dev/_next/static/media/8a0c322f60e47dd1-s.p.3ihiqn4pviisd.woff2",
+          "type": "Font",
+          "priority": "High",
+          "from": 357,
+          "to": 2838,
+          "bytes": 36252
+        },
+        {
+          "url": "https://lakta.peterboshra133.workers.dev/_next/static/media/941d061a2bd9e7fe-s.p.3ik2qu-u9tgho.woff2",
+          "type": "Font",
+          "priority": "High",
+          "from": 357,
+          "to": 2838,
+          "bytes": 33952
+        },
+        {
+          "url": "https://lakta.peterboshra133.workers.dev/_next/static/media/ae8a6189deba2b59-s.p.29a202atpp3ye.woff2",
+          "type": "Font",
+          "priority": "High",
+          "from": 358,
+          "to": 2744,
+          "bytes": 31529
+        },
+        {
+          "url": "https://lakta.peterboshra133.workers.dev/_next/image?url=%2Flogo.jpg&w=96&q=75",
+          "type": "Image",
+          "priority": "High",
+          "from": 404,
+          "to": 3027,
+          "bytes": 43703
+        },
+        {
+          "url": "https://lakta.peterboshra133.workers.dev/_next/static/chunks/0of2lrm_xwnv3.css",
+          "type": "Stylesheet",
+          "priority": "VeryHigh",
+          "from": 405,
+          "to": 1805,
+          "bytes": 12900
+        },
+        {
+          "url": "https://lakta.peterboshra133.workers.dev/_next/static/chunks/1pcw6gskne7pf.js",
+          "type": "Script",
+          "priority": "Low",
+          "from": 405,
+          "to": 913,
+          "bytes": 2454
+        },
+        {
+          "url": "https://lakta.peterboshra133.workers.dev/_next/static/chunks/2urr6-fm2smyv.js",
+          "type": "Script",
+          "priority": "Low",
+          "from": 405,
+          "to": 1652,
+          "bytes": 9641
+        },
+        {
+          "url": "https://lakta.peterboshra133.workers.dev/_next/static/chunks/092r-mewpaf3q.js",
+          "type": "Script",
+          "priority": "Low",
+          "from": 406,
+          "to": 3212,
+          "bytes": 73927
+        },
+        {
+          "url": "https://lakta.peterboshra133.workers.dev/_next/static/chunks/2-k1bp-mzg57u.js",
+          "type": "Script",
+          "priority": "Low",
+          "from": 406,
+          "to": 3074,
+          "bytes": 46903
+        },
+        {
+          "url": "https://lakta.peterboshra133.workers.dev/_next/static/chunks/turbopack-2u1d16houkiyo.js",
+          "type": "Script",
+          "priority": "Low",
+          "from": 406,
+          "to": 1217,
+          "bytes": 4430
+        },
+        {
+          "url": "https://lakta.peterboshra133.workers.dev/_next/static/chunks/10zpwbqclbwz8.js",
+          "type": "Script",
+          "priority": "Low",
+          "from": 406,
+          "to": 1233,
+          "bytes": 4173
+        },
+        {
+          "url": "https://lakta.peterboshra133.workers.dev/_next/static/chunks/1mf6yrhtlmzj2.js",
+          "type": "Script",
+          "priority": "Low",
+          "from": 406,
+          "to": 1774,
+          "bytes": 9092
+        },
+        {
+          "url": "https://lakta.peterboshra133.workers.dev/_next/static/chunks/1cerx15y41try.js",
+          "type": "Script",
+          "priority": "Low",
+          "from": 407,
+          "to": 2071,
+          "bytes": 14365
+        },
+        {
+          "url": "https://lakta.peterboshra133.workers.dev/_next/static/chunks/0z47cg32a6sc4.js",
+          "type": "Script",
+          "priority": "Low",
+          "from": 407,
+          "to": 1889,
+          "bytes": 10922
+        },
+        {
+          "url": "https://lakta.peterboshra133.workers.dev/_next/static/chunks/13te-j2sbyyyu.js",
+          "type": "Script",
+          "priority": "Low",
+          "from": 407,
+          "to": 2542,
+          "bytes": 23474
+        },
+        {
+          "url": "https://lakta.peterboshra133.workers.dev/ar?_rsc=lwWypqAHJcvlWrPi",
+          "type": "Fetch",
+          "priority": "Low",
+          "from": 3463,
+          "to": 3635,
+          "bytes": 781
+        },
+        {
+          "url": "https://lakta.peterboshra133.workers.dev/ar?_rsc=4egY1WFzkLhPemjF",
+          "type": "Fetch",
+          "priority": "Low",
+          "from": 3645,
+          "to": 3822,
+          "bytes": 1727
+        }
+      ]
+    }
+  }
+}

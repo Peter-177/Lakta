@@ -107,7 +107,7 @@ export function Hero({ isAr, locale, greeting }: Props & { greeting?: string }) 
         <div className="relative">
           <div className="relative aspect-[10/7] overflow-hidden rounded-3xl border border-white shadow-[var(--shadow-lift)] ring-1 ring-border-default">
             <Image
-              src="/images/hero-camera.jpg"
+              src="/images/hero-camera.webp"
               alt={isAr ? 'كاميرا احترافية داخل استوديو لقطة' : 'A professional camera inside the Lakta studio'}
               fill
               priority
@@ -188,7 +188,7 @@ export function About({ isAr }: Pick<Props, 'isAr'>) {
           <span aria-hidden="true" className="absolute inset-0 -translate-x-2 translate-y-2 rounded-[2rem] border-2 border-brand-indigo/60" />
           <div className="relative aspect-[505/222] overflow-hidden rounded-[2rem] shadow-[var(--shadow-lift)]">
             <Image
-              src="/images/studio.jpg"
+              src="/images/studio.webp"
               alt={isAr ? 'داخل استوديو لقطة: كاميرا وإضاءة ومكتب أمام شاشة بشعار لقطة' : 'Inside the Lakta studio: camera, lights and a desk in front of a screen with the Lakta logo'}
               fill
               sizes="(min-width: 1152px) 560px, (min-width: 1024px) 45vw, 100vw"

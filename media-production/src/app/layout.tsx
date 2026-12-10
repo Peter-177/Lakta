@@ -8,11 +8,16 @@ import './globals.css';
 
 // Both faces draw Arabic and Latin. Their variables must sit on <html>: the rules in
 // globals.css read them from there.
+//
+// The text face is not preloaded: preloading fetched all eight of its files at once, among
+// them the bold that visitor pages never use, and they held back the page and its main
+// picture. Now each file is fetched when text on the page needs it.
 const textFace = IBM_Plex_Sans_Arabic({
   subsets: ['arabic', 'latin'],
   weight: ['400', '500', '600', '700'],
   variable: '--font-face-text',
   display: 'swap',
+  preload: false,
 });
 
 const displayFace = Alexandria({

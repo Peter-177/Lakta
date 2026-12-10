@@ -5,6 +5,9 @@ const withNextIntl = createNextIntlPlugin('./i18n.ts');
 
 const nextConfig: NextConfig = {
   /* config options here */
+  // The Worker has no image resizer: /_next/image sent every picture back unchanged, with no
+  // cache header. Pages ask for the files themselves, already sized (scripts/shrink-images.mjs).
+  images: { unoptimized: true },
   // Other sites cannot frame a page (an admin's approve button), and files are not re-typed.
   // SAMEORIGIN, not DENY: the admin booking window frames the receipt.
   headers: async () => [

@@ -11,7 +11,7 @@ export function Footer({ locale }: { locale: string }) {
     <footer className="mt-auto bg-brand-night text-white">
       <div className="mx-auto flex max-w-7xl flex-col gap-8 px-4 py-10 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex items-center gap-3">
-          <Image src="/logo.jpg" alt="" width={48} height={48} className="h-12 w-12 rounded-full" />
+          <Image src="/logo-144.webp" alt="" width={48} height={48} className="h-12 w-12 rounded-full" />
           <div className="flex flex-col leading-tight">
             <span className="font-heading text-xl font-black">
               {isAr ? 'لقطة' : 'Lakta'}

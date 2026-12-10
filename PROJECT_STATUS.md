@@ -16,6 +16,8 @@ Studio booking site, Arabic (RTL) and English. App in `media-production/` (Next.
 
 ## Where work stopped
 
+**Speed (feature 012, 2026-12-10, the owner's request): pushed.** Measured on a simulated mid-range phone over 4G (`media-production/scripts/measure-speed.mjs`): main paint of `/ar` 3.0 s to 1.4 s, `/ar/book` 2.4 s to 1.9 s (target 2.5; local copy of the Worker over HTTP/2; the live site was 3.3 s and 2.3 s before). Causes and fixes: the text font was preloaded (10 files, one weight unused by visitors) so `preload: false`; `/_next/image` resized nothing on the Worker, so small WebP copies and `images.unoptimized`. The calendar's algorithm costs 21 ms and was not touched. Look unchanged (screenshot comparison), 1080 tests, type check, Worker 1939 KiB. **After replacing a photo run `node scripts/shrink-images.mjs`.** Details and what was not measured: `specs/012-performance/spec.md`. AI-authored.
+
 **Old bookings still on the live database (read only check 2026-12-10):** 8 bookings, 7 with Clerk ids (test data) and one made 2026-12-09 with a Google account (not the owner's) and waiting for review. The owner asked to delete the list in a screenshot; nothing was deleted (no SQL access). `supabase/checks/clear_old_clerk_data.sql` removes only the Clerk-era rows (run once on a local database: passed); `clear_test_data.sql` removes everything, that one too. The owner runs one of them.
 
 **Booking codes (`LK-XXXXXX`) are no longer shown (2026-12-10, the owner's request): pushed.** Removed from "My bookings", the payment summary, both balance histories (the link says "View booking"), the admin lists, booking page, review window and refunds page, and every booking email (the studio's "new proof" subject now carries the customer's name). The database still creates and stores `reference_code`, and the data layer still reads it: no migration, nothing to run on Supabase. 1080 tests, type check, translations passed. Not looked at in a browser. AI-authored; it touches booking and payment screens and emails, display only.
@@ -92,7 +94,7 @@ Phases 5 to 8 are finished in code (`phase5-validation.md` to `phase8-validation
 
 | Item | Who |
 |---|---|
-| Look at the redesigned customer and admin pages with real data (never opened; merged on a made-up-data check), without pressing buttons that write; send real photographs of the studio and one line on what it offers | Owner |
+| Look at the redesigned customer and admin pages with real data (never opened; merged on a made-up-data check), without pressing buttons that write; send real photographs of the studio and one line on what it offers (after putting a new `hero-camera.jpg`, `studio.jpg` or `logo.jpg` in place, `node scripts/shrink-images.mjs` must be run) | Owner |
 | Run `media-production/supabase/checks/compare_definitions.sql` on Supabase (read only) and compare with `expected_001_012.txt` | Owner |
 | L1: an admin can approve or pay back their own balance; refuse it, or accept it | Owner decides |
 | **Now, feature 010 is live and sign-in cannot finish until these are done:** Supabase redirect URLs (live and localhost `/api/auth/callback`), Email provider off (keep new sign-ups allowed), `public_access.sql` returns no rows, Google consent screen "In production", `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in Cloudflare variables and build variables. Then a sign-in on localhost, also reloaded after an hour. After the push: public pages 200 with no cookie, a live sign-in; keep the Clerk variables until it works (a revert needs them) | Owner |

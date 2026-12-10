@@ -1,0 +1,438 @@
+{
+  "base": "https://127.0.0.1:8788",
+  "takenAt": "2026-12-10T14:49:28.064Z",
+  "phone": {
+    "latencyMs": 150,
+    "downloadBps": 1600000,
+    "uploadBps": 750000,
+    "cpuSlowdown": 4
+  },
+  "runs": 7,
+  "blocked": [],
+  "pages": {
+    "/ar": {
+      "median": {
+        "lcp": 2472,
+        "firstPaint": 1348,
+        "serverFirstByte": 153,
+        "htmlComplete": 278,
+        "cls": 0,
+        "tap": 48,
+        "totalKb": 485,
+        "fontsKb": 171,
+        "scriptsKb": 154,
+        "imagesKb": 124,
+        "htmlKb": 21,
+        "cssKb": 12
+      },
+      "lcpElement": "IMG hero-camera.jpg&w=1200&q=75",
+      "lcpOfEachRun": [
+        2456,
+        2472,
+        2468,
+        2472,
+        2472,
+        2468,
+        2476
+      ],
+      "filesOfMiddleRun": [
+        {
+          "url": "https://127.0.0.1:8788/ar",
+          "type": "Document",
+          "priority": "VeryHigh",
+          "from": 0,
+          "to": 291,
+          "bytes": 21941
+        },
+        {
+          "url": "https://127.0.0.1:8788/_next/static/media/06265ba6950e841c-s.p.1rne3a59172go.woff2",
+          "type": "Font",
+          "priority": "High",
+          "from": 194,
+          "to": 1728,
+          "bytes": 30277
+        },
+        {
+          "url": "https://127.0.0.1:8788/_next/static/media/ae8a6189deba2b59-s.p.29a202atpp3ye.woff2",
+          "type": "Font",
+          "priority": "High",
+          "from": 195,
+          "to": 1744,
+          "bytes": 31274
+        },
+        {
+          "url": "https://127.0.0.1:8788/_next/image?url=%2Flogo.jpg&w=96&q=75",
+          "type": "Image",
+          "priority": "High",
+          "from": 210,
+          "to": 2325,
+          "bytes": 43356
+        },
+        {
+          "url": "https://127.0.0.1:8788/_next/image?url=%2Fimages%2Fhero-camera.jpg&w=1200&q=75",
+          "type": "Image",
+          "priority": "High",
+          "from": 211,
+          "to": 2464,
+          "bytes": 46818
+        },
+        {
+          "url": "https://127.0.0.1:8788/_next/static/chunks/14vy2db71-c3k.css",
+          "type": "Stylesheet",
+          "priority": "VeryHigh",
+          "from": 212,
+          "to": 1013,
+          "bytes": 12305
+        },
+        {
+          "url": "https://127.0.0.1:8788/_next/static/chunks/1pcw6gskne7pf.js",
+          "type": "Script",
+          "priority": "Low",
+          "from": 213,
+          "to": 511,
+          "bytes": 2123
+        },
+        {
+          "url": "https://127.0.0.1:8788/_next/static/chunks/2urr6-fm2smyv.js",
+          "type": "Script",
+          "priority": "Low",
+          "from": 213,
+          "to": 872,
+          "bytes": 8767
+        },
+        {
+          "url": "https://127.0.0.1:8788/_next/static/chunks/092r-mewpaf3q.js",
+          "type": "Script",
+          "priority": "Low",
+          "from": 214,
+          "to": 2777,
+          "bytes": 71805
+        },
+        {
+          "url": "https://127.0.0.1:8788/_next/static/chunks/2-k1bp-mzg57u.js",
+          "type": "Script",
+          "priority": "Low",
+          "from": 214,
+          "to": 2449,
+          "bytes": 45626
+        },
+        {
+          "url": "https://127.0.0.1:8788/_next/static/chunks/turbopack-2u1d16houkiyo.js",
+          "type": "Script",
+          "priority": "Low",
+          "from": 215,
+          "to": 651,
+          "bytes": 3975
+        },
+        {
+          "url": "https://127.0.0.1:8788/_next/static/chunks/10zpwbqclbwz8.js",
+          "type": "Script",
+          "priority": "Low",
+          "from": 215,
+          "to": 652,
+          "bytes": 3689
+        },
+        {
+          "url": "https://127.0.0.1:8788/_next/static/chunks/1mf6yrhtlmzj2.js",
+          "type": "Script",
+          "priority": "Low",
+          "from": 215,
+          "to": 856,
+          "bytes": 8417
+        },
+        {
+          "url": "https://127.0.0.1:8788/_next/static/chunks/1cerx15y41try.js",
+          "type": "Script",
+          "priority": "Low",
+          "from": 216,
+          "to": 1039,
+          "bytes": 13154
+        },
+        {
+          "url": "https://127.0.0.1:8788/_next/static/media/35a31ebad3e15f14-s.0c7ha31nuacbu.woff2",
+          "type": "Font",
+          "priority": "VeryHigh",
+          "from": 1047,
+          "to": 1917,
+          "bytes": 14860
+        },
+        {
+          "url": "https://127.0.0.1:8788/_next/static/media/941d061a2bd9e7fe-s.3ik2qu-u9tgho.woff2",
+          "type": "Font",
+          "priority": "VeryHigh",
+          "from": 1048,
+          "to": 2590,
+          "bytes": 33598
+        },
+        {
+          "url": "https://127.0.0.1:8788/_next/static/media/3b5f3cdc08f76084-s.2vs72h_x6qrve.woff2",
+          "type": "Font",
+          "priority": "VeryHigh",
+          "from": 1049,
+          "to": 1964,
+          "bytes": 14002
+        },
+        {
+          "url": "https://127.0.0.1:8788/_next/static/media/861d9be630ba44be-s.0da8nscnv1nkd.woff2",
+          "type": "Font",
+          "priority": "VeryHigh",
+          "from": 1173,
+          "to": 2715,
+          "bytes": 35970
+        },
+        {
+          "url": "https://127.0.0.1:8788/_next/static/media/4237cb37ca93cea7-s.1fbvi_fot8u4l.woff2",
+          "type": "Font",
+          "priority": "VeryHigh",
+          "from": 1223,
+          "to": 2293,
+          "bytes": 15159
+        },
+        {
+          "url": "https://127.0.0.1:8788/_next/image?url=%2Fimages%2Fstudio.jpg&w=1200&q=75",
+          "type": "Image",
+          "priority": "Low",
+          "from": 1364,
+          "to": 2730,
+          "bytes": 36619
+        },
+        {
+          "url": "https://127.0.0.1:8788/ar/book?_rsc=uHqCsj4SQR6vibxi",
+          "type": "Fetch",
+          "priority": "Low",
+          "from": 3119,
+          "to": 3290,
+          "bytes": 294
+        },
+        {
+          "url": "https://127.0.0.1:8788/ar/studio?_rsc=uHqCsj4SQR6vibxi",
+          "type": "Fetch",
+          "priority": "Low",
+          "from": 3121,
+          "to": 3290,
+          "bytes": 259
+        },
+        {
+          "url": "https://127.0.0.1:8788/ar/studio?_rsc=SDmtiWM5AYQMkhhI",
+          "type": "Fetch",
+          "priority": "Low",
+          "from": 3300,
+          "to": 3480,
+          "bytes": 1196
+        },
+        {
+          "url": "https://127.0.0.1:8788/ar/book?_rsc=SDmtiWM5AYQMkhhI",
+          "type": "Fetch",
+          "priority": "Low",
+          "from": 3306,
+          "to": 3480,
+          "bytes": 1114
+        }
+      ]
+    },
+    "/ar/book": {
+      "median": {
+        "lcp": 1876,
+        "firstPaint": 1444,
+        "serverFirstByte": 154,
+        "htmlComplete": 1179,
+        "cls": 0.014,
+        "tap": 48,
+        "totalKb": 432,
+        "fontsKb": 171,
+        "scriptsKb": 185,
+        "imagesKb": 42,
+        "htmlKb": 21,
+        "cssKb": 12
+      },
+      "lcpElement": "P اختار تحت كل يوم من الساعة كام",
+      "lcpOfEachRun": [
+        1920,
+        1900,
+        1876,
+        1908,
+        1876,
+        1596,
+        1864
+      ],
+      "filesOfMiddleRun": [
+        {
+          "url": "https://127.0.0.1:8788/ar/book",
+          "type": "Document",
+          "priority": "VeryHigh",
+          "from": 0,
+          "to": 1214,
+          "bytes": 21996
+        },
+        {
+          "url": "https://127.0.0.1:8788/_next/static/media/06265ba6950e841c-s.p.1rne3a59172go.woff2",
+          "type": "Font",
+          "priority": "High",
+          "from": 184,
+          "to": 902,
+          "bytes": 30254
+        },
+        {
+          "url": "https://127.0.0.1:8788/_next/static/media/ae8a6189deba2b59-s.p.29a202atpp3ye.woff2",
+          "type": "Font",
+          "priority": "High",
+          "from": 185,
+          "to": 995,
+          "bytes": 31274
+        },
+        {
+          "url": "https://127.0.0.1:8788/_next/image?url=%2Flogo.jpg&w=96&q=75",
+          "type": "Image",
+          "priority": "High",
+          "from": 509,
+          "to": 2091,
+          "bytes": 43422
+        },
+        {
+          "url": "https://127.0.0.1:8788/_next/static/chunks/14vy2db71-c3k.css",
+          "type": "Stylesheet",
+          "priority": "VeryHigh",
+          "from": 509,
+          "to": 1340,
+          "bytes": 12305
+        },
+        {
+          "url": "https://127.0.0.1:8788/_next/static/chunks/1pcw6gskne7pf.js",
+          "type": "Script",
+          "priority": "Low",
+          "from": 510,
+          "to": 810,
+          "bytes": 2123
+        },
+        {
+          "url": "https://127.0.0.1:8788/_next/static/chunks/2urr6-fm2smyv.js",
+          "type": "Script",
+          "priority": "Low",
+          "from": 510,
+          "to": 1168,
+          "bytes": 8767
+        },
+        {
+          "url": "https://127.0.0.1:8788/_next/static/chunks/092r-mewpaf3q.js",
+          "type": "Script",
+          "priority": "Low",
+          "from": 510,
+          "to": 2510,
+          "bytes": 71814
+        },
+        {
+          "url": "https://127.0.0.1:8788/_next/static/chunks/2-k1bp-mzg57u.js",
+          "type": "Script",
+          "priority": "Low",
+          "from": 510,
+          "to": 2185,
+          "bytes": 45635
+        },
+        {
+          "url": "https://127.0.0.1:8788/_next/static/chunks/turbopack-2u1d16houkiyo.js",
+          "type": "Script",
+          "priority": "Low",
+          "from": 511,
+          "to": 965,
+          "bytes": 3975
+        },
+        {
+          "url": "https://127.0.0.1:8788/_next/static/chunks/10zpwbqclbwz8.js",
+          "type": "Script",
+          "priority": "Low",
+          "from": 511,
+          "to": 965,
+          "bytes": 3689
+        },
+        {
+          "url": "https://127.0.0.1:8788/_next/static/chunks/1mf6yrhtlmzj2.js",
+          "type": "Script",
+          "priority": "Low",
+          "from": 511,
+          "to": 1199,
+          "bytes": 8426
+        },
+        {
+          "url": "https://127.0.0.1:8788/_next/static/chunks/1cerx15y41try.js",
+          "type": "Script",
+          "priority": "Low",
+          "from": 511,
+          "to": 1356,
+          "bytes": 13163
+        },
+        {
+          "url": "https://127.0.0.1:8788/_next/static/chunks/0dr9u9ehli5ah.js",
+          "type": "Script",
+          "priority": "Low",
+          "from": 512,
+          "to": 1246,
+          "bytes": 9911
+        },
+        {
+          "url": "https://127.0.0.1:8788/_next/static/chunks/13te-j2sbyyyu.js",
+          "type": "Script",
+          "priority": "Low",
+          "from": 512,
+          "to": 1544,
+          "bytes": 21912
+        },
+        {
+          "url": "https://127.0.0.1:8788/_next/static/media/35a31ebad3e15f14-s.0c7ha31nuacbu.woff2",
+          "type": "Font",
+          "priority": "VeryHigh",
+          "from": 1358,
+          "to": 2014,
+          "bytes": 14883
+        },
+        {
+          "url": "https://127.0.0.1:8788/_next/static/media/941d061a2bd9e7fe-s.3ik2qu-u9tgho.woff2",
+          "type": "Font",
+          "priority": "VeryHigh",
+          "from": 1358,
+          "to": 2372,
+          "bytes": 33598
+        },
+        {
+          "url": "https://127.0.0.1:8788/_next/static/media/3b5f3cdc08f76084-s.2vs72h_x6qrve.woff2",
+          "type": "Font",
+          "priority": "VeryHigh",
+          "from": 1359,
+          "to": 2029,
+          "bytes": 14011
+        },
+        {
+          "url": "https://127.0.0.1:8788/_next/static/media/861d9be630ba44be-s.0da8nscnv1nkd.woff2",
+          "type": "Font",
+          "priority": "VeryHigh",
+          "from": 1761,
+          "to": 2525,
+          "bytes": 35993
+        },
+        {
+          "url": "https://127.0.0.1:8788/ar?_rsc=lwWypqAHJcvlWrPi",
+          "type": "Fetch",
+          "priority": "Low",
+          "from": 2773,
+          "to": 2947,
+          "bytes": 282
+        },
+        {
+          "url": "https://127.0.0.1:8788/ar?_rsc=4egY1WFzkLhPemjF",
+          "type": "Fetch",
+          "priority": "Low",
+          "from": 2957,
+          "to": 3134,
+          "bytes": 1170
+        },
+        {
+          "url": "https://127.0.0.1:8788/_next/static/media/4237cb37ca93cea7-s.1fbvi_fot8u4l.woff2",
+          "type": "Font",
+          "priority": "VeryHigh",
+          "from": 4315,
+          "to": 4552,
+          "bytes": 15182
+        }
+      ]
+    }
+  }
+}

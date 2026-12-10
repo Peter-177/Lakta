@@ -84,7 +84,7 @@ export async function Navbar({ locale }: { locale: string }) {
           aria-label={isAr ? 'لقطة - الصفحة الرئيسية' : 'Lakta - Home page'}
           className="flex min-h-11 shrink-0 items-center gap-2.5 rounded-full"
         >
-          <Image src="/logo.jpg" alt="" width={44} height={44} loading="eager" className="h-11 w-11 rounded-full" />
+          <Image src="/logo-144.webp" alt="" width={44} height={44} loading="eager" className="h-11 w-11 rounded-full" />
           <span className="flex flex-col leading-tight">
             <span className="font-heading text-lg font-black text-text-primary">
               {isAr ? 'لقطة' : 'Lakta'}
