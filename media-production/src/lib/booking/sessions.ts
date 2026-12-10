@@ -43,18 +43,6 @@ export function mergeHours(hourStarts: string[]): TimeRange[] {
 export const rangesOverlap = (a: TimeRange, b: TimeRange) =>
   Date.parse(a.startUtc) < Date.parse(b.endUtc) && Date.parse(b.startUtc) < Date.parse(a.endUtc);
 
-/** Bookings made before multi-session orders have only their start and end. */
-export function bookingSessions(booking: {
-  sessions?: { start_utc: string; end_utc: string }[];
-  slot_start_utc: string;
-  slot_end_utc: string;
-}): TimeRange[] {
-  if (!booking.sessions?.length) {
-    return [{ startUtc: booking.slot_start_utc, endUtc: booking.slot_end_utc }];
-  }
-  return booking.sessions.map((s) => ({ startUtc: s.start_utc, endUtc: s.end_utc }));
-}
-
 /** The one-hour starts that make up a continuous session. */
 export const hoursOf = (session: TimeRange) =>
   Array.from({ length: rangeHours(session) }, (_, i) => shiftHour(session.startUtc, i));

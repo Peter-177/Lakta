@@ -23,7 +23,6 @@ skills-lock.json
 
 # Older documents are left out to keep the graph about the current work.
 # PROJECT_STATUS.md summarises them.
-doc/
 specs/001-slot-scheduling-availability/
 specs/002-booking-payment-lifecycle/
 specs/003-payment-proof-storage/

@@ -14,33 +14,12 @@
       "description": "اختار الأيام والساعات المتاحة واحجز ميعاد تصوير حصتك بالساعة في استوديو لقطة بالإسكندرية."
     }
   },
-  "common": {
-    "nav": {
-      "language-switcher-label": "التبديل إلى الإنجليزية",
-      "home": "الرئيسية",
-      "bookings": "الحجوزات",
-      "admin": "لوحة التحكم"
-    },
-    "button": {
-      "confirm": "تأكيد",
-      "cancel": "إلغاء",
-      "back": "رجوع",
-      "next": "التالي",
-      "close": "إغلاق"
-    },
-    "loading": "جارٍ التحميل...",
-    "error": {
-      "generic": "حدث خطأ. يرجى المحاولة مرة أخرى."
-    },
-    "cairo-time-label": "توقيت القاهرة"
-  },
   "booking": {
     "slot": {
       "available": "متاح",
       "reserved": "محجوز",
       "past": "منتهي",
       "closed": "مغلق",
-      "studio-closed": "الاستوديو مغلق",
       "operating-day": "يوم التشغيل",
       "session-time": "وقت الجلسة",
       "no-slots": "لا توجد مواعيد متاحة خلال الـ ٣٠ يومًا القادمة.",
@@ -95,87 +74,6 @@
         "too-large": "حجم الملف يتجاوز 10 ميجابايت.",
         "empty": "يرجى اختيار ملف."
       }
-    }
-  },
-  "admin": {
-    "queue": {
-      "title": "طلبات التحقق من الدفع",
-      "empty": "لا توجد طلبات معلقة",
-      "pending-review": "في انتظار المراجعة"
-    },
-    "decision": {
-      "confirm": "تأكيد الحجز",
-      "reject": "رفض",
-      "reject-reason-label": "سبب الرفض",
-      "reject-reason-placeholder": "أدخل سبب الرفض...",
-      "conflict": "يوجد تعارض في الحجز"
-    },
-    "refund": {
-      "pending-title": "المبالغ المستردة المعلقة",
-      "mark-complete": "تم الاسترداد",
-      "reference-label": "رقم مرجع الاسترداد"
-    }
-  },
-  "cancellation": {
-    "policy": {
-      "free-window-heading": "فترة الإلغاء المجاني",
-      "deadline-label": "الموعد النهائي للإلغاء المجاني",
-      "no-free-window": "لا تتوفر فترة إلغاء مجاني لهذا الحجز",
-      "refundable-notice": "سيتم استرداد العربون بالكامل",
-      "forfeited-warning": "لن يتم استرداد العربون",
-      "instapay-destination-label": "رقم حساب إنستاباي للاسترداد"
-    },
-    "confirm": {
-      "refundable-title": "تأكيد الإلغاء مع الاسترداد",
-      "forfeited-title": "تأكيد الإلغاء بدون استرداد",
-      "outcome-changed-warning": "تغير نتيجة الإلغاء منذ آخر مراجعة"
-    },
-    "result": {
-      "refundable": "تم إلغاء الحجز وجاري استرداد العربون",
-      "forfeited": "تم إلغاء الحجز. العربون غير قابل للاسترداد."
-    }
-  },
-  "errors": {
-    "booking": {
-      "not-found": "لم يتم العثور على الحجز",
-      "not-confirmed": "الحجز غير مؤكد",
-      "session-started": "بدأت الجلسة بالفعل",
-      "conflict": "الموعد المحدد غير متاح"
-    },
-    "auth": {
-      "not-authenticated": "يرجى تسجيل الدخول أولاً",
-      "not-authorized": "غير مصرح لك بهذا الإجراء"
-    },
-    "instapay": {
-      "destination-required": "رقم حساب إنستاباي مطلوب",
-      "invalid-format": "صيغة رقم إنستاباي غير صحيحة"
-    },
-    "admin": {
-      "reason-required": "سبب الرفض مطلوب"
-    },
-    "refund": {
-      "already-completed": "تم تسجيل الاسترداد مسبقاً"
-    }
-  },
-  "notifications": {
-    "email": {
-      "booking-confirmed-subject": "تم تأكيد حجزك",
-      "booking-cancelled-refundable-subject": "تم إلغاء حجزك - سيتم استرداد العربون",
-      "booking-cancelled-forfeited-subject": "تم إلغاء حجزك",
-      "no-customer-email-fallback": "لم يتم تقديم بريد إلكتروني للعميل"
-    }
-  },
-  "a11y": {
-    "landmark": {
-      "main": "المحتوى الرئيسي",
-      "nav": "التنقل"
-    },
-    "language-switcher": {
-      "label": "تبديل اللغة"
-    },
-    "live": {
-      "booking-status-changed": "تم تحديث حالة الحجز",
-      "language-changed": "تم تغيير اللغة"
     }
   },
   "wallet": {

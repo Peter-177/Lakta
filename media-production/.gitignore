@@ -56,3 +56,6 @@ next-env.d.ts
 # desloppify local state
 .desloppify/
 scorecard.png
+
+# Supabase CLI scratch files
+supabase/.temp/

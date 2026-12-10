@@ -277,10 +277,6 @@ async function findProofBy(column: 'id' | 'storage_path', value: string): Promis
   return row ? toProof(row) : null;
 }
 
-export async function findProofById(proofId: string): Promise<PaymentProof | null> {
-  return isUuid(proofId) ? findProofBy('id', proofId) : null;
-}
-
 export const findProofByStoragePath = (storagePath: string) => findProofBy('storage_path', storagePath);
 
 /** The booking's decision history, oldest first. */
