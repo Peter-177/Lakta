@@ -2,7 +2,22 @@
 
 The owner's request: make `/ar` and `/ar/book` faster on a mid-range phone over 4G, measured before and after. Targets: largest paint (LCP) under 2.5 s, layout shift (CLS) under 0.1, a tap answered under 200 ms (INP). Constraints: no booking, payment or availability logic changed; no database change; the look unchanged; no push without approval.
 
-AI-authored. Branch `perf/mobile-speed`.
+AI-authored. Pushed 2026-12-10 (`b43a90d`).
+
+## Result on the live site
+
+Median of 7 runs, same script, before the push (`live-before.json`) and after (`live-after.json`).
+
+| Page | | Before | After |
+|---|---|---|---|
+| `/ar` | largest paint | 3.30 s | **1.64 s** |
+| | layout shift | 0.061 | 0 |
+| | downloaded | 582 KB | 423 KB |
+| `/ar/book` | largest paint | 2.32 s | **1.80 s** |
+| | layout shift | 0.016 | 0.014 |
+| | downloaded | 528 KB | 410 KB |
+
+Every one of the 14 runs after the push was under 2.5 s (the slowest 2.26 s).
 
 ## How it was measured
 
@@ -11,7 +26,7 @@ AI-authored. Branch `perf/mobile-speed`.
 - **Live:** `node scripts/measure-speed.mjs --runs 7` (`live-before.json`).
 - **Before and after a change:** the built Worker under `wrangler dev` with a small HTTP/2 proxy in front, because `wrangler dev` speaks HTTP/1.1 and that changes the order files arrive in. Its "before" matched the live page (568 KB against 582 KB, the same order of files); it lacks the trip to Cloudflare (about 0.3 s).
 
-## Result (local copy, same method before and after)
+## Local copy, while working (same method before and after)
 
 | Page | | Before | After |
 |---|---|---|---|
@@ -23,8 +38,6 @@ AI-authored. Branch `perf/mobile-speed`.
 | | downloaded | 515 KB | 398 KB |
 
 A tap on the menu was answered in about 50 ms before and after.
-
-Live site before the change: `/ar` 3.30 s, `/ar/book` 2.32 s.
 
 ## What was slow, by measured cost (live `/ar`, 3.30 s)
 
@@ -55,9 +68,8 @@ Checked and ruled out:
 - A real phone in Egypt, and any browser other than Chromium.
 - INP as Google defines it: only one tap in the lab.
 - Signed-in and admin pages.
-- The live site after the change: it needs the push.
 
-## To check it yourself after the push
+## To check it yourself
 
 1. Open <https://pagespeed.web.dev>, paste the page's address, choose "Mobile". Do it for `/ar` and `/ar/book`, two or three times each (it varies).
-2. Or run `node scripts/measure-speed.mjs --runs 7` in `media-production/` and compare with `live-before.json`.
+2. Or run `node scripts/measure-speed.mjs --runs 7` in `media-production/` and compare with `live-after.json`.
