@@ -3,7 +3,7 @@ import { getMessages, getTranslations } from 'next-intl/server';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Footer } from '@/components/ui/footer';
-import { Navbar } from '@/components/ui/navbar';
+import { Navbar } from '@/components/ui/navbar/Navbar';
 import { seoLocale } from '@/lib/seo/metadata';
 
 const locales = ['ar', 'en'] as const;

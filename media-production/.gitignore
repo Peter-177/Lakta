@@ -52,3 +52,7 @@ next-env.d.ts
 
 # Public build values, no secrets
 !.env.production
+
+# desloppify local state
+.desloppify/
+scorecard.png
