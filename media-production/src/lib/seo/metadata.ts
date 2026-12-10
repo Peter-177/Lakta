@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
+import { appUrl } from '@/lib/app-url';
 
 export type SeoLocale = 'ar' | 'en';
 
@@ -10,13 +11,8 @@ export const PUBLIC_PATHS = ['', '/studio', '/book'] as const;
 
 export const seoLocale = (locale: string): SeoLocale => (locale === 'en' ? 'en' : 'ar');
 
-/**
- * The public address of the site. Set NEXT_PUBLIC_APP_URL to the real domain before launch:
- * every canonical, language link, sitemap line and share card is built from it.
- */
-export function siteUrl(): string {
-  return (process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000').replace(/\/$/, '');
-}
+/** The public address of the site: see appUrl. */
+export const siteUrl = appUrl;
 
 type PageInput = {
   locale: SeoLocale;

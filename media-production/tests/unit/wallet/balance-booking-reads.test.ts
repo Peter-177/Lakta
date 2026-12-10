@@ -12,15 +12,15 @@ import { getDashboardStats } from '@/lib/admin/get-dashboard-stats';
 import { createAppDb, confirmedBooking, futureHours, type AppDb } from '../../helpers/app-db';
 import { addMoney, pay } from '../../helpers/wallet-db';
 
-const clerk = vi.hoisted(() => ({
+const person = vi.hoisted(() => ({
   userId: 'user_a' as string | null,
   role: undefined as string | undefined,
 }));
 
 vi.mock('@/lib/supabase/server', async () => (await import('../../helpers/app-db')).supabaseServerMock);
 vi.mock('@/lib/auth/session', () => ({
-  auth: async () => ({ userId: clerk.userId, sessionClaims: { metadata: { role: clerk.role } } }),
-  currentUser: async () => ({ publicMetadata: { role: clerk.role } }),
+  auth: async () => ({ userId: person.userId, sessionClaims: { metadata: { role: person.role } } }),
+  currentUser: async () => ({ publicMetadata: { role: person.role } }),
 }));
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
 vi.mock('@/lib/email/notify-booking', () => ({ queueBookingNotification: vi.fn() }));
@@ -29,8 +29,8 @@ let app: AppDb;
 let balanceId: string;
 let receiptId: string;
 
-const asCustomer = () => Object.assign(clerk, { userId: 'user_a', role: undefined });
-const asAdmin = () => Object.assign(clerk, { userId: 'admin_1', role: 'admin' });
+const asCustomer = () => Object.assign(person, { userId: 'user_a', role: undefined });
+const asAdmin = () => Object.assign(person, { userId: 'admin_1', role: 'admin' });
 
 beforeAll(async () => {
   app = await createAppDb();

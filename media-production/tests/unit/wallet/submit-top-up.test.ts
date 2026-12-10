@@ -9,7 +9,7 @@ import { createAppDb, type AppDb } from '../../helpers/app-db';
 import { balanceOf, requestTopup } from '../../helpers/wallet-db';
 
 const CUSTOMER = 'user_clerk_customer';
-const clerk = vi.hoisted(() => ({
+const person = vi.hoisted(() => ({
   userId: null as string | null,
   /** Runs after the early checks and before the file is stored. */
   beforeStore: null as null | (() => Promise<void>),
@@ -17,11 +17,11 @@ const clerk = vi.hoisted(() => ({
 
 vi.mock('@/lib/supabase/server', async () => (await import('../../helpers/app-db')).supabaseServerMock);
 vi.mock('@/lib/auth/session', () => ({
-  auth: async () => ({ userId: clerk.userId }),
+  auth: async () => ({ userId: person.userId }),
   currentUser: async () => {
-    await clerk.beforeStore?.();
+    await person.beforeStore?.();
     return {
-      id: clerk.userId,
+      id: person.userId,
       firstName: 'Mona',
       lastName: 'Adel',
       primaryEmailAddress: { emailAddress: 'mona@example.com' },
@@ -62,8 +62,8 @@ beforeEach(async () => {
   vi.clearAllMocks();
   vi.spyOn(console, 'error').mockImplementation(() => {});
   await app.fake.reset();
-  clerk.userId = CUSTOMER;
-  clerk.beforeStore = null;
+  person.userId = CUSTOMER;
+  person.beforeStore = null;
   vi.stubEnv('WALLET_ENABLED', 'true');
 });
 
@@ -117,7 +117,7 @@ describe('submitTopUp: refusals that store nothing', () => {
   });
 
   it('refuses a signed-out visitor', async () => {
-    clerk.userId = null;
+    person.userId = null;
     await refused(form(), 'NOT_AUTHENTICATED');
   });
 
@@ -165,7 +165,7 @@ describe('submitTopUp: one waiting request', () => {
   });
 
   it('removes its file when the database finds a request that arrived meanwhile', async () => {
-    clerk.beforeStore = async () => {
+    person.beforeStore = async () => {
       await requestTopup(app, CUSTOMER);
     };
 
@@ -197,7 +197,7 @@ describe('submitTopUp: when the answer is lost', () => {
   });
 
   it('keeps the file when it cannot tell whether the request was saved', async () => {
-    clerk.beforeStore = async () => {
+    person.beforeStore = async () => {
       app.fake.failNext('rpc:wallet_topup_request', { after: true });
       app.fake.failNext('select:wallet_topups');
     };

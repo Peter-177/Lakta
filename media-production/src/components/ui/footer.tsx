@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { navLinks } from '@/components/ui/navbar/Navbar';
+import { navLinks } from '@/components/ui/navbar/links';
 import { SocialLinks } from '@/components/ui/social-links';
 
 /** The navy band at the foot of every page, as in the design. */

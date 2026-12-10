@@ -14,12 +14,12 @@ import { STUDIO_ID } from '../../helpers/booking-db';
 import { addMoney, pay } from '../../helpers/wallet-db';
 import { confirmedBooking, createAppDb, futureHours, reserve, submitProof, type AppDb } from '../../helpers/app-db';
 
-const clerk = vi.hoisted(() => ({ userId: 'user_a' as string }));
+const person = vi.hoisted(() => ({ userId: 'user_a' as string }));
 
 vi.mock('@/lib/auth/session', () => ({
-  auth: async () => ({ userId: clerk.userId }),
+  auth: async () => ({ userId: person.userId }),
   currentUser: async () => ({
-    id: clerk.userId,
+    id: person.userId,
     fullName: 'Test Customer',
     primaryEmailAddress: { emailAddress: 'customer@example.com' },
     phoneNumbers: [],
@@ -38,7 +38,7 @@ beforeAll(async () => {
 
 beforeEach(async () => {
   await app.fake.reset();
-  clerk.userId = 'user_a';
+  person.userId = 'user_a';
   vi.mocked(queueBookingNotification).mockReset();
   vi.spyOn(console, 'error').mockImplementation(() => {});
 });
@@ -313,7 +313,7 @@ describe('a lost answer while cancelling a receipt booking', () => {
     const id = await confirmed();
     await cancelBooking(refundable(id));
     forgetEmails();
-    clerk.userId = 'user_b';
+    person.userId = 'user_b';
     app.fake.failNext('rpc:booking_cancel');
 
     expect(await cancelBooking(refundable(id))).toEqual(unknown);

@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { cancelBooking } from '@/lib/booking/cancel-booking';
-import * as clerkServer from '@/lib/auth/session';
+import * as sessionModule from '@/lib/auth/session';
 import * as rpcModule from '@/lib/booking/rpc';
 import * as notifyModule from '@/lib/email/notify-booking';
 
@@ -29,7 +29,7 @@ describe('cancelBooking Server Action', () => {
   });
 
   it('returns NOT_AUTHENTICATED when user is not signed in', async () => {
-    vi.mocked(clerkServer.auth).mockResolvedValue({ userId: null } as any);
+    vi.mocked(sessionModule.auth).mockResolvedValue({ userId: null });
 
     const res = await cancelBooking({
       bookingId: validBookingId,
@@ -41,7 +41,7 @@ describe('cancelBooking Server Action', () => {
   });
 
   it('validates InstaPay destination for refundable cancellation', async () => {
-    vi.mocked(clerkServer.auth).mockResolvedValue({ userId: customerId } as any);
+    vi.mocked(sessionModule.auth).mockResolvedValue({ userId: customerId });
 
     const res = await cancelBooking({
       bookingId: validBookingId,
@@ -54,7 +54,7 @@ describe('cancelBooking Server Action', () => {
   });
 
   it('succeeds for refundable cancellation with valid phone destination', async () => {
-    vi.mocked(clerkServer.auth).mockResolvedValue({ userId: customerId } as any);
+    vi.mocked(sessionModule.auth).mockResolvedValue({ userId: customerId });
     vi.mocked(rpcModule.callBookingFunction).mockResolvedValue({
       ok: true,
       outcome: 'refundable',
@@ -76,7 +76,7 @@ describe('cancelBooking Server Action', () => {
   });
 
   it('succeeds for forfeited cancellation without destination', async () => {
-    vi.mocked(clerkServer.auth).mockResolvedValue({ userId: customerId } as any);
+    vi.mocked(sessionModule.auth).mockResolvedValue({ userId: customerId });
     vi.mocked(rpcModule.callBookingFunction).mockResolvedValue({
       ok: true,
       outcome: 'forfeited',
@@ -96,7 +96,7 @@ describe('cancelBooking Server Action', () => {
   });
 
   it('returns OUTCOME_CHANGED when database outcome contradicts accepted outcome', async () => {
-    vi.mocked(clerkServer.auth).mockResolvedValue({ userId: customerId } as any);
+    vi.mocked(sessionModule.auth).mockResolvedValue({ userId: customerId });
     vi.mocked(rpcModule.callBookingFunction).mockResolvedValue({
       ok: false,
       error: 'OUTCOME_CHANGED',

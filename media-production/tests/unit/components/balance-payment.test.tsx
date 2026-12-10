@@ -14,10 +14,10 @@ import en from '../../../messages/en.json';
 
 const STUDIO_ID = '00000000-0000-0000-0000-000000000001';
 const KEY = `booking-selection:${STUDIO_ID}`;
-const clerk = vi.hoisted(() => ({ isLoaded: true, isSignedIn: true }));
+const person = vi.hoisted(() => ({ isLoaded: true, isSignedIn: true }));
 const router = vi.hoisted(() => ({ push: vi.fn(), refresh: vi.fn() }));
 
-vi.mock('@/components/auth/use-auth', () => ({ useAuth: () => clerk }));
+vi.mock('@/components/auth/use-auth', () => ({ useAuth: () => person }));
 vi.mock('next/navigation', () => ({ useRouter: () => router }));
 vi.mock('next/link', () => ({
   default: ({ href, children, ...rest }: React.AnchorHTMLAttributes<HTMLAnchorElement>) => (
@@ -74,7 +74,7 @@ const sentIds = () => vi.mocked(payWithBalance).mock.calls.map(([input]) => inpu
 describe('paying from the balance in the booking dialog', () => {
   beforeEach(() => {
     vi.resetAllMocks();
-    Object.assign(clerk, { isLoaded: true, isSignedIn: true });
+    Object.assign(person, { isLoaded: true, isSignedIn: true });
     saveSelection(STUDIO_ID, { hours: [], resume: false });
     answers(quote());
   });
@@ -99,7 +99,7 @@ describe('paying from the balance in the booking dialog', () => {
   });
 
   it('asks for nothing from a signed-out visitor', () => {
-    clerk.isSignedIn = false;
+    person.isSignedIn = false;
     open();
     expect(getBalanceQuote).not.toHaveBeenCalled();
     expect(screen.getByRole('button', { name: 'Sign in to continue' })).toBeTruthy();

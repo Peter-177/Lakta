@@ -26,7 +26,8 @@ const hasSessionsTable = async () =>
 /** The 007 booking_create takes one fixed 2-hour slot; 08:00 plus 4 hours is on its grid. */
 function oldCreate(customerId: string) {
   const operatingDay = futureDay(5);
-  const { p_hour_starts: _unused, ...args } = createArgs(customerId);
+  const args: Record<string, unknown> = { ...createArgs(customerId) };
+  delete args.p_hour_starts;
   return bdb.rpc('booking_create', {
     ...args,
     p_operating_day: operatingDay,

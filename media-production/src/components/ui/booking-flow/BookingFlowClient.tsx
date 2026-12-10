@@ -57,7 +57,8 @@ export function BookingFlowClient({
   const [isPending, startTransition] = useTransition();
   const [balanceBusy, setBalanceBusy] = useState(false);
 
-  // Right after returning from sign-in, do not ask to sign in again while Clerk loads.
+  // Right after returning from sign-in, do not ask to sign in again while the state loads.
+  // (`isLoaded` has been always true since Clerk was removed; it is kept so this file is unchanged.)
   if (!isLoaded) {
     return (
       <p role="status" className="py-3 text-center text-sm text-text-muted">

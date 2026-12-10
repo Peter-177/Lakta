@@ -8,21 +8,8 @@ import { signOut } from '@/lib/auth/actions';
 import { requireAdmin } from '@/lib/auth/require-admin';
 import { currentUser } from '@/lib/auth/session';
 import { walletEnabled } from '@/lib/wallet/enabled';
-import { DesktopLinks, MobileMenu, type NavLink } from './nav-links';
-
-/** The links of the bar. Each section id is on the home page, so from another page they lead back to it. */
-export function navLinks(locale: string): NavLink[] {
-  const isAr = locale === 'ar';
-  const home = `/${locale}`;
-  return [
-    { href: home, label: isAr ? 'الرئيسية' : 'Home' },
-    { href: `${home}#services`, label: isAr ? 'خدماتنا' : 'Services' },
-    { href: `${home}#works`, label: isAr ? 'أعمالنا' : 'Our work' },
-    { href: `${home}#about`, label: isAr ? 'من نحن' : 'About us' },
-    { href: `${home}#pricing`, label: isAr ? 'الأسعار' : 'Pricing' },
-    { href: `${home}#contact`, label: isAr ? 'تواصل معنا' : 'Contact' },
-  ];
-}
+import { navLinks } from './links';
+import { DesktopLinks, MobileMenu } from './nav-links';
 
 export async function Navbar({ locale }: { locale: string }) {
   const user = await currentUser();

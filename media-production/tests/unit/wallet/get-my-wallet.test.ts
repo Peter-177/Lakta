@@ -6,10 +6,10 @@ import { getMyWallet } from '@/lib/wallet/get-my-wallet';
 import { createAppDb, type AppDb } from '../../helpers/app-db';
 import { addMoney, approveTopup, call, requestTopup } from '../../helpers/wallet-db';
 
-const clerk = vi.hoisted(() => ({ userId: 'user_a' as string | null }));
+const person = vi.hoisted(() => ({ userId: 'user_a' as string | null }));
 
 vi.mock('@/lib/supabase/server', async () => (await import('../../helpers/app-db')).supabaseServerMock);
-vi.mock('@/lib/auth/session', () => ({ auth: async () => ({ userId: clerk.userId }) }));
+vi.mock('@/lib/auth/session', () => ({ auth: async () => ({ userId: person.userId }) }));
 
 let app: AppDb;
 
@@ -20,12 +20,12 @@ beforeAll(async () => {
 beforeEach(async () => {
   vi.spyOn(console, 'error').mockImplementation(() => {});
   await app.fake.reset();
-  clerk.userId = 'user_a';
+  person.userId = 'user_a';
 });
 
 describe('getMyWallet', () => {
   it('refuses a signed-out visitor', async () => {
-    clerk.userId = null;
+    person.userId = null;
     expect(await getMyWallet()).toEqual({ ok: false, error: 'NOT_AUTHENTICATED' });
   });
 

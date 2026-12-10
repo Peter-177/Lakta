@@ -9,20 +9,20 @@ import { queueTopUpNotification } from '@/lib/email/notify-wallet';
 import { createAppDb, type AppDb } from '../../helpers/app-db';
 import { balanceOf, call, ledgerProblems, moneySnapshot, requestTopup } from '../../helpers/wallet-db';
 
-const clerk = vi.hoisted(() => ({ userId: null as string | null, role: undefined as string | undefined }));
+const person = vi.hoisted(() => ({ userId: null as string | null, role: undefined as string | undefined }));
 
 vi.mock('@/lib/supabase/server', async () => (await import('../../helpers/app-db')).supabaseServerMock);
 vi.mock('@/lib/auth/session', () => ({
-  auth: async () => ({ userId: clerk.userId, sessionClaims: { metadata: { role: clerk.role } } }),
-  currentUser: async () => ({ publicMetadata: { role: clerk.role } }),
+  auth: async () => ({ userId: person.userId, sessionClaims: { metadata: { role: person.role } } }),
+  currentUser: async () => ({ publicMetadata: { role: person.role } }),
 }));
 vi.mock('@/lib/email/notify-wallet', () => ({ queueTopUpNotification: vi.fn() }));
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
 
 const BYTES = Buffer.from('the receipt image');
-const asAdmin = () => Object.assign(clerk, { userId: 'admin_1', role: 'admin' });
-const asCustomer = () => Object.assign(clerk, { userId: 'user_a', role: undefined });
-const signedOut = () => Object.assign(clerk, { userId: null, role: undefined });
+const asAdmin = () => Object.assign(person, { userId: 'admin_1', role: 'admin' });
+const asCustomer = () => Object.assign(person, { userId: 'user_a', role: undefined });
+const signedOut = () => Object.assign(person, { userId: null, role: undefined });
 
 let app: AppDb;
 let topUpId: string;

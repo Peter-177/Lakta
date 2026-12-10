@@ -51,7 +51,7 @@ export type GetCustomerWalletResult =
   | { ok: true; wallet: CustomerWallet | null }
   | { ok: false; error: 'NOT_AUTHORIZED' | 'INTERNAL' };
 
-/** A Clerk user id: one word. */
+/** A customer id (the Supabase user id): one word. */
 const isCustomerId = (value: unknown): value is string =>
   typeof value === 'string' && /^\S{1,200}$/.test(value);
 

@@ -16,18 +16,18 @@ import {
   requestTopup,
 } from '../../helpers/wallet-db';
 
-const clerk = vi.hoisted(() => ({ userId: null as string | null, role: undefined as string | undefined }));
+const person = vi.hoisted(() => ({ userId: null as string | null, role: undefined as string | undefined }));
 
 vi.mock('@/lib/supabase/server', async () => (await import('../../helpers/app-db')).supabaseServerMock);
 vi.mock('@/lib/auth/session', () => ({
-  auth: async () => ({ userId: clerk.userId, sessionClaims: { metadata: { role: clerk.role } } }),
-  currentUser: async () => ({ publicMetadata: { role: clerk.role } }),
+  auth: async () => ({ userId: person.userId, sessionClaims: { metadata: { role: person.role } } }),
+  currentUser: async () => ({ publicMetadata: { role: person.role } }),
 }));
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
 
-const asAdmin = (id = 'admin_1') => Object.assign(clerk, { userId: id, role: 'admin' });
-const asCustomer = (id = 'user_a') => Object.assign(clerk, { userId: id, role: undefined });
-const signedOut = () => Object.assign(clerk, { userId: null, role: undefined });
+const asAdmin = (id = 'admin_1') => Object.assign(person, { userId: id, role: 'admin' });
+const asCustomer = (id = 'user_a') => Object.assign(person, { userId: id, role: undefined });
+const signedOut = () => Object.assign(person, { userId: null, role: undefined });
 
 let app: AppDb;
 

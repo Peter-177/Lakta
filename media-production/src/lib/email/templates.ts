@@ -1,3 +1,4 @@
+import { appUrl } from '@/lib/app-url';
 import { formatCairoTime } from '@/lib/i18n/format-cairo-time';
 import { describeSession, formatEgp } from '@/components/booking/session-list';
 import type { NotificationPayload } from '@/types/notifications';
@@ -10,10 +11,6 @@ export function escapeHtml(value: string): string {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
-}
-
-export function appUrl(): string {
-  return (process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000').replace(/\/$/, '');
 }
 
 type Locale = 'ar' | 'en';

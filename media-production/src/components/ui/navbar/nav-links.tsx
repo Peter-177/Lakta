@@ -4,8 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { LuMenu, LuX } from 'react-icons/lu';
-
-export type NavLink = { href: string; label: string };
+import type { NavLink } from './links';
 
 /** The home page is the only page the section links point into, so only it can be "active". */
 function useIsHome(locale: string) {

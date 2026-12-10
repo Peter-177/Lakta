@@ -2,7 +2,7 @@
 
 Studio booking site, Arabic (RTL) and English. App in `media-production/` (Next.js 16, Clerk, Supabase, Resend). Specs in `specs/`.
 
-**Last updated**: 2026-12-10. This file can be behind: check `git log` before relying on it. Update it at the end of each block of work.
+**Last updated**: 2026-12-11. This file can be behind: check `git log` before relying on it. Update it at the end of each block of work.
 
 ## ملخص بالعربي
 
@@ -16,9 +16,11 @@ Studio booking site, Arabic (RTL) and English. App in `media-production/` (Next.
 
 ## Where work stopped
 
+**desloppify, second run (2026-12-11), the owner's request: cleaned and pushed.** Mechanical score 92.4 to 92.8, 257 findings (was 262), test health 68.6% to 70.9%. The subjective review (it needs subagents) was not run again, so the strict score stays 23.1; a forced rescan dropped the plan's review items. Done: `navLinks` in its own file (`navbar/links.ts`; the footer no longer imports the navbar's server module); one `appUrl` (`src/lib/app-url.ts`) instead of two identical copies; `npm run lint` no longer reads the build folders `.open-next` and `.wrangler`; the test files have no `any` and no Clerk-era names (`clerk`, `clerkServer`); 25 new tests (bar and phone menu, footer and contact icons, home sections and the bar's section links, page heading). 1105 tests, type check, Worker 1938 KiB. **Left for the owner (booking and payment files, Principle I):** `CountdownTimer.tsx` sets state in an effect (the one lint error), the unused `err` in `proof-upload-form.tsx` (the one lint warning), the dead `isLoaded` branch in `BookingFlowClient.tsx` (always true since Clerk), and the unused `reference_code` reads in the data layer (the wallet history page still runs a query for them). AI-authored.
+
 **Speed (feature 012, 2026-12-10, the owner's request): pushed (`b43a90d`) and measured live.** On a simulated mid-range phone over 4G (`media-production/scripts/measure-speed.mjs`, median of 7): main paint of `/ar` 3.3 s to 1.6 s, `/ar/book` 2.3 s to 1.8 s (target 2.5). Causes and fixes: the text font was preloaded (10 files, one weight unused by visitors) so `preload: false`; `/_next/image` resized nothing on the Worker, so small WebP copies and `images.unoptimized`. The calendar's algorithm costs 21 ms and was not touched. Look unchanged (screenshot comparison), 1080 tests, type check, Worker 1939 KiB. **After replacing a photo run `node scripts/shrink-images.mjs`.** Details and what was not measured: `specs/012-performance/spec.md`. AI-authored.
 
-**Old bookings still on the live database (read only check 2026-12-10):** 8 bookings, 7 with Clerk ids (test data) and one made 2026-12-09 with a Google account (not the owner's) and waiting for review. The owner asked to delete the list in a screenshot; nothing was deleted (no SQL access). `supabase/checks/clear_old_clerk_data.sql` removes only the Clerk-era rows (run once on a local database: passed); `clear_test_data.sql` removes everything, that one too. The owner runs one of them.
+**Old test data cleared from the live database (2026-12-10, the owner ran `supabase/checks/clear_old_clerk_data.sql`; checked read only afterwards).** The 7 Clerk-era bookings with their sessions, receipts, history, refunds, email logs, the balance, its entries and the 600 top-up are gone. Left: 2 bookings made with Google accounts (one with a receipt waiting for review, one waiting for payment), their rows, the receipt file, the studio and the four sign-in accounts. The Supabase tool did not connect (needs sign-in, and the user-level setting says `read_only=true`), so the owner ran the SQL.
 
 **Booking codes (`LK-XXXXXX`) are no longer shown (2026-12-10, the owner's request): pushed.** Removed from "My bookings", the payment summary, both balance histories (the link says "View booking"), the admin lists, booking page, review window and refunds page, and every booking email (the studio's "new proof" subject now carries the customer's name). The database still creates and stores `reference_code`, and the data layer still reads it: no migration, nothing to run on Supabase. 1080 tests, type check, translations passed. Not looked at in a browser. AI-authored; it touches booking and payment screens and emails, display only.
 
@@ -116,7 +118,7 @@ Phases 5 to 8 are finished in code (`phase5-validation.md` to `phase8-validation
 | Look at the test emails in the inbox: delivery and appearance were never checked | Owner |
 | `STUDIO_ADMIN_EMAIL`, `NEXT_PUBLIC_APP_URL`, `CRON_SECRET` are not set in `.env.local`. **`NEXT_PUBLIC_APP_URL` must be the real domain at launch:** every canonical link, language link, sitemap line, share card and the schema data is built from it, and says `localhost` until then | Owner |
 | SEO and AI search, what only the owner can supply: the studio's street or district (without it Google cannot offer a local-business panel; the schema holds only the city), a Google Business Profile, real photographs (the share card is the 256 px logo), the phone number if it may be public, and Search Console once the domain exists. Checks that need a public domain were not run: backlinks, field speed data, indexing, local ranking | Owner |
-| Clear the test data before real customers: 5 bookings and their receipts (counted 2026-11-30), and the 600 top-up, whose rows are permanent | Before release |
+| Clear the test data before real customers: the old test data is cleared (2026-12-10); remove the two bookings made since with Google accounts if they are tests | Before release |
 | Not tried: sign-in and sign-up screens, most pages on phones, browsers other than Chromium | Before release |
 | T078 and T079: legal question about holding customer money, verified email domain, production settings, the email retry job (hold expiry already runs in the database, migration 008) | Owner |
 

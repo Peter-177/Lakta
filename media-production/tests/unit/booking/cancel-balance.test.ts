@@ -9,10 +9,10 @@ import { queueBookingNotification } from '@/lib/email/notify-booking';
 import { createAppDb, confirmedBooking, futureHours, reserve, type AppDb } from '../../helpers/app-db';
 import { addMoney, balanceOf, moneySnapshot, pay } from '../../helpers/wallet-db';
 
-const clerk = vi.hoisted(() => ({ userId: 'user_a' as string | null }));
+const person = vi.hoisted(() => ({ userId: 'user_a' as string | null }));
 
 vi.mock('@/lib/supabase/server', async () => (await import('../../helpers/app-db')).supabaseServerMock);
-vi.mock('@/lib/auth/session', () => ({ auth: async () => ({ userId: clerk.userId }) }));
+vi.mock('@/lib/auth/session', () => ({ auth: async () => ({ userId: person.userId }) }));
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
 vi.mock('@/lib/email/notify-booking', () => ({ queueBookingNotification: vi.fn() }));
 
@@ -25,7 +25,7 @@ beforeEach(async () => {
   await app.fake.reset();
   vi.mocked(queueBookingNotification).mockReset();
   vi.mocked(revalidatePath).mockReset();
-  clerk.userId = 'user_a';
+  person.userId = 'user_a';
 });
 afterEach(() => {
   vi.useRealTimers();
@@ -113,9 +113,9 @@ describe('the amounts shown before cancelling', () => {
 
   it('are hidden from another customer and from a visitor', async () => {
     const id = await balanceBooking();
-    clerk.userId = 'user_b';
+    person.userId = 'user_b';
     expect(await getCancellationPreview({ bookingId: id })).toEqual({ ok: false, error: 'NOT_AUTHORIZED' });
-    clerk.userId = null;
+    person.userId = null;
     expect(await getCancellationPreview({ bookingId: id })).toEqual({ ok: false, error: 'NOT_AUTHORIZED' });
   });
 
@@ -231,7 +231,7 @@ describe('cancelling a balance booking', () => {
   ])('is refused for %s', async (userId, error) => {
     const id = await balanceBooking();
     const before = await moneySnapshot(app);
-    clerk.userId = userId;
+    person.userId = userId;
 
     expect(await cancelBooking({ bookingId: id, acceptedReturnEgp: 600 })).toMatchObject({ ok: false, error });
     expect(await moneySnapshot(app)).toEqual(before);
@@ -376,7 +376,7 @@ describe('a lost answer while cancelling a balance booking', () => {
     const id = await balanceBooking();
     await cancelBooking({ bookingId: id, acceptedReturnEgp: 600 });
     vi.mocked(queueBookingNotification).mockReset();
-    clerk.userId = 'user_b';
+    person.userId = 'user_b';
     app.fake.failNext('rpc:booking_cancel_balance');
 
     expect(await cancelBooking({ bookingId: id, acceptedReturnEgp: 600 })).toEqual({

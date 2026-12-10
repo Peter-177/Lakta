@@ -8,10 +8,10 @@ import { generateHourSlots } from '@/lib/slots/generate-day-slots';
 
 const STUDIO_ID = '00000000-0000-0000-0000-000000000001';
 const KEY = `booking-selection:${STUDIO_ID}`;
-const clerk = vi.hoisted(() => ({ isLoaded: true, isSignedIn: false }));
+const person = vi.hoisted(() => ({ isLoaded: true, isSignedIn: false }));
 const router = vi.hoisted(() => ({ push: vi.fn(), refresh: vi.fn() }));
 
-vi.mock('@/components/auth/use-auth', () => ({ useAuth: () => clerk }));
+vi.mock('@/components/auth/use-auth', () => ({ useAuth: () => person }));
 vi.mock('next/navigation', () => ({ useRouter: () => router }));
 vi.mock('@/lib/booking/create-booking', () => ({ createBooking: vi.fn() }));
 
@@ -27,7 +27,7 @@ const stored = () => parseSelection(window.localStorage.getItem(KEY), Date.now()
 describe('keeping the chosen times across sign-in', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    Object.assign(clerk, { isLoaded: true, isSignedIn: false });
+    Object.assign(person, { isLoaded: true, isSignedIn: false });
     saveSelection(STUDIO_ID, { hours: [], resume: false });
   });
   afterEach(cleanup);
@@ -44,7 +44,7 @@ describe('keeping the chosen times across sign-in', () => {
     expect(router.push).toHaveBeenCalledWith(expect.stringMatching(/^\/en\/sign-in\?redirect_url=/));
     first.unmount();
 
-    clerk.isSignedIn = true;
+    person.isSignedIn = true;
     open();
     expect(dialog()!.parentElement!.className).not.toContain('hidden');
     expect(within(dialog()!).getAllByRole('listitem')).toHaveLength(1);
@@ -54,7 +54,7 @@ describe('keeping the chosen times across sign-in', () => {
   });
 
   it('never stores the phone number', async () => {
-    clerk.isSignedIn = true;
+    person.isSignedIn = true;
     saveSelection(STUDIO_ID, { hours: hours(2, 2), resume: true });
     const user = userEvent.setup();
     open();
@@ -81,7 +81,7 @@ describe('keeping the chosen times across sign-in', () => {
   });
 
   it('forgets the times once the booking is created', async () => {
-    clerk.isSignedIn = true;
+    person.isSignedIn = true;
     saveSelection(STUDIO_ID, { hours: hours(2, 3), resume: true });
     vi.mocked(createBooking).mockResolvedValue({
       ok: true, bookingId: 'abc', referenceCode: 'LK-1', expiresAtUtc: '2030-12-01T00:00:00.000Z',
@@ -97,7 +97,7 @@ describe('keeping the chosen times across sign-in', () => {
   });
 
   it('keeps the times when the booking is refused', async () => {
-    clerk.isSignedIn = true;
+    person.isSignedIn = true;
     saveSelection(STUDIO_ID, { hours: hours(2, 2), resume: true });
     vi.mocked(createBooking).mockResolvedValue({ ok: false, error: 'MISSING_PHONE' });
     const user = userEvent.setup();
@@ -107,8 +107,8 @@ describe('keeping the chosen times across sign-in', () => {
     expect(stored().hours).toEqual(hours(2, 2));
   });
 
-  it('does not ask to sign in while Clerk is still loading', () => {
-    clerk.isLoaded = false;
+  it('does not ask to sign in while the sign-in state is still loading', () => {
+    person.isLoaded = false;
     saveSelection(STUDIO_ID, { hours: hours(2, 2), resume: true });
     open();
     expect(screen.queryByRole('button', { name: 'Sign in to continue' })).toBeNull();

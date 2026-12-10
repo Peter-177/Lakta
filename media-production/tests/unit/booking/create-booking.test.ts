@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { createBooking } from '@/lib/booking/create-booking';
-import * as clerkServer from '@/lib/auth/session';
+import * as sessionModule from '@/lib/auth/session';
+import type { SessionUser } from '@/lib/auth/session';
 import * as rpcModule from '@/lib/booking/rpc';
 
 vi.mock('@/lib/auth/session', () => ({
@@ -17,13 +18,14 @@ vi.mock('@/lib/booking/rpc', () => ({
 
 describe('createBooking Server Action', () => {
   const validStudioId = '00000000-0000-0000-0000-000000000001';
-  const mockUser = {
+  const mockUser: SessionUser = {
     id: 'user_clerk_123',
     firstName: 'Ahmed',
     lastName: 'Ali',
     emailAddresses: [{ emailAddress: 'ahmed@example.com' }],
     primaryEmailAddress: { emailAddress: 'ahmed@example.com' },
     primaryPhoneNumber: { phoneNumber: '+201012345678' },
+    publicMetadata: {},
   };
 
   beforeEach(() => {
@@ -31,7 +33,7 @@ describe('createBooking Server Action', () => {
   });
 
   it('returns NOT_AUTHENTICATED when user is not signed in', async () => {
-    vi.mocked(clerkServer.currentUser).mockResolvedValue(null);
+    vi.mocked(sessionModule.currentUser).mockResolvedValue(null);
 
     const result = await createBooking({
       studioId: validStudioId,
@@ -43,7 +45,7 @@ describe('createBooking Server Action', () => {
   });
 
   it('returns STUDIO_NOT_FOUND when studioId is not a valid UUID', async () => {
-    vi.mocked(clerkServer.currentUser).mockResolvedValue(mockUser as any);
+    vi.mocked(sessionModule.currentUser).mockResolvedValue(mockUser);
 
     const result = await createBooking({
       studioId: 'invalid-uuid',
@@ -55,7 +57,7 @@ describe('createBooking Server Action', () => {
   });
 
   it('returns INVALID_SLOT_TIME when an hour is not a date', async () => {
-    vi.mocked(clerkServer.currentUser).mockResolvedValue(mockUser as any);
+    vi.mocked(sessionModule.currentUser).mockResolvedValue(mockUser);
 
     const result = await createBooking({
       studioId: validStudioId,
@@ -66,11 +68,11 @@ describe('createBooking Server Action', () => {
     expect(result).toEqual({ ok: false, error: 'INVALID_SLOT_TIME' });
   });
 
-  it('returns MISSING_PHONE when no phone is provided and user has no phone in Clerk', async () => {
-    vi.mocked(clerkServer.currentUser).mockResolvedValue({
+  it('returns MISSING_PHONE when no phone is provided and the account has no phone', async () => {
+    vi.mocked(sessionModule.currentUser).mockResolvedValue({
       ...mockUser,
       primaryPhoneNumber: null,
-    } as any);
+    });
 
     const result = await createBooking({
       studioId: validStudioId,
@@ -82,7 +84,7 @@ describe('createBooking Server Action', () => {
   });
 
   it('calls booking_create RPC with normalized Egyptian phone number and customer details', async () => {
-    vi.mocked(clerkServer.currentUser).mockResolvedValue(mockUser as any);
+    vi.mocked(sessionModule.currentUser).mockResolvedValue(mockUser);
     vi.mocked(rpcModule.callBookingFunction).mockResolvedValue({
       ok: true,
       booking_id: 'bk-123',
@@ -116,7 +118,7 @@ describe('createBooking Server Action', () => {
   });
 
   it('handles SLOT_CONFLICT and EXISTING_PENDING_BOOKING errors from RPC', async () => {
-    vi.mocked(clerkServer.currentUser).mockResolvedValue(mockUser as any);
+    vi.mocked(sessionModule.currentUser).mockResolvedValue(mockUser);
     vi.mocked(rpcModule.callBookingFunction).mockResolvedValue({
       ok: false,
       error: 'EXISTING_PENDING_BOOKING',

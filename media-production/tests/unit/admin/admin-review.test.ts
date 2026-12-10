@@ -17,15 +17,15 @@ import { buildPayload, loadNotifiableBooking, queueBookingNotification } from '@
 import { dayHours, futureDay } from '../../helpers/booking-db';
 import { createAppDb, reserve, type AppDb } from '../../helpers/app-db';
 
-const clerk = vi.hoisted(() => ({
+const person = vi.hoisted(() => ({
   userId: null as string | null,
   role: undefined as string | undefined,
 }));
 
 vi.mock('@/lib/supabase/server', async () => (await import('../../helpers/app-db')).supabaseServerMock);
 vi.mock('@/lib/auth/session', () => ({
-  auth: async () => ({ userId: clerk.userId, sessionClaims: { metadata: { role: clerk.role } } }),
-  currentUser: async () => ({ publicMetadata: { role: clerk.role } }),
+  auth: async () => ({ userId: person.userId, sessionClaims: { metadata: { role: person.role } } }),
+  currentUser: async () => ({ publicMetadata: { role: person.role } }),
 }));
 vi.mock('@/lib/email/notify-booking', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/lib/email/notify-booking')>()),
@@ -42,8 +42,8 @@ const DAY = futureDay(5);
 let app: AppDb;
 let bookingId: string;
 
-const asAdmin = () => Object.assign(clerk, { userId: 'admin_1', role: 'admin' });
-const asCustomer = () => Object.assign(clerk, { userId: 'customer_1', role: undefined });
+const asAdmin = () => Object.assign(person, { userId: 'admin_1', role: 'admin' });
+const asCustomer = () => Object.assign(person, { userId: 'customer_1', role: undefined });
 
 const booking = () =>
   app.row<Record<string, unknown>>('SELECT * FROM bookings WHERE id = $1', [bookingId]);
@@ -104,7 +104,7 @@ describe('receipts', () => {
 
     asCustomer();
     expect((await open(link)).status).toBe(403);
-    clerk.userId = null;
+    person.userId = null;
     expect((await open(link)).status).toBe(401);
 
     asAdmin();

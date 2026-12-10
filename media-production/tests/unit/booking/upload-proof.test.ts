@@ -7,10 +7,10 @@ import { PROOF_FILE_PATTERN } from '@/lib/booking/proof-id';
 import { ageHold, createAppDb, reserve, type AppDb } from '../../helpers/app-db';
 
 const CUSTOMER = 'user_clerk_customer';
-const clerk = vi.hoisted(() => ({ userId: null as string | null }));
+const person = vi.hoisted(() => ({ userId: null as string | null }));
 
 vi.mock('@/lib/supabase/server', async () => (await import('../../helpers/app-db')).supabaseServerMock);
-vi.mock('@/lib/auth/session', () => ({ auth: async () => ({ userId: clerk.userId }) }));
+vi.mock('@/lib/auth/session', () => ({ auth: async () => ({ userId: person.userId }) }));
 vi.mock('@/lib/email/notify-booking', () => ({ queueBookingNotification: vi.fn() }));
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
 
@@ -47,7 +47,7 @@ beforeEach(async () => {
   vi.clearAllMocks();
   vi.spyOn(console, 'error').mockImplementation(() => {});
   await app.fake.reset();
-  clerk.userId = CUSTOMER;
+  person.userId = CUSTOMER;
   bookingId = (await reserve(app, CUSTOMER)).booking_id;
 });
 
@@ -88,7 +88,7 @@ describe('uploadPaymentProof Server Action', () => {
 
   it('rejects a signed-out caller and a malformed booking id', async () => {
     expect(await uploadPaymentProof(form(undefined, 'bad-id'))).toEqual({ ok: false, error: 'BOOKING_NOT_FOUND' });
-    clerk.userId = null;
+    person.userId = null;
     expect(await uploadPaymentProof(form())).toEqual({ ok: false, error: 'NOT_AUTHENTICATED' });
   });
 
@@ -101,7 +101,7 @@ describe('uploadPaymentProof Server Action', () => {
   });
 
   it("rejects another customer's booking", async () => {
-    clerk.userId = 'someone_else';
+    person.userId = 'someone_else';
     expect(await uploadPaymentProof(form())).toEqual({ ok: false, error: 'NOT_AUTHORIZED' });
     expect(storedPaths()).toHaveLength(0);
   });

@@ -11,15 +11,15 @@ import { queueBookingNotification } from '@/lib/email/notify-booking';
 import { STUDIO_ID, dayHours, futureDay } from '../../helpers/booking-db';
 import { confirmedBooking, createAppDb, type AppDb } from '../../helpers/app-db';
 
-const clerk = vi.hoisted(() => ({ userId: 'user_a' }));
+const person = vi.hoisted(() => ({ userId: 'user_a' }));
 
 vi.mock('@/lib/supabase/server', async () => (await import('../../helpers/app-db')).supabaseServerMock);
 vi.mock('@/lib/email/notify-booking', () => ({ queueBookingNotification: vi.fn() }));
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
 vi.mock('@/lib/auth/session', () => ({
-  auth: async () => ({ userId: clerk.userId }),
+  auth: async () => ({ userId: person.userId }),
   currentUser: async () => ({
-    id: clerk.userId,
+    id: person.userId,
     firstName: 'Test',
     lastName: null,
     emailAddresses: [],
@@ -34,7 +34,7 @@ const hours = (from: number, count: number, day = DAY) => dayHours(day).slice(fr
 let app: AppDb;
 
 const bookAs = (userId: string, hourStartsUtc = hours(2, 2), locale?: 'ar' | 'en') => {
-  clerk.userId = userId;
+  person.userId = userId;
   return createBooking({ studioId: STUDIO_ID, hourStartsUtc, phoneNumber: '01012345678', locale });
 };
 
@@ -46,7 +46,7 @@ beforeEach(async () => {
   vi.clearAllMocks();
   vi.spyOn(console, 'error').mockImplementation(() => {});
   await app.fake.reset();
-  clerk.userId = 'user_a';
+  person.userId = 'user_a';
 });
 
 describe('createBooking on the database', () => {
@@ -151,7 +151,7 @@ describe('cancelling on the database', () => {
 
   it('refuses another customer and an unconfirmed booking', async () => {
     const { bookingId } = await confirmedBooking(app, 'user_a', hours(2, 2));
-    clerk.userId = 'user_b';
+    person.userId = 'user_b';
 
     expect(await getCancellationPreview({ bookingId })).toEqual({ ok: false, error: 'NOT_AUTHORIZED' });
     expect(await cancelBooking({ bookingId, acceptedOutcome: 'forfeited' }))

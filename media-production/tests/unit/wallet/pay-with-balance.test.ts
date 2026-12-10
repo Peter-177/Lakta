@@ -13,22 +13,22 @@ import { createAppDb, futureHours, reserve, type AppDb } from '../../helpers/app
 import { addMoney, balanceOf, ledgerProblems, moneySnapshot, requestTopup } from '../../helpers/wallet-db';
 
 const CUSTOMER = 'user_clerk_customer';
-const clerk = vi.hoisted(() => ({
+const person = vi.hoisted(() => ({
   userId: null as string | null,
   phone: '+201012345678' as string | null,
 }));
 
 vi.mock('@/lib/supabase/server', async () => (await import('../../helpers/app-db')).supabaseServerMock);
 vi.mock('@/lib/auth/session', () => ({
-  auth: async () => ({ userId: clerk.userId }),
+  auth: async () => ({ userId: person.userId }),
   currentUser: async () =>
-    clerk.userId && {
-      id: clerk.userId,
+    person.userId && {
+      id: person.userId,
       firstName: 'Mona',
       lastName: 'Adel',
       primaryEmailAddress: { emailAddress: 'mona@example.com' },
       emailAddresses: [{ emailAddress: 'mona@example.com' }],
-      primaryPhoneNumber: clerk.phone ? { phoneNumber: clerk.phone } : null,
+      primaryPhoneNumber: person.phone ? { phoneNumber: person.phone } : null,
     },
 }));
 vi.mock('@/lib/email/notify-booking', () => ({ queueBookingNotification: vi.fn() }));
@@ -62,8 +62,8 @@ beforeEach(async () => {
   vi.spyOn(console, 'error').mockImplementation(() => {});
   await app.fake.reset();
   await app.db.query('UPDATE studios SET hour_price_egp = 200');
-  clerk.userId = CUSTOMER;
-  clerk.phone = '+201012345678';
+  person.userId = CUSTOMER;
+  person.phone = '+201012345678';
   vi.stubEnv('WALLET_ENABLED', 'true');
 });
 
@@ -125,7 +125,7 @@ describe('getBalanceQuote', () => {
   });
 
   it('refuses a signed-out visitor', async () => {
-    clerk.userId = null;
+    person.userId = null;
     expect(await quote()).toEqual({ ok: false, error: 'NOT_AUTHENTICATED' });
   });
 
@@ -189,7 +189,7 @@ describe('payWithBalance', () => {
   });
 
   it('needs a phone number', async () => {
-    clerk.phone = null;
+    person.phone = null;
     await refused({ phoneNumber: '' }, { error: 'MISSING_PHONE' });
   });
 
@@ -204,7 +204,7 @@ describe('payWithBalance', () => {
   });
 
   it('refuses a signed-out visitor', async () => {
-    clerk.userId = null;
+    person.userId = null;
     await refused({}, { error: 'NOT_AUTHENTICATED' });
   });
 
@@ -298,7 +298,7 @@ describe('payWithBalance', () => {
     const requestId = randomUUID();
     await pay({ requestId });
     vi.clearAllMocks();
-    clerk.userId = 'user_other';
+    person.userId = 'user_other';
     app.fake.failNext('rpc:booking_pay_with_balance');
 
     expect(await pay({ requestId })).toEqual({ ok: false, error: 'INTERNAL' });
