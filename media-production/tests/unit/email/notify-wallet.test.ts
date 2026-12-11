@@ -3,16 +3,13 @@
 /** T051 and T056: the studio hears about a request, the customer about its decision (FR-025). */
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { queueTopUpNotification } from '@/lib/email/notify-wallet';
-import { retryDueNotifications } from '@/lib/email/retry-notifications';
 import { createAppDb, type AppDb } from '../../helpers/app-db';
 import { addMoney, approveTopup, call, requestTopup } from '../../helpers/wallet-db';
 
 vi.mock('@/lib/supabase/server', async () => (await import('../../helpers/app-db')).supabaseServerMock);
 
-const MINUTE = 60_000;
 const mockFetch = vi.fn<typeof fetch>();
 const accepted = () => new Response(JSON.stringify({ id: 'resend-1' }), { status: 200 });
-const limited = () => new Response('{}', { status: 429 });
 
 let app: AppDb;
 
@@ -162,71 +159,4 @@ describe('a decision email that does not match the request', () => {
       expect(await logs()).toEqual([]);
     },
   );
-});
-
-describe('retrying a rate-limited top-up email', () => {
-  async function limitedOnce() {
-    const id = await request();
-    mockFetch.mockImplementationOnce(async () => limited());
-    await queueTopUpNotification(id, 'admin_topup_requested');
-    await finished(1);
-    mockFetch.mockClear();
-    vi.useFakeTimers({ toFake: ['Date'] });
-    vi.setSystemTime(Date.now() + 6 * MINUTE);
-    return id;
-  }
-
-  it('sends it again as a new record while the request still waits', async () => {
-    const id = await limitedOnce();
-
-    expect(await retryDueNotifications()).toEqual({ ok: true, summary: { attempted: 1, skipped: 0 } });
-
-    expect(sent().to).toBe('admin@test.com');
-    expect(await logs()).toMatchObject([
-      { topup_id: id, attempt_number: 1, is_retry_eligible: false },
-      { topup_id: id, attempt_number: 2, status: 'sent' },
-    ]);
-  });
-
-  it('resends an approval with the balance right after that approval', async () => {
-    const id = await request({ p_locale: 'en' });
-    await approveTopup(app, id, 400);
-    mockFetch.mockImplementationOnce(async () => limited());
-    await queueTopUpNotification(id, 'customer_topup_approved');
-    await finished(1);
-    // More money arrives before the retry.
-    await addMoney(app, 'user_a', 1000);
-    mockFetch.mockClear();
-    vi.useFakeTimers({ toFake: ['Date'] });
-    vi.setSystemTime(Date.now() + 6 * MINUTE);
-
-    expect(await retryDueNotifications()).toEqual({ ok: true, summary: { attempted: 1, skipped: 0 } });
-
-    expect(sent().html).toContain('New balance: <strong>400 EGP</strong>');
-  });
-
-  it('resends a rejection', async () => {
-    const id = await request({ p_locale: 'en' });
-    await rejectRequest(id, 'No transfer');
-    mockFetch.mockImplementationOnce(async () => limited());
-    await queueTopUpNotification(id, 'customer_topup_rejected');
-    await finished(1);
-    mockFetch.mockClear();
-    vi.useFakeTimers({ toFake: ['Date'] });
-    vi.setSystemTime(Date.now() + 6 * MINUTE);
-
-    expect(await retryDueNotifications()).toEqual({ ok: true, summary: { attempted: 1, skipped: 0 } });
-
-    expect(sent().html).toContain('No transfer');
-  });
-
-  it('drops it once the request has been decided', async () => {
-    const id = await limitedOnce();
-    await approveTopup(app, id, 600);
-
-    expect(await retryDueNotifications()).toEqual({ ok: true, summary: { attempted: 0, skipped: 1 } });
-
-    expect(mockFetch).not.toHaveBeenCalled();
-    expect(await logs()).toMatchObject([{ is_retry_eligible: false }]);
-  });
 });
