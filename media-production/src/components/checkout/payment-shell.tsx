@@ -74,23 +74,20 @@ export function PaymentShell({
   locale,
   step,
   title,
-  description,
   summary,
   children,
 }: {
   locale: Locale;
   step: 1 | 2 | 3;
   title: string;
-  description: string;
   summary: React.ReactNode;
   children: React.ReactNode;
 }) {
   return (
     <main className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-8 sm:px-6 sm:py-10">
       <PaymentSteps current={step} locale={locale} />
-      <header className="flex flex-col gap-1">
+      <header>
         <h1 className="text-2xl font-extrabold tracking-tight text-text-primary sm:text-3xl">{title}</h1>
-        <p className="max-w-prose text-sm text-text-secondary">{description}</p>
       </header>
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="flex min-w-0 flex-col gap-5">{children}</div>

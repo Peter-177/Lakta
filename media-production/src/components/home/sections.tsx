@@ -87,12 +87,6 @@ export function Hero({ isAr, locale, greeting }: Props & { greeting?: string }) 
           </h1>
           <span aria-hidden="true" className="-mt-2 h-1 w-24 rounded-full bg-gradient-to-l from-brand-magenta to-brand-indigo" />
 
-          <p className="max-w-[46ch] text-lg text-text-secondary">
-            {isAr
-              ? 'تعالى اشرح وصوّر حصتك، والمونتاج علينا. اختار مواعيدك أونلاين وأكّد الحجز بعربون عبر إنستاباي.'
-              : 'Come teach and film your lesson, and we edit it. Pick your times online, then confirm with an InstaPay deposit.'}
-          </p>
-
           <div className="mt-1 flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
             <Link href={`/${locale}/book`} className="btn btn-primary min-h-12 px-7 text-base">
               <LuCalendarCheck aria-hidden="true" className="h-5 w-5" />
@@ -122,12 +116,12 @@ export function Hero({ isAr, locale, greeting }: Props & { greeting?: string }) 
   );
 }
 
-const SERVICES: Array<{ Icon: IconType; ar: [string, string]; en: [string, string] }> = [
-  { Icon: LuPresentation, ar: ['تصوير سبورات', 'بأعلى جودة'], en: ['Whiteboard filming', 'Top quality'] },
-  { Icon: LuClapperboard, ar: ['تصوير ريلز', 'محتوى جذاب'], en: ['Reels filming', 'Content that grabs'] },
-  { Icon: LuPenTool, ar: ['تصميمات جرافيك', 'بأفكار مبدعة'], en: ['Graphic design', 'Creative ideas'] },
-  { Icon: LuFilm, ar: ['مونتاج وفيديوهات', 'بجودة عالية'], en: ['Editing and video', 'High quality'] },
-  { Icon: LuMegaphone, ar: ['تصوير الإعلانات', 'بأسلوب احترافي'], en: ['Ad filming', 'Professional style'] },
+const SERVICES: Array<{ Icon: IconType; ar: string; en: string }> = [
+  { Icon: LuPresentation, ar: 'تصوير سبورات', en: 'Whiteboard filming' },
+  { Icon: LuClapperboard, ar: 'تصوير ريلز', en: 'Reels filming' },
+  { Icon: LuPenTool, ar: 'تصميمات جرافيك', en: 'Graphic design' },
+  { Icon: LuFilm, ar: 'مونتاج وفيديوهات', en: 'Editing and video' },
+  { Icon: LuMegaphone, ar: 'تصوير الإعلانات', en: 'Ad filming' },
 ];
 
 export function Services({ isAr }: Pick<Props, 'isAr'>) {
@@ -135,7 +129,7 @@ export function Services({ isAr }: Pick<Props, 'isAr'>) {
     <Section id="services" label={isAr ? 'خدماتنا' : 'Our services'}>
       <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5">
         {SERVICES.map(({ Icon, ar, en }, index) => {
-          const [title, note] = isAr ? ar : en;
+          const title = isAr ? ar : en;
           return (
             <li
               key={title}
@@ -147,7 +141,6 @@ export function Services({ isAr }: Pick<Props, 'isAr'>) {
                 <Icon aria-hidden="true" className="h-7 w-7" />
               </span>
               <span className="font-heading text-base font-bold text-text-primary">{title}</span>
-              <span className="text-sm text-text-secondary">{note}</span>
             </li>
           );
         })}
@@ -168,11 +161,6 @@ export function About({ isAr }: Pick<Props, 'isAr'>) {
     <Section id="about" label={isAr ? 'من نحن' : 'About us'}>
       <div className="grid items-center gap-8 lg:grid-cols-2 lg:gap-12">
         <div className="flex flex-col gap-6">
-          <p className="text-lg leading-8 text-text-secondary">
-            {isAr
-              ? 'لقطة هو استوديو إعلامي متكامل. نساعد المعلمين والمؤسسات على تقديم محتوى تعليمي وإعلامي احترافي بجودة عالية وبأحدث التقنيات.'
-              : 'Lakta is a full media studio. We help teachers and organisations present professional educational and media content, in high quality and with the latest technology.'}
-          </p>
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             {ABOUT_POINTS.map(({ Icon, ar, en }) => (
               <li key={ar} className="flex flex-col items-center gap-2 rounded-2xl border border-border-default bg-bg-elevated px-2 py-4 text-center">
@@ -272,9 +260,6 @@ export function ContactBand({ isAr, locale }: Props) {
             <h2 id="contact-title" className="font-heading text-2xl font-black sm:text-3xl">
               {isAr ? 'احجز معانا الآن' : 'Book with us now'}
             </h2>
-            <p className="max-w-[44ch] text-base text-white/90">
-              {isAr ? 'اختار مواعيدك أونلاين وأكّد الحجز بعربون عبر إنستاباي.' : 'Pick your times online and confirm with an InstaPay deposit.'}
-            </p>
           </div>
 
           <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:gap-8">

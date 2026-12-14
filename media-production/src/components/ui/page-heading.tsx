@@ -1,13 +1,11 @@
 import type { ReactNode } from 'react';
 
-/** The title block of a signed-in or admin page: display-face title, a violet rule, a short intro. */
+/** The title block of a signed-in or admin page: display-face title and a violet rule. */
 export function PageHeading({
   title,
-  description,
   children,
 }: {
   title: string;
-  description?: string;
   /** An action beside the title, for example "New booking". */
   children?: ReactNode;
 }) {
@@ -18,7 +16,6 @@ export function PageHeading({
         {children}
       </div>
       <span aria-hidden="true" className="h-1 w-16 rounded-full bg-brand-gradient" />
-      {description && <p className="mt-1 max-w-prose text-sm text-text-secondary">{description}</p>}
     </header>
   );
 }

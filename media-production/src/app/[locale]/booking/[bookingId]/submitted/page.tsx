@@ -48,11 +48,6 @@ export default async function SubmittedPage({
       locale={safeLocale}
       step={3}
       title={isAr ? 'استلمنا الإيصال' : 'We received your receipt'}
-      description={
-        isAr
-          ? 'حجزك تحت المراجعة. مواعيدك محجوزة ومش محتاج تعمل حاجة دلوقتي.'
-          : 'Your booking is under review. Your times are held and there is nothing more to do now.'
-      }
       summary={<BookingSummary booking={booking} locale={safeLocale} />}
     >
       <section className="flex flex-col items-center gap-3 rounded-3xl border border-success/40 bg-success/10 px-5 py-8 text-center">

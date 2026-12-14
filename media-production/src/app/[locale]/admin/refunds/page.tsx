@@ -37,11 +37,6 @@ export default async function AdminRefundsPage({
       locale={safeLocale}
       active="refunds"
       title={isAr ? 'الاسترداد' : 'Refunds'}
-      description={
-        isAr
-          ? 'حجوزات ملغاة يستحق أصحابها استرداد العربون. التحويل يتم يدوياً عبر إنستاباي.'
-          : 'Cancelled bookings whose deposit is due back. Transfers are sent manually through InstaPay.'
-      }
     >
       {!result.ok ? (
         <ErrorNotice message={isAr ? 'تعذّر تحميل البيانات.' : 'Could not load refunds.'} />

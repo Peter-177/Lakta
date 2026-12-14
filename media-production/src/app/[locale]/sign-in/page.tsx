@@ -28,11 +28,6 @@ export default async function SignInPage({
           <h1 className="text-2xl font-bold text-text-primary">
             {isAr ? 'تسجيل الدخول' : 'Sign in'}
           </h1>
-          <p className="text-sm text-text-secondary">
-            {isAr
-              ? 'ادخل بحساب Google. لو دي أول مرة، حسابك بيتعمل تلقائياً.'
-              : 'Sign in with your Google account. The first time, your account is made for you.'}
-          </p>
         </div>
 
         {error && (

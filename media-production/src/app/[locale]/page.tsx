@@ -73,7 +73,6 @@ export default async function HomePage(props: PageProps<'/[locale]'>) {
             <PageRow
               icon="list"
               title={isAr ? 'حجوزاتي' : 'My Bookings'}
-              description={isAr ? 'تابع حالة حجوزاتك الحالية والسابقة' : 'Track your current and past bookings'}
               href={`/${locale}/bookings`}
               note={user ? undefined : isAr ? 'يحتاج تسجيل دخول' : 'Sign-in required'}
             />
@@ -81,7 +80,6 @@ export default async function HomePage(props: PageProps<'/[locale]'>) {
               <PageRow
                 icon="wallet"
                 title={isAr ? 'رصيدي' : 'My Balance'}
-                description={isAr ? 'اشحن رصيدك وتابع طلب الشحن' : 'Add money and follow your request'}
                 href={`/${locale}/wallet`}
               />
             )}
@@ -95,25 +93,21 @@ export default async function HomePage(props: PageProps<'/[locale]'>) {
               <PageRow
                 icon="inbox"
                 title={isAr ? 'قائمة المراجعة' : 'Review queue'}
-                description={isAr ? 'إيصالات منتظرة قرارك' : 'Receipts waiting for your decision'}
                 href={`/${locale}/admin`}
               />
               <PageRow
                 icon="topup"
                 title={isAr ? 'طلبات الشحن' : 'Top-ups'}
-                description={isAr ? 'طلبات رصيد منتظرة قرارك' : 'Balance requests waiting for your decision'}
                 href={`/${locale}/admin/top-ups`}
               />
               <PageRow
                 icon="chart"
                 title={isAr ? 'لوحة التحكم' : 'Dashboard'}
-                description={isAr ? 'أرقام وفلترة الحجوزات' : 'Figures and booking filters'}
                 href={`/${locale}/admin/dashboard`}
               />
               <PageRow
                 icon="refund"
                 title={isAr ? 'الاسترداد' : 'Refunds'}
-                description={isAr ? 'الاستردادات المعلقة' : 'Pending refunds'}
                 href={`/${locale}/admin/refunds`}
               />
             </ul>
@@ -129,13 +123,11 @@ export default async function HomePage(props: PageProps<'/[locale]'>) {
 function PageRow({
   icon,
   title,
-  description,
   href,
   note,
 }: {
   icon: IconName;
   title: string;
-  description: string;
   href: string;
   note?: string;
 }) {
@@ -150,7 +142,6 @@ function PageRow({
         </svg>
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="font-heading font-semibold text-text-primary">{title}</span>
-          <span className="text-sm text-text-secondary">{description}</span>
           {note && <span className="text-sm text-text-muted">{note}</span>}
         </span>
         <span aria-hidden="true" className="text-text-muted transition-colors group-hover:text-accent-violet">

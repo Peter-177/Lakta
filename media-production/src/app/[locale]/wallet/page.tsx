@@ -55,7 +55,7 @@ export default async function WalletPage({ params }: { params: Promise<{ locale:
 
   return (
     <main className="mx-auto flex w-full max-w-lg flex-col gap-5 px-4 py-8 sm:px-6">
-      <PageHeading title={t('title')} description={t('intro')} />
+      <PageHeading title={t('title')} />
 
       {!wallet.ok ? (
         // A balance that cannot be read is never shown as zero.

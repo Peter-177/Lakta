@@ -61,11 +61,6 @@ export default async function UploadProofPage({
       locale={safeLocale}
       step={2}
       title={t('proof.upload-title')}
-      description={
-        isAr
-          ? 'ارفع صورة واضحة لإيصال التحويل. بعدها هنراجعها ونأكد حجزك.'
-          : 'Upload a clear image of your transfer receipt. We will review it and confirm your booking.'
-      }
       summary={<BookingSummary booking={booking} locale={safeLocale} />}
     >
       {booking.lastRejectionReason && (

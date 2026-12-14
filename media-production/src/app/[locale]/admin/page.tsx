@@ -37,11 +37,6 @@ export default async function AdminQueuePage({
       locale={safeLocale}
       active="queue"
       title={isAr ? 'قائمة المراجعة' : 'Review queue'}
-      description={
-        isAr
-          ? 'إيصالات تنتظر قرارك، الأقدم أولاً. راجع تحويل إنستاباي قبل التأكيد.'
-          : 'Receipts waiting for your decision, oldest first. Check the InstaPay transfer before confirming.'
-      }
     >
       {!result.ok ? (
         <ErrorNotice message={isAr ? 'تعذّر تحميل البيانات.' : 'Could not load the queue.'} />

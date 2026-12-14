@@ -70,13 +70,11 @@ export function AdminShell({
   locale,
   active,
   title,
-  description,
   children,
 }: {
   locale: Locale;
   active: 'queue' | 'top-ups' | 'dashboard' | 'refunds';
   title: string;
-  description?: string;
   children: React.ReactNode;
 }) {
   const isAr = locale === 'ar';
@@ -109,7 +107,7 @@ export function AdminShell({
         ))}
       </nav>
 
-      <PageHeading title={title} description={description} />
+      <PageHeading title={title} />
 
       {children}
     </main>

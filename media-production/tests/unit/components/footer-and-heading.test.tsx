@@ -50,13 +50,12 @@ describe('Footer', () => {
 });
 
 describe('PageHeading', () => {
-  it('shows the title as the page heading, with the description when given', () => {
-    render(<PageHeading title="My Bookings" description="Track your bookings" />);
+  it('shows the title as the page heading', () => {
+    render(<PageHeading title="My Bookings" />);
     expect(screen.getByRole('heading', { level: 1, name: 'My Bookings' })).toBeInTheDocument();
-    expect(screen.getByText('Track your bookings')).toBeInTheDocument();
   });
 
-  it('shows an action beside the title, and no description when there is none', () => {
+  it('shows an action beside the title, and no text under it', () => {
     const { container } = render(
       <PageHeading title="My Bookings">
         <button type="button">New booking</button>

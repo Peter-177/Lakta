@@ -77,11 +77,6 @@ export default async function CheckoutPage({
       locale={safeLocale}
       step={1}
       title={isAr ? 'إتمام الحجز' : 'Complete your booking'}
-      description={
-        isAr
-          ? 'مواعيدك محجوزة مؤقتاً. حوّل العربون وارفع الإيصال قبل ما المهلة تخلص.'
-          : 'Your times are held for now. Send the deposit and upload the receipt before the time runs out.'
-      }
       summary={<BookingSummary booking={booking} locale={safeLocale} />}
     >
       {booking.lastRejectionReason && (

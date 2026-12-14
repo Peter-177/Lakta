@@ -79,7 +79,6 @@
   "wallet": {
     "title": "My Balance",
     "balance-label": "Your balance",
-    "intro": "Add money by InstaPay and keep it for your next bookings.",
     "top-up": "Top up your balance",
     "unavailable": "Your balance is not available right now. Please try again later.",
     "pending-title": "Your top-up is waiting for review",
@@ -155,7 +154,6 @@
   },
   "topUpAdmin": {
     "title": "Top-up requests",
-    "description": "Requests waiting for your decision, oldest first. Check your InstaPay account before you add any money.",
     "empty": "No top-up requests are waiting",
     "load-error": "Could not load the requests.",
     "declared": "The customer wrote",

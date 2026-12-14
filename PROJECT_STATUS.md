@@ -2,7 +2,7 @@
 
 Studio booking site, Arabic (RTL) and English. App in `media-production/` (Next.js 16, Clerk, Supabase, Resend). Specs in `specs/`.
 
-**Last updated**: 2026-12-11. This file can be behind: check `git log` before relying on it. Update it at the end of each block of work.
+**Last updated**: 2026-12-14. This file can be behind: check `git log` before relying on it. Update it at the end of each block of work.
 
 ## ملخص بالعربي
 
@@ -15,6 +15,8 @@ Studio booking site, Arabic (RTL) and English. App in `media-production/` (Next.
 - **حالات التزامن:** مفيش حجز مزدوج ولا رصيد غلط في أي اختبار. اتثبتت 3 ثغرات و**اتصلحوا كلهم في الكود**، و`014` اتطبّقت على Supabase (فحص 2026-12-05).
 
 ## Where work stopped
+
+**Intro lines under headings removed (2026-12-14, the owner's request; pushed).** Home (hero paragraph, About paragraph, contact band line, the second line of each service card, the line on each page row), booking page (intro and the text under each of the four steps), sign-in, studio page top paragraph, and the intro under the titles of the wallet, admin and three payment pages. Kept: warnings, errors, empty states, payment instructions, FAQ answers, the facts table. The `description` prop of `PageHeading`, `AdminShell` and `PaymentShell` is gone, with two messages (`wallet.intro`, `topUpAdmin.description`). Display text only, also on booking and payment pages. Search descriptions in the page head are unchanged; the studio page no longer opens with the sentence of facts written for AI search. Type check, lint, translations and tests passed; not looked at in a browser. AI-authored.
 
 **Unused files and text removed (2026-12-11, the owner's request; pushed).** Six whole message groups nobody read (`common`, `admin`, `cancellation`, `errors`, `notifications`, `a11y`, plus `booking.slot.studio-closed`) are gone from `messages/ar.json` and `en.json` (205 keys left, both languages the same; each page also sends less text to the browser), unused constants of `src/types/i18n.ts`, two unused functions (`bookingSessions` in `sessions.ts`, `findProofById` in `queries.ts`; owner approved, booking and payment files, deletions only), the old pre-Supabase `doc/` folder, the root `.agents/` copy and root `skills-lock.json`, two already-run SQL scripts (`clear_old_clerk_data.sql`, `apply_015_and_price_100.sql`), the old local `data/` JSON, the Supabase CLI scratch file `supabase/.temp` (now ignored) and the generated build folders. **`media-production/.agents/` is kept: `media-production/.claude/skills/supabase*` are links into it.** Removed later the same day at the owner's request: `vercel.json` (its cron never ran on Workers) and `supabase/seed.sql` (local reset only; migration 007 seeds the studio). **Kept:** `specs/006-email-notifications` (it is the spec that `006-email-notifications-resend` points to, not a copy), The two `src/app/api/cron/*` routes, `lib/cron/authorize.ts`, its test and `CRON_SECRET` in `.env.example` were deleted afterwards with the owner's approval (nothing called them; hold expiry runs in the database). **`src/lib/email/retry-notifications.ts` and its tests were deleted too (owner's request): a failed email is not sent again; the failure stays in the email log.** Type check, lint, tests passed. AI-authored.
 

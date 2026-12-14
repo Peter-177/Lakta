@@ -68,11 +68,6 @@ export default async function StudioInfoPage({
         <h1 className="text-[2rem] font-bold text-text-primary sm:text-[2.75rem]">
           {isAr ? 'لقطة للإنتاج الإعلامي' : 'Lakta Media Production'}
         </h1>
-        <p className="max-w-[52ch] text-lg text-text-secondary">
-          {isAr
-            ? `لقطة للإنتاج الإعلامي استوديو في الإسكندرية للمدرسين: بتيجي تشرح وتصوّر حصتك، وإحنا بنعمل المونتاج. الساعة بـ${facts.price.value} شاملة كل حاجة، وأقل حجز ${facts.length.value}.`
-            : `Lakta Media Production is a studio in Alexandria where teachers film their lessons and the studio edits them. An hour is ${facts.price.value} with everything included, and a booking is ${facts.length.value}.`}
-        </p>
       </header>
 
       {/* Term on one side, value on the other, a hairline between rows. */}

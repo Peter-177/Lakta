@@ -32,18 +32,8 @@ export async function BookingPageView({ locale, studioId }: { locale: 'ar' | 'en
   const facts = studioFacts(locale);
 
   const steps = isAr
-    ? [
-        { title: 'اختر مواعيدك', text: 'حدد من وإلى تحت اليوم، وتقدر تختار أكتر من يوم.' },
-        { title: 'سجّل هاتفك', text: 'نحجز لك المواعيد مؤقتاً لمدة ١٢ ساعة.' },
-        { title: 'حوّل العربون', text: 'حوّل إجمالي العربون لحساب الاستوديو عبر إنستاباي.' },
-        { title: 'ارفع الإيصال', text: 'بعد مراجعة الإيصال يتم تأكيد جلستك.' },
-      ]
-    : [
-        { title: 'Pick your times', text: 'Set from and to under a day. You can choose more than one day.' },
-        { title: 'Add your phone', text: 'We hold your sessions for 12 hours.' },
-        { title: 'Pay the deposit', text: 'Send the total deposit to the studio via InstaPay.' },
-        { title: 'Upload the receipt', text: 'Your session is confirmed after we review it.' },
-      ];
+    ? ['اختر مواعيدك', 'سجّل هاتفك', 'حوّل العربون', 'ارفع الإيصال']
+    : ['Pick your times', 'Add your phone', 'Pay the deposit', 'Upload the receipt'];
 
   return (
     // overflow-clip (not hidden) lets the selection bar stay sticky.
@@ -55,11 +45,6 @@ export async function BookingPageView({ locale, studioId }: { locale: 'ar' | 'en
             <h1 className="text-[2rem] font-bold text-text-primary sm:text-[2.5rem]">
               {isAr ? 'حجز جلسة استوديو' : 'Book a Studio Session'}
             </h1>
-            <p className="max-w-[56ch] text-base text-text-secondary">
-              {isAr
-                ? 'اختار تحت كل يوم من الساعة كام لحد الساعة كام، وأكّد حجزك بعربون عبر إنستاباي.'
-                : 'Choose your start and end time under each day, then secure it with an InstaPay deposit.'}
-            </p>
           </div>
           <FactStrip facts={[facts.price, facts.deposit, facts.hours, facts.hold]} />
         </header>
@@ -100,17 +85,14 @@ export async function BookingPageView({ locale, studioId }: { locale: 'ar' | 'en
           <h2 className="text-xl font-bold text-text-primary">{isAr ? 'خطوات الحجز' : 'How booking works'}</h2>
           <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {steps.map((step, index) => (
-              <li key={step.title} className="flex gap-3">
+              <li key={step} className="flex items-center gap-3">
                 <span
                   aria-hidden="true"
                   className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-accent-violet text-sm font-semibold text-accent-violet"
                 >
                   {(index + 1).toLocaleString(isAr ? 'ar-EG' : 'en-US')}
                 </span>
-                <div className="flex flex-col gap-1">
-                  <h3 className="text-sm font-semibold text-text-primary">{step.title}</h3>
-                  <p className="text-sm text-text-secondary">{step.text}</p>
-                </div>
+                <h3 className="text-sm font-semibold text-text-primary">{step}</h3>
               </li>
             ))}
           </ol>

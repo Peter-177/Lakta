@@ -32,7 +32,7 @@ export default async function AdminTopUpsPage({ params }: { params: Promise<{ lo
   const labels = Object.fromEntries(ACTION_KEYS.map((key) => [key, t(key)])) as TopUpActionLabels;
 
   return (
-    <AdminShell locale={safeLocale} active="top-ups" title={t('title')} description={t('description')}>
+    <AdminShell locale={safeLocale} active="top-ups" title={t('title')}>
       {!result.ok ? (
         <ErrorNotice message={t('load-error')} />
       ) : result.requests.length === 0 ? (
