@@ -39,10 +39,12 @@ export async function Navbar({ locale }: { locale: string }) {
               {isAr ? 'الإدارة' : 'Admin'}
             </Link>
           )}
-          <Link href={`/${locale}/bookings`} className="btn btn-secondary whitespace-nowrap px-3.5">
-            {isAr ? 'حجوزاتي' : 'My Bookings'}
-          </Link>
-          {showWallet && (
+          {!isAdmin && (
+            <Link href={`/${locale}/bookings`} className="btn btn-secondary whitespace-nowrap px-3.5">
+              {isAr ? 'حجوزاتي' : 'My Bookings'}
+            </Link>
+          )}
+          {showWallet && !isAdmin && (
             <Link href={`/${locale}/wallet`} className="btn btn-secondary whitespace-nowrap px-3.5">
               <LuWallet aria-hidden="true" className="h-4 w-4" />
               {isAr ? 'رصيدي' : 'My Balance'}
@@ -67,8 +69,8 @@ export async function Navbar({ locale }: { locale: string }) {
     <header className="fixed inset-x-0 top-0 z-40 border-b border-border-default bg-bg-elevated/95 backdrop-blur supports-[backdrop-filter]:bg-bg-elevated/85">
       <div className="relative mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
         <Link
-          href={`/${locale}`}
-          aria-label={isAr ? 'لقطة - الصفحة الرئيسية' : 'Lakta - Home page'}
+          href={isAdmin ? `/${locale}/admin` : `/${locale}`}
+          aria-label={isAdmin ? (isAr ? 'لقطة - الإدارة' : 'Lakta - Admin') : isAr ? 'لقطة - الصفحة الرئيسية' : 'Lakta - Home page'}
           className="flex min-h-11 shrink-0 items-center gap-2.5 rounded-full"
         >
           <Image src="/logo-144.webp" alt="" width={44} height={44} loading="eager" className="h-11 w-11 rounded-full" />
@@ -83,7 +85,7 @@ export async function Navbar({ locale }: { locale: string }) {
           </span>
         </Link>
 
-        <DesktopLinks locale={locale} links={navLinks(locale)} label={isAr ? 'روابط الموقع' : 'Site links'} />
+        {!isAdmin && <DesktopLinks locale={locale} links={navLinks(locale)} label={isAr ? 'روابط الموقع' : 'Site links'} />}
 
         <div className="flex items-center gap-1.5 sm:gap-2">
           <Suspense>
@@ -91,17 +93,17 @@ export async function Navbar({ locale }: { locale: string }) {
           </Suspense>
           <div className="hidden items-center gap-2 xl:flex">
             {account}
-            {bookLink}
+            {!isAdmin && bookLink}
           </div>
           <MobileMenu
             locale={locale}
-            links={navLinks(locale)}
+            links={isAdmin ? [] : navLinks(locale)}
             openLabel={isAr ? 'فتح القائمة' : 'Open the menu'}
             closeLabel={isAr ? 'إغلاق القائمة' : 'Close the menu'}
             navLabel={isAr ? 'روابط الموقع' : 'Site links'}
           >
             {account}
-            {bookLink}
+            {!isAdmin && bookLink}
           </MobileMenu>
         </div>
       </div>

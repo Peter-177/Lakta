@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { studioFacts } from '@/components/studio/studio-facts';
+import { sendAdminToAdminPages } from '@/lib/auth/admin-redirect';
 import { publicPageMetadata } from '@/lib/seo/metadata';
 import { walletEnabled } from '@/lib/wallet/enabled';
 
@@ -15,6 +16,7 @@ export default async function StudioInfoPage({
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
+  await sendAdminToAdminPages(locale);
   const safeLocale = (locale === 'ar' || locale === 'en' ? locale : 'en') as 'ar' | 'en';
   const isAr = safeLocale === 'ar';
   const facts = studioFacts(safeLocale);

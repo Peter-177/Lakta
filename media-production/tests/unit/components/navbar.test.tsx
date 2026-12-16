@@ -69,6 +69,18 @@ describe('Navbar', () => {
     expect(screen.getAllByRole('link', { name })[0]).toHaveAttribute('href', `/${locale}/admin`);
   });
 
+  it('shows an admin the admin pages only: no customer links, no booking button, no site sections', async () => {
+    session.signedIn = true;
+    session.admin = true;
+    await show('en');
+    expect(screen.getAllByRole('link', { name: 'Admin' })[0]).toHaveAttribute('href', '/en/admin');
+    expect(screen.getByRole('link', { name: 'Lakta - Admin' })).toHaveAttribute('href', '/en/admin');
+    expect(screen.getByRole('button', { name: 'Sign out' })).toBeInTheDocument();
+    for (const name of ['My Bookings', 'My Balance', 'Book now', 'Home', 'Services', 'Pricing']) {
+      expect(screen.queryByRole('link', { name })).not.toBeInTheDocument();
+    }
+  });
+
   it('shows no admin link to a customer or a visitor', async () => {
     await show('en');
     expect(screen.queryByRole('link', { name: 'Admin' })).not.toBeInTheDocument();

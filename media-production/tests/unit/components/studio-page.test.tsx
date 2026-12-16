@@ -1,7 +1,9 @@
 import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import StudioInfoPage from '@/app/[locale]/studio/page';
 import { studioFacts } from '@/components/studio/studio-facts';
+
+vi.mock('@/lib/auth/session', () => ({ currentUser: async () => null }));
 
 describe('studio page questions', () => {
   it.each(['ar', 'en'] as const)('answers with the facts the site shows (%s)', async (locale) => {

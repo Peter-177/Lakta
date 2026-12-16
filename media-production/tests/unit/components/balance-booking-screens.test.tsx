@@ -26,8 +26,10 @@ vi.mock('@/lib/admin/get-admin-bookings', () => ({ getAdminBookings: vi.fn() }))
 vi.mock('@/lib/admin/get-dashboard-stats', () => ({ getDashboardStats: vi.fn() }));
 vi.mock('@/lib/admin/confirm-booking', () => ({ confirmBooking: vi.fn() }));
 vi.mock('@/lib/admin/reject-booking', () => ({ rejectBooking: vi.fn() }));
+// A customer on the customer pages, the admin on the admin pages (an admin is sent away from the first).
+const who = vi.hoisted(() => ({ admin: false }));
 vi.mock('@/lib/auth/session', () => ({
-  currentUser: async () => ({ id: 'customer_1', publicMetadata: { role: 'admin' } }),
+  currentUser: async () => ({ id: 'customer_1', publicMetadata: who.admin ? { role: 'admin' } : {} }),
 }));
 vi.mock('next-intl/server', () => ({ getTranslations: async () => (key: string) => key }));
 vi.mock('next/navigation', () => ({
@@ -124,7 +126,10 @@ function seedAdminBooking(over: Partial<AdminBookingDetailData> = {}) {
   });
 }
 
-beforeEach(() => vi.resetAllMocks());
+beforeEach(() => {
+  vi.resetAllMocks();
+  who.admin = false;
+});
 
 describe('the customer’s booking pages', () => {
   it.each([
@@ -216,6 +221,7 @@ describe('a cancelled balance booking', () => {
     ['en', 'Cancelled, paid from balance', 'Returned to the customer’s balance', 'Kept by the studio', '300 EGP', 'Do not send anything by InstaPay for this cancellation.'],
     ['ar', 'ملغى، حجز رصيد', 'رجع لرصيد العميل', 'اتخصم للاستوديو', '٣٠٠ ج.م', 'متحولش حاجة بإنستاباي للإلغاء ده.'],
   ] as const)('tells the admin there is nothing to transfer (%s)', async (locale, badge, returned, kept, amount, warning) => {
+    who.admin = true;
     seedAdminBooking({ status: 'cancelled_forfeited', balanceCancellation: late });
     const page = await html(AdminBookingPage, locale);
 
@@ -245,6 +251,10 @@ describe('a cancelled balance booking', () => {
 });
 
 describe('the admin pages', () => {
+  beforeEach(() => {
+    who.admin = true;
+  });
+
   it.each([
     ['en', 'Paid from balance', '600 EGP', 'Paid from balance, booking confirmed', 'No receipt'],
     ['ar', 'مدفوع من الرصيد', '٦٠٠ ج.م', 'دفع من الرصيد وتأكيد الحجز', 'مفيش إيصال'],

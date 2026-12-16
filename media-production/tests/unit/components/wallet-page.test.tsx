@@ -9,7 +9,9 @@ import { translate } from '../../helpers/messages';
 import ar from '../../../messages/ar.json';
 import en from '../../../messages/en.json';
 
-const session = vi.hoisted(() => ({ user: { id: 'customer_1' } as { id: string } | null }));
+const session = vi.hoisted(() => ({
+  user: { id: 'customer_1', publicMetadata: {} } as { id: string; publicMetadata: object } | null,
+}));
 
 vi.mock('@/lib/wallet/get-my-wallet', () => ({ getMyWallet: vi.fn() }));
 vi.mock('@/lib/wallet/submit-top-up', () => ({ submitTopUp: vi.fn() }));
@@ -47,7 +49,7 @@ const studio = {
 };
 
 beforeEach(() => {
-  session.user = { id: 'customer_1' };
+  session.user = { id: 'customer_1', publicMetadata: {} };
   seed(0);
   vi.mocked(findStudio).mockResolvedValue(studio);
   vi.stubEnv('WALLET_ENABLED', 'true');

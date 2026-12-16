@@ -1,5 +1,6 @@
 // AI-authored (Claude Code), feature 009.
 import { notFound, redirect } from 'next/navigation';
+import { sendAdminToAdminPages } from '@/lib/auth/admin-redirect';
 import { currentUser } from '@/lib/auth/session';
 import { getTranslations } from 'next-intl/server';
 import { getMyWallet } from '@/lib/wallet/get-my-wallet';
@@ -26,6 +27,7 @@ async function studioOrNull(): Promise<Studio | null> {
 export default async function WalletPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   const safeLocale = locale === 'ar' ? 'ar' : 'en';
+  await sendAdminToAdminPages(locale);
   if (!walletEnabled()) notFound();
 
   const user = await currentUser();

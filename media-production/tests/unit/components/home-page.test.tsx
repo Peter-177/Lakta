@@ -73,11 +73,8 @@ describe('home page', () => {
     expect(await html()).not.toContain('/en/wallet');
   });
 
-  it('shows the admin pages to an admin', async () => {
+  it('sends an admin to the admin pages instead of the customer page', async () => {
     session.user = { role: 'admin' };
-    const page = await html();
-    for (const href of ['/en/admin', '/en/admin/top-ups', '/en/admin/dashboard', '/en/admin/refunds']) {
-      expect(page).toContain(`href="${href}"`);
-    }
+    await expect(html()).rejects.toMatchObject({ digest: expect.stringContaining('/en/admin') });
   });
 });

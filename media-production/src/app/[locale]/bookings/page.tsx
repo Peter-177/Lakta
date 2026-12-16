@@ -1,5 +1,6 @@
 
 import { redirect } from 'next/navigation';
+import { sendAdminToAdminPages } from '@/lib/auth/admin-redirect';
 import { currentUser } from '@/lib/auth/session';
 import { getTranslations } from 'next-intl/server';
 import { DateTime } from 'luxon';
@@ -28,6 +29,7 @@ export default async function CustomerBookingsPage({
   const safeLocale = (locale === 'ar' || locale === 'en' ? locale : 'en') as Locale;
   const isAr = safeLocale === 'ar';
 
+  await sendAdminToAdminPages(locale);
   const user = await currentUser();
   if (!user) {
     redirect(`/${locale}/sign-in?redirect_url=/${locale}/bookings`);

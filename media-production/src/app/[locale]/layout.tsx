@@ -4,6 +4,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Footer } from '@/components/ui/footer';
 import { Navbar } from '@/components/ui/navbar/Navbar';
+import { requireAdmin } from '@/lib/auth/require-admin';
 import { seoLocale } from '@/lib/seo/metadata';
 
 const locales = ['ar', 'en'] as const;
@@ -28,12 +29,14 @@ export default async function LocaleLayout(props: LayoutProps<'/[locale]'>) {
   }
 
   const messages = await getMessages();
+  // An admin sees the admin pages only: no customer footer with its section links.
+  const isAdmin = (await requireAdmin()).ok;
 
   return (
     <NextIntlClientProvider messages={messages}>
       <Navbar locale={locale} />
       <div className="flex-1 pt-16">{props.children}</div>
-      <Footer locale={locale} />
+      {!isAdmin && <Footer locale={locale} />}
     </NextIntlClientProvider>
   );
 }

@@ -4,22 +4,18 @@ import { getTranslations } from 'next-intl/server';
 import { About, ContactBand, Hero, Pricing, Services, WhyUs, Works } from '@/components/home/sections';
 import { FactStrip, studioFacts } from '@/components/studio/studio-facts';
 import { Chevron } from '@/components/ui/booking-calendar/calendar-format';
-import { requireAdmin } from '@/lib/auth/require-admin';
+import { sendAdminToAdminPages } from '@/lib/auth/admin-redirect';
 import { publicPageMetadata, siteUrl } from '@/lib/seo/metadata';
 import { jsonLd, studioSchema } from '@/lib/seo/studio-schema';
 import { walletEnabled } from '@/lib/wallet/enabled';
 
 
-type IconName = 'list' | 'wallet' | 'inbox' | 'topup' | 'chart' | 'refund';
+type IconName = 'list' | 'wallet';
 
 // A different icon for each destination.
 const ICON_PATHS: Record<IconName, string> = {
   list: 'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01',
   wallet: 'M4 7h14a2 2 0 0 1 2 2v9a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7Zm0 0 11-3v3M16 13.5h.01',
-  inbox: 'M4 13h4l1.500 3h5L16 13h4M5.500 5h13L20 13v6H4v-6L5.500 5Z',
-  topup: 'M12 5v14M5 12h14',
-  chart: 'M5 20V10M12 20V4M19 20v-7',
-  refund: 'M9 7 4 12l5 5M4 12h11a5 5 0 0 0 0-10h-1',
 };
 
 export async function generateMetadata(props: PageProps<'/[locale]'>) {
@@ -43,8 +39,7 @@ export default async function HomePage(props: PageProps<'/[locale]'>) {
     (isAr ? seoAr : seoEn)('home.description'),
   );
   const user = await currentUser();
-  // Decides only which links are shown; each admin page checks the role itself.
-  const isAdmin = user ? (await requireAdmin()).ok : false;
+  await sendAdminToAdminPages(locale);
 
   const showWallet = Boolean(user) && walletEnabled();
 
@@ -85,34 +80,6 @@ export default async function HomePage(props: PageProps<'/[locale]'>) {
             )}
           </ul>
         </section>
-
-        {isAdmin && (
-          <section className="flex flex-col gap-4 border-t border-border-default pt-8">
-            <h2 className="text-xl font-bold text-text-primary">{isAr ? 'الإدارة' : 'Admin'}</h2>
-            <ul className="grid gap-3 sm:grid-cols-2">
-              <PageRow
-                icon="inbox"
-                title={isAr ? 'قائمة المراجعة' : 'Review queue'}
-                href={`/${locale}/admin`}
-              />
-              <PageRow
-                icon="topup"
-                title={isAr ? 'طلبات الشحن' : 'Top-ups'}
-                href={`/${locale}/admin/top-ups`}
-              />
-              <PageRow
-                icon="chart"
-                title={isAr ? 'لوحة التحكم' : 'Dashboard'}
-                href={`/${locale}/admin/dashboard`}
-              />
-              <PageRow
-                icon="refund"
-                title={isAr ? 'الاسترداد' : 'Refunds'}
-                href={`/${locale}/admin/refunds`}
-              />
-            </ul>
-          </section>
-        )}
       </div>
 
       <ContactBand isAr={isAr} locale={locale} />
