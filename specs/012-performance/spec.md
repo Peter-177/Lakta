@@ -69,6 +69,22 @@ Checked and ruled out:
 - INP as Google defines it: only one tap in the lab.
 - Signed-in and admin pages.
 
+## Second look (2026-12-18): nothing more to gain in the page
+
+The owner found the live site slow. From this computer the live `/ar` took 4.6 s with a first byte of 2.3 s (305 ms on 12-10), but the TLS handshake alone took 0.4 to 2.1 s, also for static files the Worker never runs: this computer's network that day, not the site. The local copy (same method as above, median of 7) measured `/ar` 1.39 s, `/ar/book` 1.65 s, `/ar/packages` 1.40 s: no slower than on 12-10.
+
+Tried on the local copy, nothing kept:
+
+| Tried | `/ar` | `/ar/book` | `/ar/packages` |
+|---|---|---|---|
+| none (baseline) | 1.39 s | 1.65 s | 1.40 s |
+| display face's two files blocked | 1.44 s | 1.62 s | 1.42 s |
+| text face's five files blocked | 1.36 s | 1.60 s | 1.51 s |
+| the two largest scripts blocked (React DOM, Next router: cannot go) | 1.22 s | 1.39 s | 1.29 s |
+| `experimental.inlineCss` | 1.97 s, CLS 0.063 | 2.50 s | 0.59 s |
+
+Inlining the stylesheet paints sooner (about 0.5 s) but the fonts are then found at once and take the line from the hero picture, and the HTML grows from 20 to 57 KB; two pages of three got slower, so it was reverted. What is left is React and Next themselves. The next step is Google's own measurement (below), not a code change.
+
 ## To check it yourself
 
 1. Open <https://pagespeed.web.dev>, paste the page's address, choose "Mobile". Do it for `/ar` and `/ar/book`, two or three times each (it varies).
