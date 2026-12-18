@@ -73,7 +73,7 @@ export function AdminShell({
   children,
 }: {
   locale: Locale;
-  active: 'queue' | 'top-ups' | 'dashboard' | 'refunds';
+  active: 'queue' | 'top-ups' | 'reels' | 'dashboard' | 'refunds';
   title: string;
   children: React.ReactNode;
 }) {
@@ -81,6 +81,7 @@ export function AdminShell({
   const tabs = [
     { key: 'queue', href: `/${locale}/admin`, label: isAr ? 'قائمة المراجعة' : 'Review queue' },
     { key: 'top-ups', href: `/${locale}/admin/top-ups`, label: isAr ? 'طلبات الشحن' : 'Top-ups' },
+    { key: 'reels', href: `/${locale}/admin/reels`, label: isAr ? 'طلبات الريلز' : 'Reels orders' },
     { key: 'dashboard', href: `/${locale}/admin/dashboard`, label: isAr ? 'لوحة التحكم' : 'Dashboard' },
     { key: 'refunds', href: `/${locale}/admin/refunds`, label: isAr ? 'الاسترداد' : 'Refunds' },
   ];

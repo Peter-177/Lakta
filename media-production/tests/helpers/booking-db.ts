@@ -52,7 +52,7 @@ export function migrationSql(): string[] {
 export const RESET_SQL = `
   SET session_replication_role = replica;
   TRUNCATE wallet_entries, wallets, wallet_topups, notification_logs, refund_records,
-           booking_audit_logs, payment_proofs, bookings CASCADE;
+           booking_audit_logs, payment_proofs, bookings, reel_orders CASCADE;
   SET session_replication_role = origin;`;
 
 export async function createBookingDb() {

@@ -74,3 +74,6 @@ export function quantityLabel(pkg: Pick<StudioPackage, 'kind' | 'quantity'>, loc
 /** "VIP package · 5 hours". */
 export const packageLabel = (pkg: StudioPackage, locale: 'ar' | 'en') =>
   `${tierName(pkg.tier, locale)} · ${quantityLabel(pkg, locale)}`;
+
+/** The longest note a reels order may carry (the database refuses longer). */
+export const MAX_REEL_NOTES = 1000;

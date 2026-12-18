@@ -14,6 +14,8 @@ import { SessionList, formatEgp, formatHours } from '@/components/booking/sessio
 import { describeReturn } from '@/components/booking/cancellation-amounts';
 import type { BookingStatus } from '@/lib/db/types';
 import type { Locale } from '@/types/i18n';
+import { ReelOrderList } from '@/components/packages/reel-order-list';
+import { listMyReelOrders } from '@/lib/reels/read';
 
 const primaryButton =
   'btn btn-primary';
@@ -36,7 +38,7 @@ export default async function CustomerBookingsPage({
   }
 
   const t = await getTranslations({ locale: safeLocale, namespace: 'booking' });
-  const bookings = await getCustomerBookings(user.id);
+  const [bookings, reelOrders] = await Promise.all([getCustomerBookings(user.id), listMyReelOrders(user.id)]);
   const { action, upcoming, history } = groupBookings(bookings);
 
   const statusLabels: Record<BookingStatus, string> = {
@@ -137,6 +139,15 @@ export default async function CustomerBookingsPage({
           </summary>
           <div className="mt-3">{cards(history)}</div>
         </details>
+      )}
+
+      {reelOrders.length > 0 && (
+        <section className="flex flex-col gap-3">
+          <h2 className="text-lg font-bold text-text-primary">
+            {heading(isAr ? 'طلبات الريلز' : 'Reels orders', reelOrders.length)}
+          </h2>
+          <ReelOrderList orders={reelOrders} locale={safeLocale} />
+        </section>
       )}
     </main>
   );

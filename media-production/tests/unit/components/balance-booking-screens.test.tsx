@@ -28,6 +28,7 @@ vi.mock('@/lib/admin/confirm-booking', () => ({ confirmBooking: vi.fn() }));
 vi.mock('@/lib/admin/reject-booking', () => ({ rejectBooking: vi.fn() }));
 // A customer on the customer pages, the admin on the admin pages (an admin is sent away from the first).
 const who = vi.hoisted(() => ({ admin: false }));
+vi.mock('@/lib/reels/read', () => ({ listMyReelOrders: async () => [] }));
 vi.mock('@/lib/auth/session', () => ({
   currentUser: async () => ({ id: 'customer_1', publicMetadata: who.admin ? { role: 'admin' } : {} }),
 }));

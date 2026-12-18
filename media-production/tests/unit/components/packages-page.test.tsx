@@ -27,14 +27,15 @@ const page = async (locale: 'ar' | 'en') =>
   renderToStaticMarkup(await PackagesPage({ params: Promise.resolve({ locale }) }));
 
 describe('packages page', () => {
-  it('links every hours package to the calendar, and no reel package yet', async () => {
+  it('links every hours package to the calendar, and every reel package to its order page', async () => {
     const html = await page('en');
-    const links = [...html.matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
-    expect(links.filter((l) => l!.includes('?package='))).toEqual(
+    const links = [...html.matchAll(/href="([^"]+)"/g)].map((m) => m[1]!).filter((l) => l.includes('?package='));
+    expect(links.filter((l) => l.startsWith('/en/book'))).toEqual(
       ['normal', 'vip'].flatMap((tier) => [1, 5, 10, 20, 30].map((n) => `/en/book?package=hours-${tier}-${n}`)),
     );
-    expect(html).not.toContain('package=reels');
-    expect(html).toContain('Viral reel');
+    expect(links.filter((l) => l.startsWith('/en/reels/order'))).toEqual(
+      ['regular', 'viral'].flatMap((tier) => [1, 2, 5].map((n) => `/en/reels/order?package=reels-${tier}-${n}`)),
+    );
   });
 
   it('shows the prices of the owner\'s list, in Arabic digits on the Arabic page', async () => {

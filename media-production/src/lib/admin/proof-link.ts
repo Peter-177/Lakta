@@ -4,7 +4,7 @@ import { proofFileName } from '@/lib/booking/proof-id';
 export const PROOF_LINK_TTL_SECONDS = 15 * 60;
 
 /** The label keeps each kind of signature separate from any other use of the key. */
-type LinkKind = 'payment-proof' | 'topup-receipt';
+type LinkKind = 'payment-proof' | 'topup-receipt' | 'reel-receipt';
 
 function sign(kind: LinkKind, subject: string, expires: number): string {
   // A secret the server already holds. Only a signature made with it leaves the server.
@@ -44,4 +44,13 @@ export function createTopUpReceiptLink(topupId: string): string {
 
 export function isValidTopUpReceiptLink(topupId: string, expires: string, signature: string): boolean {
   return isValid('topup-receipt', topupId, expires, signature);
+}
+
+/** Server only. Names the reels order, never the stored file. */
+export function createReelReceiptLink(orderId: string): string {
+  return `/api/admin/reels/${orderId}/receipt?${query('reel-receipt', orderId)}`;
+}
+
+export function isValidReelReceiptLink(orderId: string, expires: string, signature: string): boolean {
+  return isValid('reel-receipt', orderId, expires, signature);
 }

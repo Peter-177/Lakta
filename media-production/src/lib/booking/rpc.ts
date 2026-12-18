@@ -82,6 +82,21 @@ export interface BookingFunctionArgs {
     p_mime_type: string;
     p_file_size: number;
   };
+  /** Migration 017: a reels order with its receipt; the database charges the package's price. */
+  reel_order_create: {
+    p_customer_id: string;
+    p_customer_name: string | null;
+    p_customer_email: string | null;
+    p_customer_phone: string;
+    p_locale: string;
+    p_package_code: string;
+    p_notes: string | null;
+    p_storage_path: string;
+    p_file_name: string;
+    p_mime_type: string;
+    p_file_size: number;
+  };
+  reel_order_decide: { p_order_id: string; p_admin_id: string; p_decision: 'confirmed' | 'rejected'; p_reason: string | null };
 }
 
 export type RpcOutcome<T> =

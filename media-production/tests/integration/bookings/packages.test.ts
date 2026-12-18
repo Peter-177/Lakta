@@ -95,6 +95,8 @@ describe('booking_create_package', () => {
 describe('rollback 016', () => {
   const rollback = readFileSync(join(process.cwd(), 'supabase', 'rollbacks', '016_packages_rollback.sql'), 'utf-8');
   const migration = readFileSync(join(process.cwd(), 'supabase', 'migrations', '016_packages.sql'), 'utf-8');
+  const undo017 = readFileSync(join(process.cwd(), 'supabase', 'rollbacks', '017_reel_orders_rollback.sql'), 'utf-8');
+  const redo017 = readFileSync(join(process.cwd(), 'supabase', 'migrations', '017_reel_orders.sql'), 'utf-8');
 
   it('stops while a booking was made with a package', async () => {
     await book('hours-normal-1', futureHours(5, 2, 1));
@@ -104,11 +106,13 @@ describe('rollback 016', () => {
   });
 
   it('removes the packages and leaves normal booking working, and 016 can run again', async () => {
+    await bdb.db.exec(undo017);
     await bdb.db.exec(rollback);
     expect(await bdb.row("SELECT to_regclass('packages') AS t")).toEqual({ t: null });
     expect((await call('booking_create', createArgs('user_a'))).ok).toBe(true);
-    await bdb.reset();
     await bdb.db.exec(migration);
+    await bdb.db.exec(redo017);
+    await bdb.reset();
     expect((await book('hours-normal-1', futureHours(5, 2, 1))).ok).toBe(true);
   });
 });

@@ -1,7 +1,8 @@
 -- Rollback of migration 016: removes booking_create_package, bookings.package_code,
 -- booking_sessions.is_package (the 2-hour minimum applies to every session again) and the
 -- table packages. It stops, changing nothing, while any booking was made with a package:
--- their price would lose its name. Normal bookings are not touched.
+-- their price would lose its name. Normal bookings are not touched. Run the rollback of 017
+-- (reels orders) first: its table names the packages.
 
 BEGIN;
 

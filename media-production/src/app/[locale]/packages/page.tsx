@@ -30,6 +30,8 @@ export default async function PackagesPage({ params }: { params: Promise<{ local
   await sendAdminToAdminPages(locale);
   const safeLocale = locale === 'en' ? 'en' : 'ar';
   const isAr = safeLocale === 'ar';
+  const book = (code: string) => `/${safeLocale}/book?package=${code}`;
+  const order = (code: string) => `/${safeLocale}/reels/order?package=${code}`;
   const sectionTitle = 'font-heading text-2xl font-black text-text-primary sm:text-3xl';
 
   return (
@@ -41,14 +43,14 @@ export default async function PackagesPage({ params }: { params: Promise<{ local
           {isAr ? 'تصوير + مونتاج بالساعة' : 'Filming + editing by the hour'}
         </h2>
         <div className="grid items-start gap-6 lg:grid-cols-2">
-          <PackageCard locale={safeLocale} packages={tier('normal')} Icon={LuUser} bookable />
+          <PackageCard locale={safeLocale} packages={tier('normal')} Icon={LuUser} href={book} />
           <PackageCard
             locale={safeLocale}
             packages={tier('vip')}
             Icon={LuCrown}
             dark
             badge={isAr ? 'الأكثر طلبًا' : 'Most booked'}
-            bookable
+            href={book}
           />
         </div>
         <PerkStrip
@@ -71,7 +73,7 @@ export default async function PackagesPage({ params }: { params: Promise<{ local
             locale={safeLocale}
             packages={tier('regular')}
             Icon={LuFilm}
-            bookable={false}
+            href={order}
             features={
               isAr
                 ? ['تحسين الألوان والإضاءة', 'موسيقى خفيفة', 'كابشن لو مطلوب', 'تصدير بجودة 4K']
@@ -84,7 +86,7 @@ export default async function PackagesPage({ params }: { params: Promise<{ local
             Icon={LuZap}
             dark
             badge={isAr ? 'للانتشار' : 'To go viral'}
-            bookable={false}
+            href={order}
             features={
               isAr
                 ? ['كل مميزات الريل العادي', 'B-Roll', 'Sound Effects', 'AI Enhancements', 'Motion Graphics', 'مونتاج سريع وإيقاعي']

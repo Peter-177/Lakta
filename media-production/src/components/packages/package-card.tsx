@@ -17,7 +17,7 @@ export function PackageCard({
   features,
   dark = false,
   badge,
-  bookable,
+  href,
 }: {
   locale: Locale;
   /** One tier, smallest first. */
@@ -27,8 +27,8 @@ export function PackageCard({
   /** The featured tier, on the night colour. */
   dark?: boolean;
   badge?: string;
-  /** Hours packages open the calendar; reels are shown only. */
-  bookable: boolean;
+  /** Where a row leads: the calendar for hours, the order page for reels. */
+  href: (code: string) => string;
 }) {
   const isAr = locale === 'ar';
   const first = packages[0]!;
@@ -122,19 +122,15 @@ export function PackageCard({
 
           return (
             <li key={pkg.code}>
-              {bookable ? (
-                <Link
-                  href={`/${locale}/book?package=${pkg.code}`}
-                  aria-label={`${isAr ? 'احجز' : 'Book'} ${tierName(pkg.tier, locale)}: ${quantityLabel(pkg, locale)}، ${formatEgp(pkg.priceEgp, locale)}`}
-                  className={`${row} transition-[border-color,transform] hover:-translate-y-0.5 ${
-                    dark ? 'hover:border-amber-300/60' : 'hover:border-accent-violet'
-                  }`}
-                >
-                  {content}
-                </Link>
-              ) : (
-                <div className={row}>{content}</div>
-              )}
+              <Link
+                href={href(pkg.code)}
+                aria-label={`${first.kind === 'hours' ? (isAr ? 'احجز' : 'Book') : isAr ? 'اطلب' : 'Order'} ${tierName(pkg.tier, locale)}: ${quantityLabel(pkg, locale)}، ${formatEgp(pkg.priceEgp, locale)}`}
+                className={`${row} transition-[border-color,transform] hover:-translate-y-0.5 ${
+                  dark ? 'hover:border-amber-300/60' : 'hover:border-accent-violet'
+                }`}
+              >
+                {content}
+              </Link>
             </li>
           );
         })}
