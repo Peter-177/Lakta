@@ -83,7 +83,7 @@ Tried on the local copy, nothing kept:
 | the two largest scripts blocked (React DOM, Next router: cannot go) | 1.22 s | 1.39 s | 1.29 s |
 | `experimental.inlineCss` | 1.97 s, CLS 0.063 | 2.50 s | 0.59 s |
 
-Inlining the stylesheet paints sooner (about 0.5 s) but the fonts are then found at once and take the line from the hero picture, and the HTML grows from 20 to 57 KB; two pages of three got slower, so it was reverted. What is left is React and Next themselves. The next step is Google's own measurement (below), not a code change.
+Inlining the stylesheet paints sooner (about 0.5 s) but the fonts are then found at once and take the line from the hero picture, and the HTML grows from 20 to 57 KB; two pages of three got slower, so it was reverted. What is left is React and Next themselves. The next step is Google's own measurement (below), not a code change. Later the same day, with the network better, the script measured the live `/ar` 1.77 s and `/ar/book` 2.36 s (first byte 372 and 770 ms), and the owner's PageSpeed Insights mobile run gave `/ar/book` 2.1 s: under the 2.5 s target.
 
 ## To check it yourself
 
