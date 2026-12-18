@@ -7,7 +7,7 @@ export type SeoLocale = 'ar' | 'en';
 export const SEO_LOCALES: SeoLocale[] = ['ar', 'en'];
 
 /** The pages a search engine may list. Everything else answers with noindex (next.config.ts). */
-export const PUBLIC_PATHS = ['', '/studio', '/book'] as const;
+export const PUBLIC_PATHS = ['', '/studio', '/book', '/packages'] as const;
 
 export const seoLocale = (locale: string): SeoLocale => (locale === 'en' ? 'en' : 'ar');
 
@@ -61,7 +61,7 @@ export function buildMetadata({ locale, canonicalPath, title, description, brand
 /** Title and description of one public page, in the page's language (messages: `seo`). */
 export async function publicPageMetadata(
   rawLocale: string,
-  page: 'home' | 'studio' | 'book',
+  page: 'home' | 'studio' | 'book' | 'packages',
   canonicalPath: string,
 ): Promise<Metadata> {
   const locale = seoLocale(rawLocale);

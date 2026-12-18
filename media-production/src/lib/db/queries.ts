@@ -79,6 +79,8 @@ function toBooking(row: BookingRow): Booking {
       .sort((a, b) => a.startUtc.localeCompare(b.startUtc)),
     status: row.status,
     deposit_amount_egp: Number(row.deposit_amount_egp),
+    // Absent on a database without migration 016.
+    package_code: row.package_code ?? null,
     rejection_count: row.rejection_count,
     last_rejection_reason: row.last_rejection_reason,
     last_rejection_at: isoOrNull(row.last_rejection_at),

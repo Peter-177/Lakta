@@ -5,6 +5,7 @@ import { revalidatePath } from 'next/cache';
 import { callBookingFunction } from './rpc';
 import { isUuid } from './validation';
 import { contactFor, readHours } from './order-input';
+import { PACKAGE_MAX_HOURS, findHoursPackage } from '@/lib/packages';
 
 export interface CreateBookingInput {
   studioId: string;
@@ -12,6 +13,8 @@ export interface CreateBookingInput {
   hourStartsUtc: string[];
   phoneNumber?: string;
   locale?: 'ar' | 'en';
+  /** An hours package: its whole price is paid by InstaPay instead of a deposit. */
+  packageCode?: string;
 }
 
 export type CreateBookingError =
@@ -25,6 +28,8 @@ export type CreateBookingError =
   | 'EXISTING_PENDING_BOOKING'
   | 'MISSING_PHONE'
   | 'STUDIO_NOT_FOUND'
+  | 'PACKAGE_NOT_FOUND'
+  | 'PACKAGE_HOURS_MISMATCH'
   | 'INTERNAL';
 
 export type CreateBookingResult =
@@ -41,7 +46,10 @@ export async function createBooking(input: CreateBookingInput): Promise<CreateBo
 
   if (!isUuid(input.studioId)) return { ok: false, error: 'STUDIO_NOT_FOUND' };
 
-  const chosen = readHours(input.hourStartsUtc);
+  const pkg = input.packageCode === undefined ? null : findHoursPackage(input.packageCode);
+  if (input.packageCode !== undefined && !pkg) return { ok: false, error: 'PACKAGE_NOT_FOUND' };
+
+  const chosen = readHours(input.hourStartsUtc, pkg ? PACKAGE_MAX_HOURS : undefined);
   if (!chosen.ok) return chosen;
 
   const { name, email, phone } = contactFor(user, input.phoneNumber);
@@ -50,7 +58,7 @@ export async function createBooking(input: CreateBookingInput): Promise<CreateBo
   const result = await callBookingFunction<{
     booking_id: string;
     expires_at: string;
-  }>('booking_create', {
+  }>(pkg ? 'booking_create_package' : 'booking_create', {
     p_studio_id: input.studioId,
     p_customer_id: user.id,
     p_hour_starts: chosen.hours,
@@ -58,6 +66,8 @@ export async function createBooking(input: CreateBookingInput): Promise<CreateBo
     p_customer_email: email,
     p_customer_phone: phone,
     p_locale: input.locale === 'en' ? 'en' : 'ar',
+    // The database charges the package's own price; only its name is sent.
+    ...(pkg ? { p_package_code: pkg.code } : {}),
   });
 
   if (!result.ok) {

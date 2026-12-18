@@ -13,6 +13,8 @@ export interface BookingFunctionArgs {
     p_customer_phone: string;
     p_locale: string;
   };
+  /** Migration 016: an hours package; the database charges the package's price. */
+  booking_create_package: BookingFunctionArgs['booking_create'] & { p_package_code: string };
   booking_submit_proof: {
     p_booking_id: string;
     p_customer_id: string;

@@ -12,6 +12,10 @@
     "book": {
       "title": "Book a session",
       "description": "Pick open days and hours and book time to film your lesson at the Lakta studio in Alexandria."
+    },
+    "packages": {
+      "title": "Filming, editing and reel packages",
+      "description": "Lakta studio packages in Alexandria: filming with editing by the hour, 1 to 30 hours, standard or VIP, and regular or viral reel editing. The more you book, the less each hour costs."
     }
   },
   "booking": {

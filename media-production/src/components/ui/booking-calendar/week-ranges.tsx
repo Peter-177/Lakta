@@ -28,6 +28,9 @@ interface WeekRangesProps {
   /** Replaces `previous` (null for a new row) with `next` (null to delete). */
   onChange: (date: string, previous: TimeRange | null, next: TimeRange | null) => void;
   locale: Locale;
+  /** A package books sessions of one hour and up to its own number of hours. */
+  minSession?: number;
+  maxHours?: number;
 }
 
 /** Days across the top; under each one the customer picks "from" and "to". */
@@ -40,6 +43,8 @@ export function WeekRanges({
   onAddRow,
   onChange,
   locale,
+  minSession = MIN_SESSION_HOURS,
+  maxHours = MAX_ORDER_HOURS,
 }: WeekRangesProps) {
   const isAr = locale === 'ar';
   const today = DateTime.now().setZone('Africa/Cairo').toISODate()!;
@@ -64,9 +69,9 @@ export function WeekRanges({
         const dayHours = day.slots.map((s) => s.startUtc);
         const chosenHours = new Set(sessions.flatMap(hoursOf));
         const canAddMore =
-          fromOptions(dayHours, openHours, chosenHours, MAX_ORDER_HOURS - totalChosen).length > 0;
+          fromOptions(dayHours, openHours, chosenHours, maxHours - totalChosen, minSession).length > 0;
         const hasFreeTime =
-          chosen.length > 0 || fromOptions(dayHours, openHours, new Set(), MAX_ORDER_HOURS).length > 0;
+          chosen.length > 0 || fromOptions(dayHours, openHours, new Set(), maxHours, minSession).length > 0;
         const rows: (TimeRange | null)[] =
           chosen.length === 0 || extraRows.has(day.date) ? [...chosen, null] : chosen;
         const dayName = formatDay(day.date, locale, 'cccc d LLLL');
@@ -107,9 +112,9 @@ export function WeekRanges({
                   // Hours held by the customer's other sessions cannot be reused.
                   const others = sessions.filter((s) => s.startUtc !== session?.startUtc);
                   const taken = new Set(others.flatMap(hoursOf));
-                  const budget = MAX_ORDER_HOURS - others.reduce((sum, s) => sum + rangeHours(s), 0);
-                  const starts = fromOptions(dayHours, openHours, taken, budget);
-                  const ends = session ? toOptions(session.startUtc, openHours, taken, budget) : [];
+                  const budget = maxHours - others.reduce((sum, s) => sum + rangeHours(s), 0);
+                  const starts = fromOptions(dayHours, openHours, taken, budget, minSession);
+                  const ends = session ? toOptions(session.startUtc, openHours, taken, budget, minSession) : [];
                   const suffix = rows.length > 1 ? ` (${index + 1})` : '';
 
                   return (
@@ -127,12 +132,12 @@ export function WeekRanges({
                         valueLabel={session ? formatClock(session.startUtc, locale) : null}
                         options={starts.map((utc) => option(utc, day.date))}
                         onChange={(start) => {
-                          const reachable = toOptions(start, openHours, taken, budget);
+                          const reachable = toOptions(start, openHours, taken, budget, minSession);
                           // Keep the chosen end when it still works; otherwise use the minimum.
                           const end =
                             session && reachable.includes(session.endUtc)
                               ? session.endUtc
-                              : shiftHour(start, MIN_SESSION_HOURS);
+                              : shiftHour(start, minSession);
                           onChange(day.date, session, { startUtc: start, endUtc: end });
                         }}
                       />

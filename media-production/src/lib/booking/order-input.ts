@@ -8,9 +8,9 @@ export type ReadHours =
   | { ok: false; error: 'INVALID_SLOT_TIME' | 'TOO_MANY_HOURS' };
 
 /** The chosen hour starts as UTC ISO strings. The database applies every booking rule. */
-export function readHours(input: unknown): ReadHours {
+export function readHours(input: unknown, maxHours = MAX_ORDER_HOURS): ReadHours {
   if (!Array.isArray(input) || input.length === 0) return { ok: false, error: 'INVALID_SLOT_TIME' };
-  if (input.length > MAX_ORDER_HOURS) return { ok: false, error: 'TOO_MANY_HOURS' };
+  if (input.length > maxHours) return { ok: false, error: 'TOO_MANY_HOURS' };
   if (!input.every((h) => typeof h === 'string' && !Number.isNaN(Date.parse(h)))) {
     return { ok: false, error: 'INVALID_SLOT_TIME' };
   }

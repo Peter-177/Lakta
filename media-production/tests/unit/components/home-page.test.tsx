@@ -36,7 +36,7 @@ describe('home page', () => {
 
   it('opens for a visitor with the customer pages and no admin links', async () => {
     const page = await html();
-    for (const href of ['/en/book', '/en/bookings', '/en/studio']) expect(page).toContain(`href="${href}"`);
+    for (const href of ['/en/book', '/en/bookings', '/en/studio', '/en/packages']) expect(page).toContain(`href="${href}"`);
     expect(page).toContain('Sign-in required');
     expect(page).not.toContain('/en/admin');
   });

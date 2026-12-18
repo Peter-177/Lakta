@@ -1,4 +1,5 @@
 
+import { findPackage } from '@/lib/packages';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { currentUser } from '@/lib/auth/session';
@@ -100,7 +101,9 @@ export default async function CheckoutPage({
         uploadPath={`/${locale}/booking/${bookingId}/upload`}
         labels={{
           instructionsHeading: t('instapay.instructions-heading'),
-          depositAmountLabel: t('instapay.deposit-amount'),
+          depositAmountLabel: findPackage(booking.packageCode)
+            ? isAr ? 'سعر الباكدج' : 'Package price'
+            : t('instapay.deposit-amount'),
           uploadCta: t('instapay.upload-cta'),
         }}
       />

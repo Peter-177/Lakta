@@ -19,6 +19,8 @@ interface Labels {
 interface BookingFlowClientProps {
   hourStartsUtc: string[];
   studioId: string;
+  /** Booking an hours package (its whole price is paid by InstaPay). */
+  packageCode?: string;
   locale: 'ar' | 'en';
   labels: Labels;
   onClose: () => void;
@@ -40,6 +42,7 @@ interface BookingFlowClientProps {
 export function BookingFlowClient({
   hourStartsUtc,
   studioId,
+  packageCode,
   locale,
   labels,
   onClose,
@@ -92,6 +95,7 @@ export function BookingFlowClient({
         hourStartsUtc,
         phoneNumber: phone.trim() || undefined,
         locale,
+        ...(packageCode ? { packageCode } : {}),
       });
 
       if (result.ok) {
@@ -118,6 +122,8 @@ export function BookingFlowClient({
           : 'One of your hours has already started. Refresh and choose again.',
         SESSION_TOO_SHORT: isAr ? 'أقل مدة لكل ميعاد ساعتين.' : 'Each session must be at least 2 hours.',
         TOO_MANY_HOURS: isAr ? 'عدد الساعات أكبر من المسموح للطلب الواحد.' : 'Too many hours for one order.',
+        PACKAGE_HOURS_MISMATCH: isAr ? 'عدد الساعات لازم يساوي ساعات الباكدج.' : 'Choose exactly the hours of the package.',
+        PACKAGE_NOT_FOUND: isAr ? 'الباكدج ده مش متاح. ارجع لصفحة الباكدجات.' : 'This package is not available. Go back to the packages page.',
       };
       setError(messages[result.error] ?? labels.errorGeneric);
     });

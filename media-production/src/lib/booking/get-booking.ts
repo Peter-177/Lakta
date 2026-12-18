@@ -20,6 +20,8 @@ export interface BookingForCheckout {
   slotEndUtc: string;
   sessions: TimeRange[];
   depositAmountEgp: number;
+  /** Set when the booking is an hours package: then the amount is its whole price. */
+  packageCode?: string | null;
   /** Null for a booking paid by receipt. */
   paidFromBalanceEgp: number | null;
   /** Set once a balance booking is cancelled. */
@@ -59,6 +61,7 @@ export async function getBooking(bookingId: string): Promise<GetBookingResult> {
         slotEndUtc: booking.slot_end_utc,
         sessions: booking.sessions,
         depositAmountEgp: booking.deposit_amount_egp,
+        packageCode: booking.package_code ?? null,
         paidFromBalanceEgp: paidFromBalanceOf(booking),
         balanceCancellation: cancellationAmountsOf(booking),
         expiresAtUtc: booking.expires_at,

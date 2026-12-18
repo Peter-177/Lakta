@@ -1,4 +1,5 @@
 
+import { findPackage, packageLabel } from '@/lib/packages';
 import { currentUser } from '@/lib/auth/session';
 import { redirect } from 'next/navigation';
 import { getAdminBookingDetail } from '@/lib/admin/get-admin-booking-detail';
@@ -57,6 +58,7 @@ export default async function AdminBookingDetailPage({
     .join(isAr ? '، ' : ', ');
   const duration = formatHours(totalHours(booking.sessions), safeLocale);
   const deposit = formatMoney(booking.depositAmountEgp, safeLocale);
+  const pkg = findPackage(booking.packageCode);
   const fromBalance =
     booking.paidFromBalanceEgp === null ? null : formatMoney(booking.paidFromBalanceEgp, safeLocale);
   const currentProof = booking.proofHistory.find((p) => p.isCurrent);
@@ -107,10 +109,18 @@ export default async function AdminBookingDetailPage({
                 <dt className="text-text-muted">
                   {fromBalance !== null
                     ? isAr ? 'مدفوع من الرصيد' : 'Paid from balance'
-                    : isAr ? 'العربون المطلوب' : 'Deposit due'}
+                    : pkg
+                      ? isAr ? 'سعر الباكدج المطلوب' : 'Package price due'
+                      : isAr ? 'العربون المطلوب' : 'Deposit due'}
                 </dt>
                 <dd className="font-bold text-success">{fromBalance ?? deposit}</dd>
               </div>
+              {pkg && (
+                <div className="flex justify-between gap-3 py-2.5">
+                  <dt className="text-text-muted">{isAr ? 'الباكدج' : 'Package'}</dt>
+                  <dd className="font-semibold text-text-primary">{packageLabel(pkg, safeLocale)}</dd>
+                </div>
+              )}
               {booking.customerPhone && (
                 <div className="flex justify-between gap-3 py-2.5">
                   <dt className="text-text-muted">{isAr ? 'الموبايل' : 'Phone'}</dt>

@@ -10,9 +10,10 @@ export function fromOptions(
   openHours: ReadonlySet<string>,
   taken: ReadonlySet<string>,
   budget: number,
+  minHours = MIN_SESSION_HOURS,
 ): string[] {
-  if (budget < MIN_SESSION_HOURS) return [];
-  return dayHours.filter((hour) => canStartAt(hour, MIN_SESSION_HOURS, openHours, taken));
+  if (budget < minHours) return [];
+  return dayHours.filter((hour) => canStartAt(hour, minHours, openHours, taken));
 }
 
 /** End times reachable from `from` through free, back-to-back hours. */
@@ -21,12 +22,13 @@ export function toOptions(
   openHours: ReadonlySet<string>,
   taken: ReadonlySet<string>,
   budget: number,
+  minHours = MIN_SESSION_HOURS,
 ): string[] {
   const ends: string[] = [];
   for (let length = 1; length <= budget; length++) {
     const hour = shiftHour(from, length - 1);
     if (!openHours.has(hour) || taken.has(hour)) break;
-    if (length >= MIN_SESSION_HOURS) ends.push(shiftHour(from, length));
+    if (length >= minHours) ends.push(shiftHour(from, length));
   }
   return ends;
 }

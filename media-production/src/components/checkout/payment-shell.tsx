@@ -1,3 +1,4 @@
+import { findPackage, packageLabel } from '@/lib/packages';
 import { SessionList, formatEgp, formatHours } from '@/components/booking/session-list';
 import { totalHours } from '@/lib/booking/sessions';
 import type { BookingForCheckout } from '@/lib/booking/get-booking';
@@ -32,11 +33,18 @@ function PaymentSteps({ current, locale }: { current: 1 | 2 | 3; locale: Locale 
 
 export function BookingSummary({ booking, locale }: { booking: BookingForCheckout; locale: Locale }) {
   const isAr = locale === 'ar';
+  const pkg = findPackage(booking.packageCode);
   return (
     <section className="flex flex-col gap-4 rounded-3xl border border-border-default bg-bg-elevated shadow-card p-5">
       <h2 className="text-base font-bold text-text-primary">{isAr ? 'ملخص الحجز' : 'Booking summary'}</h2>
       <SessionList sessions={booking.sessions} locale={locale} />
       <dl className="divide-y divide-border-subtle border-t border-border-subtle text-sm">
+        {pkg && (
+          <div className="flex justify-between gap-3 py-2.5">
+            <dt className="text-text-muted">{isAr ? 'الباكدج' : 'Package'}</dt>
+            <dd className="font-semibold text-text-primary">{packageLabel(pkg, locale)}</dd>
+          </div>
+        )}
         <div className="flex justify-between gap-3 py-2.5">
           <dt className="text-text-muted">{isAr ? 'إجمالي المدة' : 'Total time'}</dt>
           <dd className="font-semibold text-text-primary">{formatHours(totalHours(booking.sessions), locale)}</dd>
@@ -45,7 +53,9 @@ export function BookingSummary({ booking, locale }: { booking: BookingForCheckou
           <dt className="text-text-muted">
             {booking.paidFromBalanceEgp !== null
               ? isAr ? 'اتدفع من رصيدك' : 'Paid from your balance'
-              : isAr ? 'العربون' : 'Deposit'}
+              : pkg
+                ? isAr ? 'سعر الباكدج' : 'Package price'
+                : isAr ? 'العربون' : 'Deposit'}
           </dt>
           <dd className="font-bold text-success">
             {formatEgp(booking.paidFromBalanceEgp ?? booking.depositAmountEgp, locale)}

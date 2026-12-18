@@ -6,10 +6,20 @@ import { SlotCalendar } from '@/components/ui/slot-calendar';
 import { FactStrip, studioFacts } from '@/components/studio/studio-facts';
 import type { BalancePaymentLabels } from '@/components/wallet/balance-payment';
 import { walletEnabled } from '@/lib/wallet/enabled';
+import { packageLabel, type StudioPackage } from '@/lib/packages';
+import { formatEgp } from '@/components/booking/session-list';
 
 const CAIRO_TZ = 'Africa/Cairo';
 
-export async function BookingPageView({ locale, studioId }: { locale: 'ar' | 'en'; studioId: string }) {
+export async function BookingPageView({
+  locale,
+  studioId,
+  pkg = null,
+}: {
+  locale: 'ar' | 'en';
+  studioId: string;
+  pkg?: StudioPackage | null;
+}) {
   const isAr = locale === 'ar';
   const t = await getTranslations({ locale, namespace: 'booking' });
   // Only the texts: this page can be cached, so no balance is ever rendered here.
@@ -32,8 +42,8 @@ export async function BookingPageView({ locale, studioId }: { locale: 'ar' | 'en
   const facts = studioFacts(locale);
 
   const steps = isAr
-    ? ['اختر مواعيدك', 'سجّل هاتفك', 'حوّل العربون', 'ارفع الإيصال']
-    : ['Pick your times', 'Add your phone', 'Pay the deposit', 'Upload the receipt'];
+    ? ['اختر مواعيدك', 'سجّل هاتفك', pkg ? 'حوّل سعر الباكدج' : 'حوّل العربون', 'ارفع الإيصال']
+    : ['Pick your times', 'Add your phone', pkg ? 'Pay the package price' : 'Pay the deposit', 'Upload the receipt'];
 
   return (
     // overflow-clip (not hidden) lets the selection bar stay sticky.
@@ -43,10 +53,25 @@ export async function BookingPageView({ locale, studioId }: { locale: 'ar' | 'en
         <header className="flex flex-col gap-5">
           <div className="flex flex-col gap-2">
             <h1 className="text-[2rem] font-bold text-text-primary sm:text-[2.5rem]">
-              {isAr ? 'حجز جلسة استوديو' : 'Book a Studio Session'}
+              {pkg ? (isAr ? 'حجز باكدج' : 'Book a package') : isAr ? 'حجز جلسة استوديو' : 'Book a Studio Session'}
             </h1>
           </div>
-          <FactStrip facts={[facts.price, facts.deposit, facts.hours, facts.hold]} />
+          <FactStrip
+            facts={
+              pkg
+                ? [
+                    { term: isAr ? 'الباكدج' : 'Package', value: packageLabel(pkg, locale) },
+                    {
+                      term: isAr ? 'سعر الباكدج' : 'Package price',
+                      value: formatEgp(pkg.priceEgp, locale),
+                      note: isAr ? 'بيتحوّل كله عبر إنستاباي' : 'Sent in full by InstaPay',
+                    },
+                    facts.hours,
+                    facts.hold,
+                  ]
+                : [facts.price, facts.deposit, facts.hours, facts.hold]
+            }
+          />
         </header>
 
         {result.ok ? (
@@ -56,6 +81,7 @@ export async function BookingPageView({ locale, studioId }: { locale: 'ar' | 'en
             studioId={studioId}
             signInUrl={`/${locale}/sign-in`}
             balanceLabels={balanceLabels}
+            pkg={pkg}
             labels={{
               available: t('slot.available'),
               reserved: t('slot.reserved'),

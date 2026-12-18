@@ -10,12 +10,13 @@ import { jsonLd, studioSchema } from '@/lib/seo/studio-schema';
 import { walletEnabled } from '@/lib/wallet/enabled';
 
 
-type IconName = 'list' | 'wallet';
+type IconName = 'list' | 'wallet' | 'package';
 
 // A different icon for each destination.
 const ICON_PATHS: Record<IconName, string> = {
   list: 'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01',
   wallet: 'M4 7h14a2 2 0 0 1 2 2v9a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7Zm0 0 11-3v3M16 13.5h.01',
+  package: 'M21 8 12 3 3 8v8l9 5 9-5V8ZM3 8l9 5 9-5M12 13v8',
 };
 
 export async function generateMetadata(props: PageProps<'/[locale]'>) {
@@ -64,7 +65,12 @@ export default async function HomePage(props: PageProps<'/[locale]'>) {
 
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-10 px-4 pb-4 sm:px-6">
         <section aria-label={isAr ? 'حسابك' : 'Your account'}>
-          <ul className={`grid gap-3 ${showWallet ? 'sm:grid-cols-2' : ''}`}>
+          <ul className={`grid gap-3 sm:grid-cols-2 ${showWallet ? 'lg:grid-cols-3' : ''}`}>
+            <PageRow
+              icon="package"
+              title={isAr ? 'الباكدجات' : 'Packages'}
+              href={`/${locale}/packages`}
+            />
             <PageRow
               icon="list"
               title={isAr ? 'حجوزاتي' : 'My Bookings'}

@@ -39,7 +39,10 @@ export interface Booking {
   /** The continuous sessions in this order, in time order. */
   sessions: TimeRange[];
   status: BookingStatus;
+  /** Receipt bookings: the amount sent by InstaPay (a deposit, or a package's whole price). */
   deposit_amount_egp: number;
+  /** Migration 016: the hours package this booking was made with. */
+  package_code?: string | null;
   rejection_count: number;
   last_rejection_reason: string | null;
   last_rejection_at: string | null;
