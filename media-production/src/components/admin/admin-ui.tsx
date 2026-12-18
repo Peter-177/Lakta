@@ -154,7 +154,10 @@ export function BookingRow({
   note?: React.ReactNode;
 }) {
   const isAr = locale === 'ar';
-  const first = describeSession(sessions[0]!, locale);
+  // A booking always has a session; if its sessions were lost, the row still shows the booking.
+  const first = sessions[0]
+    ? describeSession(sessions[0], locale)
+    : { day: isAr ? 'لا يوجد موعد محفوظ' : 'No saved time', time: '' };
   const more = sessions.length - 1;
   return (
     <li>

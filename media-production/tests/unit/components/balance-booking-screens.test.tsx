@@ -312,6 +312,24 @@ describe('the admin pages', () => {
   });
 
   it.each([
+    ['en', 'No saved time'],
+    ['ar', 'لا يوجد موعد محفوظ'],
+  ] as const)('show a booking whose sessions were lost instead of failing (%s)', (locale, text) => {
+    const row = renderToStaticMarkup(
+      <BookingRow
+        locale={locale}
+        href="/x"
+        status="confirmed"
+        customerName="Mona"
+        sessions={[]}
+        depositAmountEgp={300}
+      />,
+    );
+    expect(row).toContain('Mona');
+    expect(row).toContain(text);
+  });
+
+  it.each([
     ['en', 'InstaPay receipts that need your decision', 'receipt and balance bookings'],
     ['ar', 'إيصالات إنستاباي محتاجة قرارك', 'حجوزات الإيصال والرصيد'],
   ] as const)('say on the dashboard cards which bookings they count (%s)', async (locale, proofs, both) => {
