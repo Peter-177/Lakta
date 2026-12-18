@@ -6,6 +6,8 @@ import { SignInLink } from '@/components/auth/sign-in-link';
 import { LanguageSwitcher } from '@/components/ui/language-switcher';
 import { signOut } from '@/lib/auth/actions';
 import { requireAdmin } from '@/lib/auth/require-admin';
+import { getAdminAlerts } from '@/lib/admin/alerts';
+import { AdminAlertsBell } from '@/components/admin/admin-alerts';
 import { currentUser } from '@/lib/auth/session';
 import { walletEnabled } from '@/lib/wallet/enabled';
 import { navLinks } from './links';
@@ -17,6 +19,7 @@ export async function Navbar({ locale }: { locale: string }) {
   const showWallet = Boolean(user) && walletEnabled();
   // Only decides whether the link is shown; every admin page checks the role again itself.
   const isAdmin = user ? (await requireAdmin()).ok : false;
+  const alerts = isAdmin ? await getAdminAlerts() : null;
 
   const bookLink = (
     <Link href={`/${locale}/book`} className="btn btn-primary whitespace-nowrap px-4">
@@ -91,6 +94,7 @@ export async function Navbar({ locale }: { locale: string }) {
           <Suspense>
             <LanguageSwitcher />
           </Suspense>
+          {alerts && <AdminAlertsBell locale={isAr ? 'ar' : 'en'} initial={alerts} />}
           <div className="hidden items-center gap-2 xl:flex">
             {account}
             {!isAdmin && bookLink}

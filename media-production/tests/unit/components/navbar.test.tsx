@@ -12,6 +12,9 @@ vi.mock('@/lib/auth/session', () => ({
   auth: async () => ({ userId: session.signedIn ? 'customer_1' : null }),
 }));
 vi.mock('@/lib/auth/actions', () => ({ signOut: vi.fn() }));
+vi.mock('@/lib/admin/alerts', () => ({
+  getAdminAlerts: async () => ({ receipts: 1, topUps: 0, reels: 1, awaitingPayment: 0 }),
+}));
 vi.mock('next/navigation', () => ({ usePathname: () => session.path }));
 vi.mock('@/components/ui/language-switcher', () => ({ LanguageSwitcher: () => null }));
 vi.mock('next/image', () => ({ default: () => null }));
@@ -76,6 +79,7 @@ describe('Navbar', () => {
     expect(screen.getAllByRole('link', { name: 'Admin' })[0]).toHaveAttribute('href', '/en/admin');
     expect(screen.getByRole('link', { name: 'Lakta - Admin' })).toHaveAttribute('href', '/en/admin');
     expect(screen.getByRole('button', { name: 'Sign out' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Alerts, 2 waiting' })).toBeInTheDocument();
     for (const name of ['My Bookings', 'My Balance', 'Book now', 'Home', 'Services', 'Pricing']) {
       expect(screen.queryByRole('link', { name })).not.toBeInTheDocument();
     }
