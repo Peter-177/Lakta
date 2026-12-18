@@ -13,6 +13,23 @@ export const ALERTS_POLL_MS = 60_000;
 const waiting = (a: AdminAlerts) => a.receipts + a.topUps + a.reels;
 const digits = (n: number, isAr: boolean) => n.toLocaleString(isAr ? 'ar-EG' : 'en-US');
 
+/** Two short rising tones, made in the browser (no sound file). */
+function chime(ctx: AudioContext) {
+  const t = ctx.currentTime;
+  [880, 1320].forEach((freq, i) => {
+    const at = t + i * 0.18;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0.0001, at);
+    gain.gain.exponentialRampToValueAtTime(0.3, at + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.4);
+    osc.connect(gain).connect(ctx.destination);
+    osc.start(at);
+    osc.stop(at + 0.45);
+  });
+}
+
 /** The bell of the admin bar: what waits for a decision, kept fresh while the page is open. */
 export function AdminAlertsBell({ locale, initial }: { locale: 'ar' | 'en'; initial: AdminAlerts }) {
   const isAr = locale === 'ar';
@@ -37,11 +54,31 @@ export function AdminAlertsBell({ locale, initial }: { locale: 'ar' | 'en'; init
     return () => clearTimeout(first);
   }, []);
 
+  // Browsers play sound only after the person has clicked or typed on the page, so the
+  // sound is switched on at their first click or key and kept for the chime.
+  const sound = useRef<AudioContext | null>(null);
+  useEffect(() => {
+    const unlock = () => {
+      if (!('AudioContext' in window)) return;
+      sound.current ??= new AudioContext();
+      void sound.current.resume().catch(() => {});
+    };
+    document.addEventListener('pointerdown', unlock);
+    document.addEventListener('keydown', unlock);
+    return () => {
+      document.removeEventListener('pointerdown', unlock);
+      document.removeEventListener('keydown', unlock);
+      void sound.current?.close().catch(() => {});
+      sound.current = null;
+    };
+  }, []);
+
   useEffect(() => {
     async function refresh() {
       const next = await getAdminAlerts().catch(() => null);
       if (!next) return;
       const now = waiting(next);
+      if (now > last.current && sound.current?.state === 'running') chime(sound.current);
       if (now > last.current && 'Notification' in window && Notification.permission === 'granted') {
         new Notification(isAr ? 'لقطة: طلب جديد' : 'Lakta: something new', {
           body: isAr ? `فيه ${digits(now, true)} مستني قرارك.` : `${now} waiting for your decision.`,
