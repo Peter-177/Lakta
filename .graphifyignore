@@ -33,3 +33,7 @@ specs/006-email-notifications-resend/
 specs/007-bilingual-i18n-rtl/
 specs/008-design-system-ui/
 specs/tasks-roadmap.md
+
+# Site photos and the logo: pictures with no project knowledge, and each costs an agent to read.
+media-production/public/images/
+media-production/public/*.webp

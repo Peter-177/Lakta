@@ -117,8 +117,10 @@ Balance booking:
           confirmed ──cancel, in the free window──> cancelled_refundable
                                                             (cancellation_return: +total)
           confirmed ──cancel, otherwise───────────> cancelled_forfeited
-                                                            (cancellation_return: +(total - 100 x hours))
+                                                            (cancellation_return: +(total - deposit_amount_egp))
 ```
+
+A late cancellation keeps the deposit stored on the booking: 50 x hours since migration 015, 100 x hours for a booking made before it.
 
 A balance booking never has the states `awaiting_payment`, `proof_uploaded` or `expired`, and never creates a `refund_records` row. The free-cancellation deadline is the earlier of payment time + 24 hours and first start - 24 hours; there is none if that is not after the payment time. Cancelling exactly at the deadline is inside the window. A started first session cannot be cancelled.
 
